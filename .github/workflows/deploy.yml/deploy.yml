@@ -1,6 +1,5 @@
 
-name: Deploy Flutter Web to GitHub Pages
-
+name: CITY GO ADDIS Web Deploy
 on:
   push:
     branches:
