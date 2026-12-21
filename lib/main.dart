@@ -61,7 +61,7 @@ class _HomePageState extends State<HomePage> {
     destination.dispose();
     fareController.dispose();
     pinController.dispose();
-    super.dispose();
+    super.dispose();}
   }
 
   void message(String text) {
