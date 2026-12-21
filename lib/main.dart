@@ -679,7 +679,8 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
         ),
-        const SizedBox(height: 20),
+     
+   const SizedBox(height: 20),
         driverOption(Icons.phone, 'ስልክ ቁጥር'),
         driverOption(Icons.verified_user, 'Fayda ማረጋገጫ'),
         driverOption(Icons.directions_car, 'የመኪና መረጃ'),
