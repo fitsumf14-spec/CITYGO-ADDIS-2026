@@ -206,7 +206,7 @@ class _HomePageState extends State<HomePage> {
       bottomNavigationBar: NavigationBar(
   selectedIndex: tab,
   onDestinationSelected: (value) {
-    setState(() => tab = value);
+   setState(() => tab = value);
   },
   destinations: const [
     NavigationDestination(
