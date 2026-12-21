@@ -54,7 +54,6 @@ class _HomePageState extends State<HomePage> {
 
   double get commission => fare * 0.05;
   double get driverReceives => fare - commission;
-
   @override
   void dispose() {
     pickup.dispose();
