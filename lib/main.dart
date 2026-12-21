@@ -225,7 +225,7 @@ class _HomePageState extends State<HomePage> {
 ),
  
   
-  Widget passengerPage() {
+ Widget passengerPage() {
     return ListView(
       padding: const EdgeInsets.all(18),
       children: [
