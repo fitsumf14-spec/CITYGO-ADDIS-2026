@@ -39,6 +39,7 @@ class _HomePageState extends State<HomePage> {
   bool isDriver = false;
   bool isOnline = false;
   int tab = 0;
+String? activeService;
 
   final pickup = TextEditingController();
   final destination = TextEditingController();
