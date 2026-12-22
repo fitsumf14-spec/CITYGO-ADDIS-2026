@@ -415,7 +415,6 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-
   Widget fareRow(String label, String value, {bool bold = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
