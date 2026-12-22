@@ -988,22 +988,39 @@ bool _isEthiopianLeap(int year) {
   return year % 4 == 3;
 }
 
+
 List<int> _toEthiopian(DateTime date) {
-  final jdn = _gregorianToJdn(
-    DateTime(date.year, date.month, date.day),
+  final day = DateTime.utc(
+    date.year,
+    date.month,
+    date.day,
   );
 
-  final r = jdn - 1724220;
+  int year = date.year - 8;
 
-  final year = (4 * r + 1463) ~/ 1461;
+  DateTime newYear = DateTime.utc(
+    year + 8,
+    9,
+    _isGregorianLeap(year + 8) ? 12 : 11,
+  );
 
-  final yearStart =
-      365 * (year - 1) + year ~/ 4;
+  if (day.isBefore(newYear)) {
+    year--;
+    newYear = DateTime.utc(
+      year + 8,
+      9,
+      _isGregorianLeap(year + 8) ? 12 : 11,
+    );
+  }
 
-  final dayOfYear = r - yearStart;
+  final difference = day.difference(newYear).inDays;
+  final month = difference ~/ 30 + 1;
+  final dayOfMonth = difference % 30 + 1;
 
-  final month = (dayOfYear - 1) ~/ 30 + 1;
-  final day = (dayOfYear - 1) % 30 + 1;
+  return [year, month, dayOfMonth];
+}
 
-  return [year, month, day];
+bool _isGregorianLeap(int year) {
+  return year % 400 == 0 ||
+      (year % 4 == 0 && year % 100 != 0);
 }
