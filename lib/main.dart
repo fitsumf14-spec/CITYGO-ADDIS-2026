@@ -203,8 +203,16 @@ class _HomePageState extends State<HomePage> {
         ? serviceMarketplacePage(activeService!)
         : (isDriver ? driverPage() : passengerPage()))
     : tab == 1
-        ? profilePage()
-        : historyPage(),
+        ? const Center(
+            child: Text('Calendar — በቅርቡ'),
+          )
+        : tab == 2
+            ? historyPage()
+            : tab == 3
+                ? const Center(
+                    child: Text('Safety — በቅርቡ'),
+                  )
+                : profilePage(),
       
    bottomNavigationBar: NavigationBar(
   selectedIndex: tab,
