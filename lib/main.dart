@@ -199,10 +199,12 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
       body: tab == 0
-          ? (isDriver ? driverPage() : passengerPage())
-          : tab == 1
-              ? profilePage()
-              : historyPage(),
+    ? (activeService != null
+        ? serviceMarketplacePage(activeService!)
+        : (isDriver ? driverPage() : passengerPage()))
+    : tab == 1
+        ? profilePage()
+        : historyPage(),
       
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
