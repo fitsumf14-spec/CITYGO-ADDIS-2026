@@ -980,6 +980,9 @@ return StatefulBuilder(
       y ~/ 400 -
       32045;
 }
+bool _isEthiopianLeap(int year) {
+  return year % 4 == 3;
+}
 
 List<int> _toEthiopian(DateTime date) {
   final jdn = _gregorianToJdn(
