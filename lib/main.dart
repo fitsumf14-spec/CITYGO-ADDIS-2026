@@ -967,36 +967,36 @@ Widget serviceMarketplacePage(String service) {
     );
   }
 
-  List<int> _toEthiopian(DateTime date) {
-    final year = date.year - 8;
-    final newYear = DateTime(
-      date.year,
-      9,
-      _isGregorianLeap(date.year) ? 12 : 11,
-    );
+  int _gregorianToJdn(DateTime date) {
+  final a = (14 - date.month) ~/ 12;
+  final y = date.year + 4800 - a;
+  final m = date.month + 12 * a - 3;
 
-    final etYear = date.isBefore(newYear) ? year : year + 1;
-    final start = DateTime(
-      etYear + 7,
-      9,
-      _isGregorianLeap(etYear + 7) ? 12 : 11,
-    );
-
-    final dayNumber = date.difference(start).inDays;
-    final month = dayNumber ~/ 30 + 1;
-    final day = dayNumber % 30 + 1;
-
-    return [etYear, month, day];
-  }
-
-  bool _isGregorianLeap(int year) {
-    return year % 4 == 0 &&
-        (year % 100 != 0 || year % 400 == 0);
-  }
-
-  bool _isEthiopianLeap(int year) {
-    return (year + 1) % 4 == 0;
-  }
-
+  return date.day +
+      (153 * m + 2) ~/ 5 +
+      365 * y +
+      y ~/ 4 -
+      y ~/ 100 +
+      y ~/ 400 -
+      32045;
 }
 
+List<int> _toEthiopian(DateTime date) {
+  final jdn = _gregorianToJdn(
+    DateTime(date.year, date.month, date.day),
+  );
+
+  final r = jdn - 1724220;
+
+  final year = (4 * r + 1463) ~/ 1461;
+
+  final yearStart =
+      365 * (year - 1) + year ~/ 4;
+
+  final dayOfYear = r - yearStart;
+
+  final month = (dayOfYear - 1) ~/ 30 + 1;
+  final day = (dayOfYear - 1) % 30 + 1;
+
+  return [year, month, day];
+}
