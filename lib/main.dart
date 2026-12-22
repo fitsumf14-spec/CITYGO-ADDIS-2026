@@ -202,29 +202,32 @@ class _HomePageState extends State<HomePage> {
           : tab == 1
               ? profilePage()
               : historyPage(),
+      
       bottomNavigationBar: NavigationBar(
-  selectedIndex: tab,
-  onDestinationSelected: (value) {
-   setState(() => tab = value);
-  },
-  destinations: const [
-    NavigationDestination(
-      icon: Icon(Icons.home_outlined),
-      label: 'Home',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.person_outline),
-      label: 'Profile',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.history),
-      label: 'History',
-    ),
-  ],
-),
- 
-  
- Widget passengerPage() {
+        selectedIndex: tab,
+        onDestinationSelected: (value) {
+          setState(() => tab = value);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Profile',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.history),
+            label: 'History',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget passengerPage() {
+
     return ListView(
       padding: const EdgeInsets.all(18),
       children: [
