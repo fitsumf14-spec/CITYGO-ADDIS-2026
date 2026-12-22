@@ -364,8 +364,11 @@ class _HomePageState extends State<HomePage> {
             serviceCard(Icons.inventory_2, 'Cargo'),
           ],
         ),
-        const SizedBox(height: 20
-        
+                const SizedBox(height: 20),
+      ],
+    );
+  }
+
   Widget fareBreakdown() {
     return Container(
       padding: const EdgeInsets.all(12),
