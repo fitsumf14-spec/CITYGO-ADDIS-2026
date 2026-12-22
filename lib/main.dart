@@ -361,15 +361,18 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            serviceCard(Icons.local_taxi, 'Taxi'),
-            const SizedBox(width: 8),
-            serviceCard(Icons.airport_shuttle, 'Minibus'),
-            const SizedBox(width: 8),
-            serviceCard(Icons.inventory_2, 'Cargo'),
-          ],
-        ),
+        Wrap(
+  spacing: 8,
+  runSpacing: 8,
+         children: [
+  serviceCard(Icons.local_taxi, 'Taxi'),
+  serviceCard(Icons.airport_shuttle, 'Minibus'),
+  serviceCard(Icons.inventory_2, 'Cargo'),
+  serviceCard(Icons.construction, 'Machinery'),
+  serviceCard(Icons.local_shipping, 'Heavy Trucks'),
+  serviceCard(Icons.directions_car, 'Light Vehicles'),
+],
+
                 const SizedBox(height: 20),
       ],
     );
@@ -630,7 +633,8 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget serviceCard(IconData icon, String title) {
+  
+Widget serviceCard(IconData icon, String title) {
   return Expanded(
     child: InkWell(
       onTap: () {
@@ -666,7 +670,6 @@ class _HomePageState extends State<HomePage> {
     ),
   );
 }
-
  Widget serviceMarketplacePage(String service) {
   final categories = service == 'Machinery'
       ? [
