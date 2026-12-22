@@ -631,29 +631,124 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget serviceCard(IconData icon, String title) {
-    return Expanded(
+  return Expanded(
+    child: InkWell(
+      onTap: () {
+        setState(() {
+          activeService = title;
+        });
+      },
+      borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: activeService == title ? blue : Colors.transparent,
+            width: 2,
+          ),
         ),
         child: Column(
           children: [
             Icon(icon, color: blue, size: 30),
             const SizedBox(height: 8),
-            Text(title,
-                style: const TextStyle(
-                  color: navy,
-                  fontWeight: FontWeight.bold,
-                )),
+            Text(
+              title,
+              style: const TextStyle(
+                color: navy,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
-  Widget driverOption(IconData icon, String title,
+ Widget serviceMarketplacePage(String service) {
+  final categories = service == 'Machinery'
+      ? [
+          'Excavator',
+          'Bulldozer',
+          'Wheel Loader',
+          'Grader',
+          'Backhoe Loader',
+          'Road Roller',
+          'Crane',
+          'Forklift',
+          'Tractor',
+          'Combine Harvester',
+          'Generator',
+          'Air Compressor',
+          'Concrete Pump',
+          'Water Tanker',
+          'Drilling Machine',
+        ]
+      : service == 'Heavy Trucks'
+          ? [
+              'Tipper / Dump Truck',
+              'Flatbed',
+              'Trailer',
+              'Container Truck',
+              'Fuel Tanker',
+              'Concrete Mixer',
+              'Lowbed',
+              'Refrigerated Truck',
+            ]
+          : [
+              'Sedan',
+              'SUV',
+              '4x4',
+              'Pickup',
+              'Van',
+              'Minibus',
+            ];
+
+  return ListView(
+    padding: const EdgeInsets.all(18),
+    children: [
+      Row(
+        children: [
+          IconButton(
+            onPressed: () {
+              setState(() => activeService = null);
+            },
+            icon: const Icon(Icons.arrow_back),
+          ),
+          Expanded(
+            child: Text(
+              service,
+              style: const TextStyle(
+                color: navy,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+      const Text(
+        'የሚፈልጉትን አይነት ይምረጡ',
+        style: TextStyle(color: navy, fontSize: 16),
+      ),
+      const SizedBox(height: 12),
+      ...categories.map(
+        (name) => Card(
+          color: Colors.white,
+          child: ListTile(
+            leading: const Icon(Icons.directions_car, color: blue),
+            title: Text(name),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+            onTap: () => message('$name - በቅርቡ'),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+ Widget driverOption(IconData icon, String title,
       {VoidCallback? action}) {
     return Card(
       color: Colors.white,
