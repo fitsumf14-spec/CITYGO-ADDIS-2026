@@ -269,6 +269,7 @@ class _HomePageState extends State<HomePage> {
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
+               ),
               ),
               SizedBox(height: 10),
               Text(
