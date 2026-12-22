@@ -198,52 +198,55 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      body: tab == 0
-    ? (activeService != null
-        ? serviceMarketplacePage(activeService!)
-        : (isDriver ? driverPage() : passengerPage()))
-    : tab == 1
-        ? const Center()
-            child: Text('Calendar — በቅርቡ'),
-          )
-        : tab == 2
-            ? historyPage()
-            : tab == 3
-                ? const Center(
-                    child: Text('Safety — በቅርቡ'),
-                  )
-                : profilePage(),
-      
-   bottomNavigationBar: NavigationBar(
-  selectedIndex: tab,
-  onDestinationSelected: (value) {
-    setState(() => tab = value);
-  },
-  destinations: const [
-    NavigationDestination(
-      icon: Icon(Icons.home_outlined),
-      label: 'Home',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.calendar_month_outlined),
-      label: 'Calendar',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.history),
-      label: 'History',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.health_and_safety_outlined),
-      label: 'Safety',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.person_outline),
-      label: 'Profile',
-    ),
-  ],
-),
-   
+          body: tab == 0
+          ? (activeService != null
+              ? serviceMarketplacePage(activeService!)
+              : (isDriver ? driverPage() : passengerPage()))
+          : tab == 1
+              ? calendarPage()
+              : tab == 2
+                  ? historyPage()
+                  : tab == 3
+                      ? const Center(
+                          child: Text('Safety — በቅርቡ'),
+                        )
+                      : profilePage(),
 
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab,
+        onDestinationSelected: (value) {
+          setState(() {
+            tab = value;
+            activeService = null;
+          });
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.calendar_month_outlined),
+            label: 'Calendar',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.history),
+            label: 'History',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.health_and_safety_outlined),
+            label: 'Safety',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
+
+     
   Widget passengerPage() {
 
     return ListView(
