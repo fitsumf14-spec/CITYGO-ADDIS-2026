@@ -88,7 +88,7 @@ class _HomePageState extends State<HomePage> {
   final fareController = TextEditingController(text: '200');
   final pinController = TextEditingController();
   final reviewController = TextEditingController();
-
+final Map<String, String> profileDrafts = {};
   String tripPin = '';
   String tripStatus = 'No active trip';
   String tripDetails = '';
@@ -2222,6 +2222,7 @@ Widget _profileOption(
     ),
   );
 }
+
 
 Future<void> _openProfileForm(String title) async {
   List<String> fields = [];
