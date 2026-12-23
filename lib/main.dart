@@ -526,84 +526,150 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget heroBanner() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: SizedBox(
-        height: 220,
-        width: double.infinity,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              'assets/images/addis_hero.jpg',
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [navy, blue, skyBlue],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+  
+
+Widget heroBanner() {
+  return Container(
+    height: 245,
+    width: double.infinity,
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(26),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color(0xFF10213D),
+          Color(0xFF164C68),
+          Color(0xFF16A6A1),
+        ],
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: navy.withOpacity(0.18),
+          blurRadius: 18,
+          offset: const Offset(0, 9),
+        ),
+      ],
+    ),
+    child: Stack(
+      children: [
+        Positioned(
+          right: -35,
+          top: -55,
+          child: Container(
+            width: 190,
+            height: 190,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withOpacity(0.07),
+            ),
+          ),
+        ),
+        Positioned(
+          right: 12,
+          bottom: 0,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _cityBuilding(34, 90),
+              _cityBuilding(42, 135),
+              _cityBuilding(38, 105),
+              _cityBuilding(48, 155),
+              _cityBuilding(32, 82),
+            ],
+          ),
+        ),
+        Positioned(
+          left: 22,
+          right: 18,
+          top: 24,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'ADDIS ABABA • ETHIOPIA',
+                style: TextStyle(
+                  color: Color(0xFFBDEDE8),
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 2,
+                ),
+              ),
+              const SizedBox(height: 17),
+              const Text(
+                'ሰላም! ወደ CITY GO ADDIS',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Your city.\nYour journey.',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 30,
+                  height: 1.12,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Ride  •  Cargo  •  Machinery  •  Heavy Trucks',
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.85),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _cityBuilding(double width, double height) {
+  return Container(
+    width: width,
+    height: height,
+    margin: const EdgeInsets.only(right: 5),
+    decoration: BoxDecoration(
+      color: const Color(0xFF0B263D).withOpacity(0.65),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(5),
+      ),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(6),
+      child: Column(
+        children: List.generate(
+          5,
+          (row) => Expanded(
+            child: Row(
+              children: List.generate(
+                2,
+                (col) => Expanded(
+                  child: Container(
+                    margin: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFD18A)
+                          .withOpacity(0.65),
+                      borderRadius: BorderRadius.circular(1),
                     ),
                   ),
-                );
-              },
-            ),
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    navy.withOpacity(0.88),
-                    navy.withOpacity(0.48),
-                    Colors.transparent,
-                  ],
-                  begin: Alignment.bottomLeft,
-                  end: Alignment.topRight,
                 ),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.all(21),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text(
-                    'ሰላም! ወደ CITY GO ADDIS',
-                    style: TextStyle(
-                      color: gold,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Your city.\nYour journey.',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 29,
-                      height: 1.05,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Ride • Cargo • Machinery • Heavy Trucks',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget passengerPage() {
     return ListView(
