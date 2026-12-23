@@ -1348,3 +1348,221 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+
+  Widget calendarPage() {
+    final today = DateTime.now();
+    final ethToday = _toEthiopian(today);
+
+    const months = [
+      'መስከረም',
+      'ጥቅምት',
+      'ኅዳር',
+      'ታኅሣሥ',
+      'ጥር',
+      'የካቲት',
+      'መጋቢት',
+      'ሚያዝያ',
+      'ግንቦት',
+      'ሰኔ',
+      'ሐምሌ',
+      'ነሐሴ',
+      'ጳጉሜን',
+    ];
+
+    final selectedMonth = calendarSelectedMonth ?? ethToday[1];
+    final selectedYear = calendarSelectedYear ?? ethToday[0];
+
+    final daysInMonth = selectedMonth == 13
+        ? (_isEthiopianLeap(selectedYear) ? 6 : 5)
+        : 30;
+
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        const Icon(
+          Icons.calendar_month,
+          size: 55,
+          color: blue,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'የኢትዮጵያ ቀን መቁጠሪያ',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: navy,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'ዛሬ፦ ${months[ethToday[1] - 1]} ${ethToday[2]}, ${ethToday[0]}',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 19,
+            color: blue,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Gregorian: ${today.year}-${today.month}-${today.day}',
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: navy),
+        ),
+        const SizedBox(height: 20),
+        DropdownButtonFormField<int>(
+          value: selectedMonth,
+          decoration: const InputDecoration(
+            labelText: 'ወር ይምረጡ',
+          ),
+          items: List.generate(
+            13,
+            (index) => DropdownMenuItem(
+              value: index + 1,
+              child: Text(months[index]),
+            ),
+          ),
+          onChanged: (value) {
+            if (value != null) {
+              setState(() {
+                calendarSelectedMonth = value;
+              });
+            }
+          },
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            IconButton(
+              onPressed: () {
+                setState(() {
+                  calendarSelectedYear = selectedYear - 1;
+                });
+              },
+              icon: const Icon(Icons.chevron_left),
+            ),
+            Expanded(
+              child: Text(
+                '$selectedYear ዓ.ም.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: navy,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            IconButton(
+              onPressed: () {
+                setState(() {
+                  calendarSelectedYear = selectedYear + 1;
+                });
+              },
+              icon: const Icon(Icons.chevron_right),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'የ${months[selectedMonth - 1]} ወር',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 19,
+            color: navy,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: List.generate(
+            daysInMonth,
+            (index) {
+              final dayNumber = index + 1;
+              final isToday =
+                  selectedMonth == ethToday[1] &&
+                  selectedYear == ethToday[0] &&
+                  dayNumber == ethToday[2];
+
+              return Container(
+                width: 43,
+                height: 43,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: isToday ? blue : Colors.white,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(
+                    color: isToday ? gold : blue,
+                    width: isToday ? 2 : 1,
+                  ),
+                ),
+                child: Text(
+                  '$dayNumber',
+                  style: TextStyle(
+                    color: isToday ? Colors.white : navy,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 20),
+        const Card(
+          color: Colors.white,
+          child: Padding(
+            padding: EdgeInsets.all(14),
+            child: Text(
+              'በዓላትና ቀጠሮዎች በቀጣይ ይጨመራሉ።',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: navy),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  bool _isEthiopianLeap(int year) {
+    return year % 4 == 3;
+  }
+
+  bool _isGregorianLeap(int year) {
+    return year % 400 == 0 ||
+        (year % 4 == 0 && year % 100 != 0);
+  }
+
+  List<int> _toEthiopian(DateTime date) {
+    final day = DateTime.utc(
+      date.year,
+      date.month,
+      date.day,
+    );
+
+    int year = date.year - 7;
+
+    DateTime newYear = DateTime.utc(
+      year + 7,
+      9,
+      _isGregorianLeap(year + 7) ? 12 : 11,
+    );
+
+    if (day.isBefore(newYear)) {
+      year--;
+      newYear = DateTime.utc(
+        year + 7,
+        9,
+        _isGregorianLeap(year + 7) ? 12 : 11,
+      );
+    }
+
+    final difference = day.difference(newYear).inDays;
+    final month = difference ~/ 30 + 1;
+    final dayOfMonth = difference % 30 + 1;
+
+    return [year, month, dayOfMonth];
+  }
+}
