@@ -2045,166 +2045,287 @@ SizedBox(
   // PROFILE
   // =========================================================
 
-  Widget profilePage() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'MY ACCOUNT',
-            style: TextStyle(
-              color: blue,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 2,
-            ),
+  
+
+Widget profilePage() {
+  return SingleChildScrollView(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'MY ACCOUNT',
+          style: TextStyle(
+            color: blue,
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 2,
           ),
-          const SizedBox(height: 8),
-          const Text(
-            'የእኔ መለያ',
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'የእኔ መለያ',
+          style: TextStyle(
+            color: navy,
+            fontSize: 23,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 18),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(
+            children: [
+              const CircleAvatar(
+                radius: 38,
+                backgroundColor: bg,
+                child: Icon(
+                  Icons.person,
+                  color: navy,
+                  size: 42,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'CITY GO ADDIS USER',
+                style: TextStyle(
+                  color: navy,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 17,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                isDriver ? 'Driver mode' : 'Passenger mode',
+                style: const TextStyle(color: Colors.black54),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+
+        _profileOption(
+          Icons.phone_android,
+          'Phone number verification',
+          'ስልክ ቁጥርና Demo OTP ያስገቡ',
+        ),
+        _profileOption(
+          Icons.verified_user,
+          'Fayda identity verification',
+          'ስምና የFayda መረጃ ያስገቡ',
+        ),
+        _profileOption(
+          Icons.email_outlined,
+          'Email verification',
+          'ኢሜይልና Demo ኮድ ያስገቡ',
+        ),
+        _profileOption(
+          Icons.drive_eta,
+          'Driver licence',
+          'የመንጃ ፈቃድ መረጃ ያስገቡ',
+        ),
+        _profileOption(
+          Icons.directions_car,
+          'Vehicle information',
+          'የተሽከርካሪ መረጃ ያስገቡ',
+        ),
+
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: gold.withOpacity(0.13),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: const Text(
+            'ማስታወሻ፦ ይህ የDemo መረጃ ማስገቢያ ነው። '
+            'እውነተኛ OTP፣ Fayda እና ኢሜይል ማረጋገጫ '
+            'ከBackend ጋር እስኪገናኝ ድረስ አይሰሩም። '
+            'እውነተኛ የFayda ቁጥር ወይም OTP አታስገቡ።',
             style: TextStyle(
               color: navy,
-              fontSize: 23,
-              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              height: 1.5,
             ),
           ),
-          const SizedBox(height: 18),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _profileOption(
+  IconData icon,
+  String title,
+  String subtitle,
+) {
+  final hasData = profileDrafts.keys.any(
+    (key) => key.startsWith('$title|'),
+  );
+
+  return Container(
+    margin: const EdgeInsets.only(bottom: 10),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(
+        color: hasData ? green : navy.withOpacity(0.08),
+      ),
+    ),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => _openProfileForm(title),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            CircleAvatar(
+              backgroundColor: blue.withOpacity(0.10),
+              child: Icon(icon, color: blue),
             ),
-            child: Column(
-              children: [
-                const CircleAvatar(
-                  radius: 38,
-                  backgroundColor: bg,
-                  child: Icon(
-                    Icons.person,
-                    color: navy,
-                    size: 42,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: navy,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'CITY GO ADDIS USER',
-                  style: TextStyle(
-                    color: navy,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 17,
+                  const SizedBox(height: 3),
+                  Text(
+                    hasData ? 'Demo information entered' : subtitle,
+                    style: TextStyle(
+                      color: hasData ? green : Colors.black54,
+                      fontSize: 12,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  isDriver ? 'Driver mode' : 'Passenger mode',
-                  style: const TextStyle(
-                    color: Colors.black54,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-          _profileOption(
-            Icons.phone_android,
-            'Phone number verification',
-            'OTP connection pending',
-          ),
-          _profileOption(
-            Icons.verified_user,
-            'Fayda identity verification',
-            'Identity verification pending',
-          ),
-          _profileOption(
-            Icons.email_outlined,
-            'Email verification',
-            'Email connection pending',
-          ),
-          _profileOption(
-            Icons.drive_eta,
-            'Driver licence',
-            'Required before driver verification',
-          ),
-          _profileOption(
-            Icons.directions_car,
-            'Vehicle information',
-            'Optional when using a fleet vehicle',
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: blue.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Text(
-              'የስልክ ቁጥርዎ ከተስማሚ ጉዞ በፊት ለሌሎች '
-              'ተጠቃሚዎች አይታይም። ይህ የግላዊነት ደንብ '
-              'በbackend ላይ መተግበር ይጠበቅበታል።',
-              style: TextStyle(
-                color: navy,
-                fontSize: 12,
-                height: 1.5,
+                ],
               ),
             ),
-          ),
-        ],
+            const Icon(
+              Icons.chevron_right,
+              color: blue,
+            ),
+          ],
+        ),
       ),
-    );
+    ),
+  );
+}
+
+Future<void> _openProfileForm(String title) async {
+  List<String> fields = [];
+
+  if (title == 'Phone number verification') {
+    fields = ['Phone number', 'Demo OTP code'];
+  } else if (title == 'Email verification') {
+    fields = ['Email address', 'Demo email code'];
+  } else if (title == 'Fayda identity verification') {
+    fields = ['Full legal name', 'Fayda number (test only)'];
+  } else if (title == 'Driver licence') {
+    fields = ['Licence number (test only)', 'Licence expiry date'];
+  } else if (title == 'Vehicle information') {
+    fields = [
+      'Vehicle type',
+      'Plate number (test only)',
+      'Vehicle ownership',
+    ];
   }
 
-  Widget _profileOption(
-    IconData icon,
-    String title,
-    String subtitle,
-  ) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: blue.withOpacity(0.10),
-            child: Icon(icon, color: blue),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: navy,
-                    fontWeight: FontWeight.bold,
+  final controllers = fields.map((field) {
+    return TextEditingController(
+      text: profileDrafts['$title|$field'] ?? '',
+    );
+  }).toList();
+
+  final saved = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
+        title: Text(title),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(fields.length, (index) {
+              final field = fields[index];
+
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: TextField(
+                  controller: controllers[index],
+                  keyboardType: field.contains('Email')
+                      ? TextInputType.emailAddress
+                      : field.contains('Phone')
+                          ? TextInputType.phone
+                          : TextInputType.text,
+                  decoration: InputDecoration(
+                    labelText: field,
+                    prefixIcon: Icon(
+                      field.contains('Email')
+                          ? Icons.email
+                          : field.contains('Phone')
+                              ? Icons.phone
+                              : Icons.edit,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: Colors.black54,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
+              );
+            }),
           ),
-          const Icon(
-            Icons.chevron_right,
-            color: Colors.black45,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('CANCEL'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final empty = controllers.any(
+                (controller) => controller.text.trim().isEmpty,
+              );
+
+              if (empty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('ሁሉንም መረጃ ያስገቡ።'),
+                  ),
+                );
+                return;
+              }
+
+              Navigator.pop(dialogContext, true);
+            },
+            child: const Text('SAVE DEMO'),
           ),
         ],
-      ),
-    );
+      );
+    },
+  );
+
+  if (saved == true && mounted) {
+    setState(() {
+      for (int i = 0; i < fields.length; i++) {
+        profileDrafts['$title|${fields[i]}'] =
+            controllers[i].text.trim();
+      }
+    });
+
+    message('የDemo መረጃው በዚህ ክፍለ ጊዜ ተቀምጧል።');
   }
+
+  for (final controller in controllers) {
+    controller.dispose();
+  }
+}
 
   // =========================================================
   // REPORT BUTTONS
