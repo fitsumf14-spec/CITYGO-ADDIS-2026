@@ -529,6 +529,7 @@ class _HomePageState extends State<HomePage> {
 
   
 
+
 Widget heroBanner() {
   return Container(
     height: 245,
@@ -632,7 +633,6 @@ Widget heroBanner() {
     ),
   );
 }
-
 Widget _cityBuilding(double width, double height) {
   return Container(
     width: width,
