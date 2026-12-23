@@ -689,7 +689,7 @@ Widget serviceCard(IconData icon, String title) {
     ),
   );
 }
- 
+
 Widget serviceMarketplacePage(String service) {
   final categories = service == 'Machinery'
       ? [
