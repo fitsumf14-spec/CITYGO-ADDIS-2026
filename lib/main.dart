@@ -1892,6 +1892,7 @@ Widget _cityBuilding(double width, double height) {
     );
   }
 
+
   Widget _ratingSection(
     String title,
     int rating,
