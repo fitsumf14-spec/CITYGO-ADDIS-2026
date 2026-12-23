@@ -539,6 +539,7 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(height: 22),
         serviceMarketplaceSection(),
         const SizedBox(height: 22),
+        const Text(
           'ሲቲጎ መጥራት',
           style: TextStyle(
             fontSize: 21,
@@ -546,6 +547,7 @@ class _HomePageState extends State<HomePage> {
             color: navy,
           ),
         ),
+
         const SizedBox(height: 12),
         Card(
           color: Colors.white,
