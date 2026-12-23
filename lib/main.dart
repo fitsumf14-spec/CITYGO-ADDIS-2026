@@ -93,6 +93,7 @@ class _HomePageState extends State<HomePage> {
   String tripStatus = 'No active trip';
   String tripDetails = '';
   String reviewText = '';
+final Map<String, String> profileDrafts = {};
 
   double fare = 200;
 
