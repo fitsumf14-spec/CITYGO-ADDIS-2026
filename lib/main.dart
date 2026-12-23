@@ -2169,3 +2169,261 @@ class _HomePageState extends State<HomePage> {
     );
   }
 }
+
+  // =========================================================
+  // PART 4/4 — PROJECT STATUS & FINAL REQUIREMENTS CHECKLIST
+  // =========================================================
+
+  Widget projectStatusPage() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'CITY GO ADDIS',
+            style: TextStyle(
+              color: blue,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'የፕሮጀክት ሁኔታ',
+            style: TextStyle(
+              color: navy,
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'የተስማማንባቸውን መስፈርቶች እንዳንረሳ የሚረዳ '
+            'የሥራ ማረጋገጫ ዝርዝር።',
+            style: TextStyle(
+              color: Colors.black54,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          _statusGroup(
+            'UI FOUNDATION',
+            'የUI መሠረት',
+            blue,
+            [
+              'Premium navy / teal / coral / ivory design',
+              'Passenger and Driver mode',
+              'Home, Calendar, History, Safety, Profile',
+              'Taxi-like ride, Minibus and shared transport',
+              'Cargo transport categories',
+              'Machinery marketplace categories',
+              'Heavy Truck marketplace categories',
+              'Fare display and 5% commission calculation',
+              'Trip PIN and local trip status demo',
+              'Profile and Safety UI foundation',
+            ],
+          ),
+
+          const SizedBox(height: 14),
+
+          _statusGroup(
+            'BACKEND PENDING',
+            'ከBackend ጋር የሚቀሩ ሥራዎች',
+            gold,
+            [
+              'Firebase Authentication and Firestore',
+              'Firebase Storage and security rules',
+              'Phone OTP verification',
+              'Fayda identity verification',
+              'Email verification',
+              'Driver licence verification',
+              'GPS and live location',
+              'Driver matching within 5 km',
+              'Real ride offers and acceptance',
+              'Real payment and commission settlement',
+              'Push notifications and Amharic voice alerts',
+              'Private phone and location access rules',
+              'Owner dashboard and analytics',
+            ],
+          ),
+
+          const SizedBox(height: 14),
+
+          _statusGroup(
+            'NOT YET VERIFIED',
+            'ገና ያልተረጋገጡ ሥራዎች',
+            gold,
+            [
+              'Accurate Ethiopian calendar conversion',
+              'Orthodox fixed and movable holiday dates',
+              'Hijri calendar and moon-sighting adjustment',
+              'One-day-before holiday reminders',
+              'Official Addis 109 service locations',
+              'Machinery listing video upload and playback',
+              'One-minute video duration validation',
+              'Selected Addis Ababa corridor background image',
+              'Advance booking limited to four days',
+              'Full Amharic and English language selector',
+              'Full Flutter build and device testing',
+            ],
+          ),
+
+          const SizedBox(height: 14),
+
+          _statusGroup(
+            'FINAL TESTING',
+            'የመጨረሻ ሙከራ',
+            blue,
+            [
+              'Check all five navigation destinations',
+              'Check every service category and item',
+              'Check passenger and driver switching',
+              'Check trip request, PIN and completion',
+              'Check fare and 5% commission calculation',
+              'Check calendar and holiday display',
+              'Check History, Safety and Profile',
+              'Check Android screen layout',
+              'Run Flutter build and fix all errors',
+              'Verify backend integrations before release',
+            ],
+          ),
+
+          const SizedBox(height: 16),
+
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: navy,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'PRODUCTION STATUS',
+                  style: TextStyle(
+                    color: gold,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'NOT YET PRODUCTION READY',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+                SizedBox(height: 7),
+                Text(
+                  'የBackend ግንኙነቶች፣ የደህንነት ማረጋገጫዎች፣ '
+                  'የቀን መቁጠሪያ ዳታ እና ሙሉ የመሣሪያ ሙከራ '
+                  'እስኪጠናቀቁ ድረስ ምርቱ ተጠናቋል ብለን አንጠራውም።',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    height: 1.5,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statusGroup(
+    String title,
+    String subtitle,
+    Color accent,
+    List<String> tasks,
+  ) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      margin: const EdgeInsets.only(bottom: 2),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: navy.withOpacity(0.08),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 4,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: accent,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: accent,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        color: navy,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...tasks.map(
+            (task) => Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.pending_outlined,
+                    color: accent,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      task,
+                      style: const TextStyle(
+                        color: navy,
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
