@@ -529,71 +529,70 @@ final Map<String, String> profileDrafts = {};
   }
 
   
-
-
 Widget heroBanner() {
   return Container(
     height: 245,
     width: double.infinity,
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
+      color: navy,
       borderRadius: BorderRadius.circular(26),
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Color(0xFF10213D),
-          Color(0xFF164C68),
-          Color(0xFF16A6A1),
-        ],
-      ),
       boxShadow: [
         BoxShadow(
-          color: navy.withOpacity(0.18),
+          color: navy.withOpacity(0.20),
           blurRadius: 18,
           offset: const Offset(0, 9),
         ),
       ],
     ),
     child: Stack(
+      fit: StackFit.expand,
       children: [
-        Positioned(
-          right: -35,
-          top: -55,
-          child: Container(
-            width: 190,
-            height: 190,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withOpacity(0.07),
+        Image.asset(
+          'assets/images/addis_modern.png',
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Container(color: navy);
+          },
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                navy.withOpacity(0.96),
+                navy.withOpacity(0.78),
+                blue.withOpacity(0.38),
+              ],
             ),
           ),
         ),
         Positioned(
-          right: 12,
-          bottom: 0,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              _cityBuilding(34, 90),
-              _cityBuilding(42, 135),
-              _cityBuilding(38, 105),
-              _cityBuilding(48, 155),
-              _cityBuilding(32, 82),
-            ],
+          top: 0,
+          left: 22,
+          right: 22,
+          child: Container(
+            height: 5,
+            decoration: const BoxDecoration(
+              color: gold,
+              borderRadius: BorderRadius.vertical(
+                bottom: Radius.circular(5),
+              ),
+            ),
           ),
         ),
         Positioned(
           left: 22,
           right: 18,
-          top: 24,
+          top: 25,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
                 'ADDIS ABABA • ETHIOPIA',
                 style: TextStyle(
-                  color: Color(0xFFBDEDE8),
+                  color: gold,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 2,
@@ -622,9 +621,9 @@ Widget heroBanner() {
               Text(
                 'Ride  •  Cargo  •  Machinery  •  Heavy Trucks',
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.85),
+                  color: Colors.white.withOpacity(0.92),
                   fontSize: 10,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -634,6 +633,8 @@ Widget heroBanner() {
     ),
   );
 }
+
+
 Widget _cityBuilding(double width, double height) {
   return Container(
     width: width,
