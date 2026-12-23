@@ -1937,19 +1937,20 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: showReport,
-              icon: const Icon(Icons.report_problem),
-              label: const Text('REPORT A SAFETY ISSUE'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: gold,
-                foregroundColor: navy,
-                padding: const EdgeInsets.all(15),
-              ),
-            ),
-          ),
+SizedBox(
+  width: double.infinity,
+  child: ElevatedButton.icon(
+    onPressed: () => showReport('Safety issue'),
+    icon: const Icon(Icons.report_problem),
+    label: const Text('REPORT A SAFETY ISSUE'),
+    style: ElevatedButton.styleFrom(
+      backgroundColor: gold,
+      foregroundColor: navy,
+      padding: const EdgeInsets.all(15),
+    ),
+  ),
+),
+
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(14),
