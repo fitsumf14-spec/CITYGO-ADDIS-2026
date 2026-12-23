@@ -381,19 +381,20 @@ int? calendarSelectedYear;
           ),
         ),
         const SizedBox(height: 12),
+        
         Wrap(
-  spacing: 8,
-  runSpacing: 8,
-         children: [
-  serviceCard(Icons.local_taxi, 'Taxi'),
-  serviceCard(Icons.airport_shuttle, 'Minibus'),
-  serviceCard(Icons.inventory_2, 'Cargo'),
-  serviceCard(Icons.construction, 'Machinery'),
-  serviceCard(Icons.local_shipping, 'Heavy Trucks'),
-  serviceCard(Icons.directions_car, 'Light Vehicles'),
-],
-
-                const SizedBox(height: 20),
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            serviceCard(Icons.local_taxi, 'Taxi'),
+            serviceCard(Icons.airport_shuttle, 'Minibus'),
+            serviceCard(Icons.inventory_2, 'Cargo'),
+            serviceCard(Icons.construction, 'Machinery'),
+            serviceCard(Icons.local_shipping, 'Heavy Trucks'),
+            serviceCard(Icons.directions_car, 'Light Vehicles'),
+          ],
+        ),
+        const SizedBox(height: 20),
       ],
     );
   }
