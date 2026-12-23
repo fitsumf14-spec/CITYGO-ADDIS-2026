@@ -5,11 +5,11 @@ import 'package:flutter/services.dart';
 
 void main() => runApp(const CityGoAddis());
 
-const navy = Color(0xFF14213D);
-const blue = Color(0xFF16A6A1);
+const navy = Color(0xFF073B8C);
+const blue = Color(0xFF1677E8);
 const skyBlue = Color(0xFF0B69E8);
-const gold = Color(0xFFFF7657);
-const bg = Color(0xFFF7F4ED);
+const gold = Color(0xFFFFD21F);
+const bg = Color(0xFFF5F8FF);
 const green = Color(0xFF168653);
 
 class CityGoAddis extends StatelessWidget {
