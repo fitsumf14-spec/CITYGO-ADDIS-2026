@@ -149,7 +149,7 @@ class _HomePageState extends State<HomePage> {
   final Map<String, IconData> itemIcons = {
     'Excavator': Icons.construction,
     'Bulldozer': Icons.agriculture,
-    'Wheel Loader': Icons.front_loader,
+    'Wheel Loader': Icons.agriculture,
     'Grader': Icons.precision_manufacturing,
     'Backhoe Loader': Icons.construction,
     'Road Roller': Icons.settings,
