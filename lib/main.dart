@@ -247,8 +247,7 @@ int? calendarSelectedYear;
     );
   }
 
-     
-  Widget passengerPage() {
+     Widget passengerPage() {
 
     return ListView(
       padding: const EdgeInsets.all(18),
@@ -275,7 +274,7 @@ int? calendarSelectedYear;
                 ),
                ),
               ),
-              SizedBox(height: 10),
+              : 10),
               Text(
                 'Ride smart. Travel safe.',
                 style: TextStyle(
@@ -398,6 +397,7 @@ int? calendarSelectedYear;
       ],
     );
   }
+  
 
   Widget fareBreakdown() {
     return Container(
