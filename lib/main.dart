@@ -23,11 +23,12 @@ class CityGoAddis extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: bg,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: blue,
-          primary: blue,
-          secondary: gold,
-        ),
+        
+colorScheme: ColorScheme.fromSeed(
+  seedColor: navy,
+  primary: blue,
+  secondary: gold,
+),
         appBarTheme: const AppBarTheme(
           backgroundColor: navy,
           foregroundColor: Colors.white,
