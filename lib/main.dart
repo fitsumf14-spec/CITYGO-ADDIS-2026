@@ -1,4 +1,3 @@
-
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -95,47 +94,23 @@ class _HomePageState extends State<HomePage> {
 
   final Map<String, List<String>> serviceCategories = {
     'Machinery': [
-      'Excavator',
-      'Bulldozer',
-      'Wheel Loader',
-      'Grader',
-      'Backhoe Loader',
-      'Road Roller',
-      'Crane',
-      'Forklift',
-      'Tractor',
-      'Combine Harvester',
-      'Generator',
-      'Air Compressor',
-      'Concrete Pump',
-      'Water Tanker',
+      'Excavator', 'Bulldozer', 'Wheel Loader', 'Grader',
+      'Backhoe Loader', 'Road Roller', 'Crane', 'Forklift',
+      'Tractor', 'Combine Harvester', 'Generator',
+      'Air Compressor', 'Concrete Pump', 'Water Tanker',
       'Drilling Machine',
     ],
     'Heavy Trucks': [
-      'Tipper / Dump Truck',
-      'Flatbed Truck',
-      'Trailer',
-      'Container Truck',
-      'Fuel Tanker',
-      'Concrete Mixer',
-      'Lowbed',
-      'Refrigerated Truck',
+      'Tipper / Dump Truck', 'Flatbed Truck', 'Trailer',
+      'Container Truck', 'Fuel Tanker', 'Concrete Mixer',
+      'Lowbed', 'Refrigerated Truck',
     ],
     'Light Vehicles': [
-      'Sedan',
-      'SUV',
-      '4x4',
-      'Pickup',
-      'Van',
-      'Minibus',
+      'Sedan', 'SUV', '4x4', 'Pickup', 'Van', 'Minibus',
     ],
     'Cargo': [
-      'Small Parcel',
-      'Medium Cargo',
-      'Large Cargo',
-      'Furniture',
-      'House Moving',
-      'Commercial Goods',
+      'Small Parcel', 'Medium Cargo', 'Large Cargo',
+      'Furniture', 'House Moving', 'Commercial Goods',
     ],
   };
 
@@ -206,13 +181,11 @@ class _HomePageState extends State<HomePage> {
       selectedItem = null;
       tab = 0;
     });
-    Navigator.pop(context);
+    scaffoldKey.currentState?.closeDrawer();
   }
 
   void openItem(String item) {
-    setState(() {
-      selectedItem = item;
-    });
+    setState(() => selectedItem = item);
   }
 
   void goHome() {
@@ -221,6 +194,7 @@ class _HomePageState extends State<HomePage> {
       activeService = null;
       selectedItem = null;
     });
+    scaffoldKey.currentState?.closeDrawer();
   }
 
   void requestRide() {
@@ -230,9 +204,7 @@ class _HomePageState extends State<HomePage> {
       return;
     }
 
-    final enteredFare =
-        double.tryParse(fareController.text.trim());
-
+    final enteredFare = double.tryParse(fareController.text.trim());
     if (enteredFare == null || enteredFare <= 0) {
       message('ትክክለኛ የጉዞ ዋጋ ያስገቡ።');
       return;
@@ -244,6 +216,7 @@ class _HomePageState extends State<HomePage> {
       tripStatus = 'Ride requested';
       tripActive = true;
       tripStarted = false;
+      pinController.clear();
 
       tripDetails =
           'CITY GO ADDIS Trip\n'
@@ -262,7 +235,6 @@ class _HomePageState extends State<HomePage> {
       message('ንቁ የጉዞ ጥያቄ የለም።');
       return;
     }
-
     if (pinController.text.trim() != tripPin) {
       message('የጉዞ PIN ትክክል አይደለም።');
       return;
@@ -273,7 +245,6 @@ class _HomePageState extends State<HomePage> {
       tripStatus = 'Trip started';
       tripDetails += '\nStatus: $tripStatus';
     });
-
     message('PIN ተረጋግጧል። ጉዞው ተጀምሯል!');
   }
 
@@ -290,7 +261,6 @@ class _HomePageState extends State<HomePage> {
       tripDetails += '\nStatus: Completed';
       pinController.clear();
     });
-
     message('ጉዞው ተጠናቋል።');
   }
 
@@ -299,11 +269,9 @@ class _HomePageState extends State<HomePage> {
       message('የሚጋራ የጉዞ መረጃ የለም።');
       return;
     }
-
     await Clipboard.setData(
       ClipboardData(text: '$tripDetails\nCITY GO ADDIS'),
     );
-
     message('የጉዞ መረጃ ተቀድቷል።');
   }
 
@@ -361,10 +329,7 @@ class _HomePageState extends State<HomePage> {
             ),
             Text(
               'ADDIS ABABA • ETHIOPIA',
-              style: TextStyle(
-                fontSize: 10,
-                color: gold,
-              ),
+              style: TextStyle(fontSize: 10, color: gold),
             ),
           ],
         ),
@@ -482,8 +447,12 @@ class _HomePageState extends State<HomePage> {
             leading: const Icon(Icons.person_outline),
             title: const Text('Profile'),
             onTap: () {
-              setState(() => tab = 4);
-              Navigator.pop(context);
+              setState(() {
+                tab = 4;
+                activeService = null;
+                selectedItem = null;
+              });
+              scaffoldKey.currentState?.closeDrawer();
             },
           ),
         ],
@@ -534,9 +503,6 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         const SizedBox(height: 22),
-        const Text(
-
-        const SizedBox(height: 22),
         serviceMarketplaceSection(),
         const SizedBox(height: 22),
         const Text(
@@ -547,7 +513,6 @@ class _HomePageState extends State<HomePage> {
             color: navy,
           ),
         ),
-
         const SizedBox(height: 12),
         Card(
           color: Colors.white,
@@ -567,10 +532,7 @@ class _HomePageState extends State<HomePage> {
                 TextField(
                   controller: destination,
                   decoration: const InputDecoration(
-                    prefixIcon: Icon(
-                      Icons.location_on,
-                      color: Colors.red,
-                    ),
+                    prefixIcon: Icon(Icons.location_on, color: Colors.red),
                     labelText: 'መድረሻ',
                     hintText: 'ለምሳሌ: Piazza',
                   ),
@@ -584,9 +546,7 @@ class _HomePageState extends State<HomePage> {
                     labelText: 'የሚያቀርቡት ዋጋ (ETB)',
                   ),
                   onChanged: (value) {
-                    setState(() {
-                      fare = double.tryParse(value) ?? 0;
-                    });
+                    setState(() => fare = double.tryParse(value) ?? 0);
                   },
                 ),
                 const SizedBox(height: 14),
@@ -618,6 +578,7 @@ class _HomePageState extends State<HomePage> {
       ],
     );
   }
+
   Widget serviceMarketplaceSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -653,9 +614,7 @@ class _HomePageState extends State<HomePage> {
             childAspectRatio: 1.15,
           ),
           itemBuilder: (context, index) {
-            final service =
-                serviceCategories.keys.elementAt(index);
-
+            final service = serviceCategories.keys.elementAt(index);
             return InkWell(
               borderRadius: BorderRadius.circular(20),
               onTap: () => openService(service),
@@ -723,25 +682,34 @@ class _HomePageState extends State<HomePage> {
       ],
     );
   }
-
   Widget fareBreakdown() {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(14),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: navy.withValues(alpha: 0.08)),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          fareRow('የጉዞ ዋጋ', '${fare.toStringAsFixed(2)} ETB'),
-          fareRow(
-            'የአፕ ኮሚሽን (5%)',
-            '${commission.toStringAsFixed(2)} ETB',
+          const Text(
+            'FARE BREAKDOWN',
+            style: TextStyle(
+              color: navy,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.3,
+            ),
           ),
-          const Divider(),
+          const SizedBox(height: 12),
+          fareRow('Total fare', '${fare.toStringAsFixed(0)} ETB'),
+          fareRow('Platform commission (5%)',
+              '${commission.toStringAsFixed(0)} ETB'),
+          const Divider(height: 20),
           fareRow(
-            'ለሹፌሩ የሚደርሰው',
-            '${driverReceives.toStringAsFixed(2)} ETB',
+            'Driver receives',
+            '${driverReceives.toStringAsFixed(0)} ETB',
             bold: true,
           ),
         ],
@@ -751,16 +719,23 @@ class _HomePageState extends State<HomePage> {
 
   Widget fareRow(String label, String value, {bool bold = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Flexible(child: Text(label)),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: navy.withValues(alpha: 0.7),
+                fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+          ),
           Text(
             value,
             style: TextStyle(
               color: navy,
-              fontWeight: bold ? FontWeight.w900 : FontWeight.normal,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ],
@@ -769,250 +744,167 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget tripSecurityCard() {
-    return Card(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: blue.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: gold, width: 1.5),
+        border: Border.all(color: blue.withValues(alpha: 0.15)),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'የጉዞ ደህንነት',
-              style: TextStyle(
-                color: navy,
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'የጉዞ PIN: $tripPin',
-              style: const TextStyle(
-                fontSize: 22,
-                color: blue,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            Text('የጉዞ ሁኔታ: $tripStatus'),
-            const SizedBox(height: 10),
-            const Text('ጉዞው ከመጀመሩ በፊት PIN ለሹፌሩ ያሳዩ።'),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: shareTrip,
-              icon: const Icon(Icons.share),
-              label: const Text('የጉዞ መረጃ አጋራ'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-
-
-
-    }
-
-  Widget driverPage() {
-    return ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        roleSelector(),
-        const SizedBox(height: 20),
-        Container(
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [navy, blue],
-            ),
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
             children: [
-              const Text(
-                'የሹፌር መቆጣጠሪያ',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 14),
+              Icon(Icons.shield_outlined, color: blue),
+              SizedBox(width: 8),
               Text(
-                isOnline ? 'ONLINE 🟢' : 'OFFLINE ⚪',
-                style: const TextStyle(
-                  color: gold,
-                  fontSize: 20,
+                'TRIP SECURITY',
+                style: TextStyle(
+                  color: navy,
                   fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: gold,
-                    foregroundColor: navy,
-                    padding: const EdgeInsets.all(15),
-                  ),
-                  onPressed: () {
-                    setState(() => isOnline = !isOnline);
-                    message(
-                      isOnline
-                          ? 'አሁን ONLINE ነዎት።'
-                          : 'አሁን OFFLINE ነዎት።',
-                    );
-                  },
-                  child: Text(isOnline ? 'OFFLINE ሁን' : 'ONLINE ሁን'),
                 ),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 20),
-        const Text(
-          'የጉዞ ጥያቄና PIN ማረጋገጫ',
-          style: TextStyle(
-            color: navy,
-            fontWeight: FontWeight.bold,
-            fontSize: 19,
+          const SizedBox(height: 10),
+          Text(
+            tripStatus,
+            style: const TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-        ),
-        const SizedBox(height: 10),
-        Card(
-          color: Colors.white,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
+          if (tripPin.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Trip PIN: $tripPin',
+              style: const TextStyle(
+                color: blue,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 3,
+              ),
+            ),
+          ],
+          if (tripDetails.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(tripDetails),
+          ],
+          const SizedBox(height: 12),
+          if (tripActive && !tripStarted)
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: verifyPin,
+                child: const Text('Verify trip PIN'),
+              ),
+            ),
+          if (tripActive && tripStarted)
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: completeTrip,
+                child: const Text('Complete trip'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget driverPage() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          roleSelector(),
+          const SizedBox(height: 20),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: navy,
+              borderRadius: BorderRadius.circular(22),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ሁኔታ: $tripStatus'),
-                const SizedBox(height: 8),
-                Text('የመነሻ ቦታ: ${pickup.text}'),
-                Text('መድረሻ: ${destination.text}'),
-                Text('የጉዞ ዋጋ: ${fare.toStringAsFixed(2)} ETB'),
+                const Text(
+                  'CITY GO ADDIS DRIVER',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  ),
+                ),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: pinController,
-                  keyboardType: TextInputType.number,
-                  maxLength: 4,
-                  decoration: const InputDecoration(
-                    labelText: 'የተሳፋሪውን PIN ያስገቡ',
+                Text(
+                  isOnline ? 'You are online' : 'You are offline',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: verifyPin,
-                    icon: const Icon(Icons.verified),
-                    label: const Text('PIN አረጋግጥ እና ጉዞ ጀምር'),
+                const SizedBox(height: 14),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(
+                    'Go online',
+                    style: TextStyle(color: Colors.white),
                   ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: completeTrip,
-                    icon: const Icon(Icons.flag),
-                    label: const Text('ጉዞ ጨርስ'),
-                  ),
+                  value: isOnline,
+                  activeThumbColor: gold,
+                  onChanged: (value) {
+                    setState(() => isOnline = value);
+                    message(
+                      value ? 'You are now online' : 'You are now offline',
+                    );
+                  },
                 ),
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 14),
-        driverOption(
-          Icons.map_outlined,
-          'GPS እና ካርታ',
-          action: () => message(
-            'GPS ለመጠቀም የካርታ እና Location ግንኙነት ያስፈልጋል።',
-          ),
-        ),
-        driverOption(
-          Icons.account_balance_wallet,
-          'ገቢዎች',
-          action: () => showDialog(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('የሹፌር ገቢ'),
-              content: Text(
-                'የጉዞ ዋጋ: ${fare.toStringAsFixed(2)} ETB\n'
-                'የአፕ ኮሚሽን (5%): '
-                '${commission.toStringAsFixed(2)} ETB\n'
-                'ለሹፌሩ: ${driverReceives.toStringAsFixed(2)} ETB',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('ዝጋ'),
-                ),
-              ],
+          const SizedBox(height: 20),
+          const Text(
+            'Available services',
+            style: TextStyle(
+              color: navy,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
             ),
           ),
-        ),
-        driverOption(
-          Icons.star_outline,
-          'የደንበኛ ደረጃ',
-          action: () => showDialog(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('የደንበኛ ደረጃ'),
-              content: const Text(
-                'የደረጃ መረጃ ለማሳየት የደረጃ ስርዓት እና Database ግንኙነት ያስፈልጋል።',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('ዝጋ'),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'የአፕ ኮሚሽን: 5%',
-          style: TextStyle(
-            color: blue,
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        reportButtons(),
-      ],
+          const SizedBox(height: 12),
+          serviceMarketplaceSection(),
+          const SizedBox(height: 20),
+          tripSecurityCard(),
+          const SizedBox(height: 16),
+          fareBreakdown(),
+        ],
+      ),
     );
   }
 
   Widget reportButtons() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        const SizedBox(height: 14),
-        const Text(
-          'እገዛና ደህንነት',
-          style: TextStyle(
-            color: navy,
-            fontSize: 19,
-            fontWeight: FontWeight.bold,
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: showReport,
+            icon: const Icon(Icons.flag_outlined),
+            label: const Text('Report'),
           ),
         ),
-        const SizedBox(height: 8),
-        driverOption(
-          Icons.inventory_2_outlined,
-          'የጠፋ እቃ ሪፖርት',
-          action: () => showReport('የጠፋ እቃ'),
-        ),
-        driverOption(
-          Icons.report_problem_outlined,
-          'ቅሬታ አቅርብ',
-          action: () => showReport('ቅሬታ'),
+        const SizedBox(width: 10),
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: shareTrip,
+            icon: const Icon(Icons.share_outlined),
+            label: const Text('Share trip'),
+          ),
         ),
       ],
     );
@@ -1022,622 +914,326 @@ class _HomePageState extends State<HomePage> {
     return Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: navy.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
           Expanded(
-            child: roleButton('ተሳፋሪ', !isDriver, () {
-              setState(() => isDriver = false);
-            }),
+            child: roleButton(
+              title: 'ተሳፋሪ',
+              selected: !isDriver,
+              onTap: () {
+                setState(() {
+                  isDriver = false;
+                  isOnline = false;
+                });
+              },
+            ),
           ),
           Expanded(
-            child: roleButton('ሹፌር', isDriver, () {
-              setState(() => isDriver = true);
-            }),
+            child: roleButton(
+              title: 'ሹፌር',
+              selected: isDriver,
+              onTap: () {
+                setState(() => isDriver = true);
+              },
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget roleButton(
-    String title,
-    bool active,
-    VoidCallback action,
-  ) {
-    return ElevatedButton(
-      onPressed: action,
-      style: ElevatedButton.styleFrom(
-        elevation: 0,
-        backgroundColor: active ? blue : Colors.white,
-        foregroundColor: active ? Colors.white : navy,
+  Widget roleButton({
+    required String title,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 13),
+        decoration: BoxDecoration(
+          color: selected ? navy : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          title,
+          style: TextStyle(
+            color: selected ? Colors.white : navy,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
-      child: Text(title),
     );
   }
 
   Widget serviceMarketplacePage(String service) {
-    final items = serviceCategories[service] ?? [];
+    final List<String> items;
 
-    return ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        Row(
-          children: [
-            IconButton(
-              onPressed: () {
-                setState(() {
-                  activeService = null;
-                  selectedItem = null;
-                });
-              },
-              icon: const Icon(Icons.arrow_back, color: navy),
-            ),
-            Expanded(
-              child: Text(
-                service,
-                style: const TextStyle(
-                  color: navy,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const Text(
-          'የሚፈልጉትን አይነት ይምረጡ',
-          style: TextStyle(color: navy, fontSize: 16),
-        ),
-        const SizedBox(height: 12),
-        ...items.map(
-          (name) => Card(
-            color: Colors.white,
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: bg,
-                child: Icon(
-                  itemIcons[name] ?? Icons.category,
-                  color: blue,
-                ),
-              ),
-              title: Text(
-                name,
-                style: const TextStyle(
-                  color: navy,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              trailing: const Icon(
-                Icons.arrow_forward_ios,
-                size: 16,
-                color: blue,
-              ),
-              onTap: () => openItem(name),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+    if (service == 'Machinery') {
+      items = [
+        'Excavator',
+        'Bulldozer',
+        'Wheel Loader',
+        'Grader',
+        'Backhoe Loader',
+        'Road Roller',
+        'Crane',
+        'Forklift',
+        'Tractor',
+        'Combine Harvester',
+        'Generator',
+        'Air Compressor',
+        'Concrete Pump',
+        'Water Tanker',
+        'Drilling Machine',
+      ];
+    } else if (service == 'Heavy Trucks') {
+      items = [
+        'Tipper / Dump Truck',
+        'Flatbed Truck',
+        'Trailer',
+        'Container Truck',
+        'Fuel Tanker',
+        'Concrete Mixer',
+        'Lowbed',
+        'Refrigerated Truck',
+      ];
+    } else if (service == 'Cargo') {
+      items = [
+        'Small Parcel',
+        'Medium Cargo',
+        'Large Cargo',
+        'Furniture',
+        'House Moving',
+        'Commercial Goods',
+      ];
+    } else {
+      items = [
+        'Sedan',
+        'SUV',
+        '4x4',
+        'Pickup',
+        'Van',
+        'Minibus',
+      ];
+    }
 
-  Widget itemRequestPage(String item) {
-    return ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        Row(
-          children: [
-            IconButton(
-              onPressed: () => setState(() => selectedItem = null),
-              icon: const Icon(Icons.arrow_back, color: navy),
-            ),
-            Expanded(
-              child: Text(
-                item,
-                style: const TextStyle(
-                  color: navy,
-                  fontSize: 21,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        ),
-        Card(
-          color: Colors.white,
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              children: [
-                CircleAvatar(
-                  radius: 42,
-                  backgroundColor: bg,
-                  child: Icon(
-                    itemIcons[item] ?? Icons.category,
-                    size: 46,
-                    color: blue,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  item,
-                  style: const TextStyle(
-                    color: navy,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                TextField(
-                  controller: pickup,
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.my_location),
-                    labelText: 'የመነሻ ቦታ',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: destination,
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.location_on),
-                    labelText: 'መድረሻ',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: fareController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.payments),
-                    labelText: 'የሚያቀርቡት ዋጋ (ETB)',
-                  ),
-                  onChanged: (value) {
-                    setState(() {
-                      fare = double.tryParse(value) ?? 0;
-                    });
-                  },
-                ),
-                const SizedBox(height: 14),
-                fareBreakdown(),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton.icon(
-                    onPressed: requestRide,
-                    icon: const Icon(Icons.send),
-                    label: const Text('የአገልግሎት ጥያቄ ላክ'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 18),
-        videoAdvertisementSlot(),
-      ],
-    );
-  }
-
-  Widget videoAdvertisementSlot() {
-    return Card(
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+    return Scaffold(
+      backgroundColor: bg,
+      body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'የአንድ ደቂቃ ማስታወቂያ',
-              style: TextStyle(
-                color: navy,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Container(
-              height: 150,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: navy,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: const Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
                 children: [
-                  Icon(
-                    Icons.play_circle_outline,
-                    color: gold,
-                    size: 55,
+                  IconButton(
+                    onPressed: () {
+                      setState(() {
+                        activeService = null;
+                        selectedItem = null;
+                      });
+                    },
+                    icon: const Icon(Icons.arrow_back, color: navy),
                   ),
-                  SizedBox(height: 8),
-                  Text(
-                    'VIDEO ADVERTISEMENT SLOT',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Text(
+                      service,
+                      style: const TextStyle(
+                        color: navy,
+                        fontSize: 21,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  Text(
-                    '60 seconds',
-                    style: TextStyle(color: Colors.white70),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              decoration: const InputDecoration(
-                labelText: 'የቪዲዮ URL (Demo)',
-                hintText: 'https://example.com/video.mp4',
-                prefixIcon: Icon(Icons.link),
-              ),
-              onChanged: (value) {
-                videoUrl = value.trim();
-              },
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  if (videoUrl == null || videoUrl!.isEmpty) {
-                    message('የቪዲዮ URL ያስገቡ።');
-                    return;
-                  }
-                  message(
-                    'የቪዲዮ አገናኙ በDemo ተይዟል። እውነተኛ ማጫወቻ ገና አልተገናኘም።',
-                  );
-                },
-                icon: const Icon(Icons.save_outlined),
-                label: const Text('አገናኙን አስቀምጥ'),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget driverOption(
-    IconData icon,
-    String title, {
-    VoidCallback? action,
-  }) {
-    return Card(
-      color: Colors.white,
-      child: ListTile(
-        leading: Icon(icon, color: blue),
-        title: Text(title),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-        onTap: action ?? () => message('$title አልተገናኘም።'),
-      ),
-    );
-  }
-
-  Widget safetyPage() {
-    return ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        const Icon(
-          Icons.health_and_safety,
-          color: blue,
-          size: 60,
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'ደህንነትና እገዛ',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: navy,
-            fontSize: 23,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 18),
-        driverOption(
-          Icons.share_location,
-          'የጉዞ መረጃ አጋራ',
-          action: shareTrip,
-        ),
-        driverOption(
-          Icons.report_problem_outlined,
-          'የደህንነት ሪፖርት',
-          action: () => showReport('የደህንነት ሪፖርት'),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'SOS ሪፖርት በዚህ Demo ውስጥ ብቻ ይታያል፤ '
-          'እውነተኛ የአደጋ ጥሪ አያደርግም።',
-          style: TextStyle(color: navy),
-        ),
-      ],
-    );
-  }
-
-  Widget profilePage() {
-    return ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        const SizedBox(height: 20),
-        const CircleAvatar(
-          radius: 48,
-          backgroundColor: navy,
-          child: Icon(Icons.person, color: gold, size: 55),
-        ),
-        const SizedBox(height: 14),
-        const Center(
-          child: Text(
-            'CITY GO ADDIS Profile',
-            style: TextStyle(
-              color: navy,
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
-        driverOption(
-          Icons.phone,
-          'ስልክ ቁጥር',
-          action: () => showReport('ስልክ ቁጥር ማስገቢያ'),
-        ),
-        driverOption(
-          Icons.verified_user,
-          'Fayda ማረጋገጫ',
-          action: () => message(
-            'Fayda ማረጋገጫ ከBackend ጋር ገና አልተገናኘም።',
-          ),
-        ),
-        driverOption(
-          Icons.directions_car,
-          'የመኪና መረጃ',
-          action: () => showReport('የመኪና መረጃ'),
-        ),
-        driverOption(
-          Icons.settings,
-          'Settings',
-          action: () => showDialog(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('Settings'),
-              content: const Text(
-                'የቋንቋ፣ የማሳወቂያ እና የመለያ ቅንብሮች በቀጣይ ይጨመራሉ።',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('ዝጋ'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget historyPage() {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.history, size: 65, color: blue),
-            const SizedBox(height: 12),
-            const Text(
-              'የጉዞ ታሪክ',
-              style: TextStyle(
-                fontSize: 23,
-                color: navy,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              tripStatus,
-              style: const TextStyle(
-                color: blue,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            if (tripDetails.isNotEmpty)
-              Card(
-                color: Colors.white,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Text(tripDetails),
-                  ),
-                ),
-              )
-            else
-              const Text('እስካሁን የተመዘገበ ጉዞ የለም።'),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget calendarPage() {
-    final today = DateTime.now();
-    final ethToday = _toEthiopian(today);
-
-    const months = [
-      'መስከረም',
-      'ጥቅምት',
-      'ኅዳር',
-      'ታኅሣሥ',
-      'ጥር',
-      'የካቲት',
-      'መጋቢት',
-      'ሚያዝያ',
-      'ግንቦት',
-      'ሰኔ',
-      'ሐምሌ',
-      'ነሐሴ',
-      'ጳጉሜን',
-    ];
-
-    final selectedMonth = calendarSelectedMonth ?? ethToday[1];
-    final selectedYear = calendarSelectedYear ?? ethToday[0];
-
-    final daysInMonth = selectedMonth == 13
-        ? (_isEthiopianLeap(selectedYear) ? 6 : 5)
-        : 30;
-
-    return ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        const Icon(
-          Icons.calendar_month,
-          size: 55,
-          color: blue,
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'የኢትዮጵያ ቀን መቁጠሪያ',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-            color: navy,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          'ዛሬ፦ ${months[ethToday[1] - 1]} ${ethToday[2]}, ${ethToday[0]}',
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 19,
-            color: blue,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Gregorian: ${today.year}-${today.month}-${today.day}',
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: navy),
-        ),
-        const SizedBox(height: 20),
-        DropdownButtonFormField<int>(
-          value: selectedMonth,
-          decoration: const InputDecoration(
-            labelText: 'ወር ይምረጡ',
-          ),
-          items: List.generate(
-            13,
-            (index) => DropdownMenuItem(
-              value: index + 1,
-              child: Text(months[index]),
-            ),
-          ),
-          onChanged: (value) {
-            if (value != null) {
-              setState(() {
-                calendarSelectedMonth = value;
-              });
-            }
-          },
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            IconButton(
-              onPressed: () {
-                setState(() {
-                  calendarSelectedYear = selectedYear - 1;
-                });
-              },
-              icon: const Icon(Icons.chevron_left),
-            ),
-            Expanded(
-              child: Text(
-                '$selectedYear ዓ.ም.',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: navy,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            IconButton(
-              onPressed: () {
-                setState(() {
-                  calendarSelectedYear = selectedYear + 1;
-                });
-              },
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(
-          'የ${months[selectedMonth - 1]} ወር',
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 19,
-            color: navy,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 14),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: List.generate(
-            daysInMonth,
-            (index) {
-              final dayNumber = index + 1;
-              final isToday =
-                  selectedMonth == ethToday[1] &&
-                  selectedYear == ethToday[0] &&
-                  dayNumber == ethToday[2];
-
-              return Container(
-                width: 43,
-                height: 43,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isToday ? blue : Colors.white,
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(
-                    color: isToday ? gold : blue,
-                    width: isToday ? 2 : 1,
-                  ),
-                ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: Align(
+                alignment: Alignment.centerLeft,
                 child: Text(
-                  '$dayNumber',
+                  'የሚፈልጉትን አይነት ይምረጡ',
                   style: TextStyle(
-                    color: isToday ? Colors.white : navy,
+                    color: navy,
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-              );
-            },
-          ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: GridView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: items.length,
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 1.45,
+                ),
+                itemBuilder: (context, index) {
+                  final item = items[index];
+                  final selected = selectedItem == item;
+
+                  return InkWell(
+                    onTap: () => openItem(item),
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: selected ? blue.withValues(alpha: 0.1) : Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: selected ? blue : navy.withValues(alpha: 0.08),
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.local_shipping_outlined,
+                            color: selected ? blue : navy,
+                            size: 28,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            item,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: navy,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 20),
-        const Card(
-          color: Colors.white,
-          child: Padding(
-            padding: EdgeInsets.all(14),
-            child: Text(
-              'በዓላትና ቀጠሮዎች በቀጣይ ይጨመራሉ።',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: navy),
+      ),
+    );
+  }
+
+  Widget itemRequestPage(String item) {
+    final bool needsVideo =
+        activeService == 'Machinery' || activeService == 'Heavy Trucks';
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              IconButton(
+                onPressed: () {
+                  setState(() => selectedItem = null);
+                },
+                icon: const Icon(Icons.arrow_back, color: navy),
+              ),
+              Expanded(
+                child: Text(
+                  item,
+                  style: const TextStyle(
+                    color: navy,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (needsVideo) videoAdvertisementSlot(),
+          const SizedBox(height: 16),
+          const Text(
+            'Request details',
+            style: TextStyle(
+              color: navy,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
             ),
           ),
-        ),
-      ],
+          const SizedBox(height: 12),
+          TextField(
+            controller: pickup,
+            decoration: InputDecoration(
+              labelText: 'Pickup location',
+              prefixIcon: const Icon(Icons.my_location),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: destination,
+            decoration: InputDecoration(
+              labelText: 'Destination / work location',
+              prefixIcon: const Icon(Icons.location_on_outlined),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: fareController,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: 'Your offered price (ETB)',
+              prefixIcon: const Icon(Icons.payments_outlined),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            onChanged: (value) {
+              final parsed = double.tryParse(value);
+              if (parsed != null && parsed >= 0) {
+                setState(() => fare = parsed);
+              }
+            },
+          ),
+          const SizedBox(height: 16),
+          fareBreakdown(),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: requestRide,
+              icon: const Icon(Icons.send),
+              label: const Text('Send request'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: navy,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 15),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          tripSecurityCard(),
+          const SizedBox(height: 12),
+          reportButtons(),
+        ],
+      ),
     );
   }
 
@@ -1646,31 +1242,28 @@ class _HomePageState extends State<HomePage> {
   }
 
   bool _isGregorianLeap(int year) {
-    return year % 400 == 0 ||
-        (year % 4 == 0 && year % 100 != 0);
+    return (year % 4 == 0 && year % 100 != 0) ||
+        year % 400 == 0;
   }
 
   List<int> _toEthiopian(DateTime date) {
-    final day = DateTime.utc(
-      date.year,
-      date.month,
-      date.day,
-    );
+    final day = DateTime.utc(date.year, date.month, date.day);
 
-    int year = date.year - 7;
+    int ethiopianYear = date.year - 7;
 
     DateTime newYear = DateTime.utc(
-      year + 7,
+      date.year,
       9,
-      _isGregorianLeap(year + 7) ? 12 : 11,
+      _isGregorianLeap(date.year) ? 12 : 11,
     );
 
     if (day.isBefore(newYear)) {
-      year--;
+      ethiopianYear = date.year - 8;
+
       newYear = DateTime.utc(
-        year + 7,
+        date.year - 1,
         9,
-        _isGregorianLeap(year + 7) ? 12 : 11,
+        _isGregorianLeap(date.year - 1) ? 12 : 11,
       );
     }
 
@@ -1678,7 +1271,6 @@ class _HomePageState extends State<HomePage> {
     final month = difference ~/ 30 + 1;
     final dayOfMonth = difference % 30 + 1;
 
-    return [year, month, dayOfMonth];
+    return [ethiopianYear, month, dayOfMonth];
   }
 }
-፣
