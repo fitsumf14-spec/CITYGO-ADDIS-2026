@@ -386,7 +386,8 @@ int? calendarSelectedYear;
           runSpacing: 8,
           children: [
             serviceCard(Icons.local_taxi, 'Taxi'),
-            serviceCard(Icons.airport_shuttle, 'Minibus'),
+            
+  serviceCard(Icons.airport_shuttle, 'Minibus'),
             serviceCard(Icons.inventory_2, 'Cargo'),
             serviceCard(Icons.construction, 'Machinery'),
             serviceCard(Icons.local_shipping, 'Heavy Trucks'),
@@ -397,7 +398,6 @@ int? calendarSelectedYear;
       ],
     );
   }
-  
 
   Widget fareBreakdown() {
     return Container(
