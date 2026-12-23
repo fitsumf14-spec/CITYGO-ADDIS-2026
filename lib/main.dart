@@ -1369,3 +1369,803 @@ class _HomePageState extends State<HomePage> {
       ],
     );
   }
+
+  // =========================================================
+  // PART 3/3 — CALENDAR, HISTORY, SAFETY, PROFILE & REVIEWS
+  // =========================================================
+
+  Widget calendarPage() {
+    final DateTime firstDay =
+        DateTime(calendarSelectedYear, calendarSelectedMonth, 1);
+    final int daysInMonth =
+        DateTime(calendarSelectedYear, calendarSelectedMonth + 1, 0).day;
+    final int startingWeekday = firstDay.weekday % 7;
+
+    final List<String> weekDays = [
+      'Sun',
+      'Mon',
+      'Tue',
+      'Wed',
+      'Thu',
+      'Fri',
+      'Sat',
+    ];
+
+    final DateTime today = DateTime.now();
+    final bool isCurrentMonth =
+        today.year == calendarSelectedYear &&
+        today.month == calendarSelectedMonth;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'ETHIOPIAN CALENDAR',
+            style: TextStyle(
+              color: blue,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'የበዓላት እና የቀጠሮ ቀን መቁጠሪያ',
+            style: TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+              color: navy,
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Holiday greeting preview
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [navy, blue],
+              ),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.celebration,
+                  color: gold,
+                  size: 30,
+                ),
+                SizedBox(height: 10),
+                Text(
+                  'እንኳን አደረሳችሁ!',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'CITY GO ADDIS ከእርስዎ ጋር በዓላትን ያከብራል።',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          // Gregorian month selector
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: navy.withOpacity(0.08)),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                      onPressed: () {
+                        setState(() {
+                          calendarSelectedMonth--;
+                          if (calendarSelectedMonth < 1) {
+                            calendarSelectedMonth = 12;
+                            calendarSelectedYear--;
+                          }
+                        });
+                      },
+                      icon: const Icon(Icons.chevron_left),
+                    ),
+                    Text(
+                      '${_monthName(calendarSelectedMonth)} $calendarSelectedYear',
+                      style: const TextStyle(
+                        color: navy,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        setState(() {
+                          calendarSelectedMonth++;
+                          if (calendarSelectedMonth > 12) {
+                            calendarSelectedMonth = 1;
+                            calendarSelectedYear++;
+                          }
+                        });
+                      },
+                      icon: const Icon(Icons.chevron_right),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: weekDays.map((day) {
+                    return Expanded(
+                      child: Center(
+                        child: Text(
+                          day,
+                          style: const TextStyle(
+                            color: blue,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 10),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: startingWeekday + daysInMonth,
+                  gridDelegate:
+                      const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 7,
+                    mainAxisSpacing: 7,
+                    crossAxisSpacing: 5,
+                  ),
+                  itemBuilder: (context, index) {
+                    if (index < startingWeekday) {
+                      return const SizedBox();
+                    }
+
+                    final int day = index - startingWeekday + 1;
+                    final bool selected =
+                        isCurrentMonth && today.day == day;
+
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: selected ? blue : bg,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Center(
+                        child: Text(
+                          '$day',
+                          style: TextStyle(
+                            color: selected ? Colors.white : navy,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          const Text(
+            'IMPORTANT HOLIDAYS',
+            style: TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          _holidayTile(
+            'እንቁጣጣሽ',
+            'Ethiopian New Year',
+            Icons.celebration,
+          ),
+          _holidayTile(
+            'መስቀል',
+            'Meskel',
+            Icons.local_fire_department,
+          ),
+          _holidayTile(
+            'ገና',
+            'Ethiopian Christmas',
+            Icons.star,
+          ),
+          _holidayTile(
+            'ጥምቀት',
+            'Timkat',
+            Icons.water_drop,
+          ),
+          _holidayTile(
+            'ፋሲካ',
+            'Ethiopian Easter',
+            Icons.church,
+          ),
+
+          const SizedBox(height: 12),
+          const Text(
+            'ማስታወሻ፦ ይህ የቀን መቁጠሪያ የUI መሠረት ነው። '
+            'ትክክለኛ የኢትዮጵያ ቀን ልወጣ፣ የኦርቶዶክስ ተንቀሳቃሽ '
+            'በዓላት፣ የሂጅራ ጨረቃ ማረጋገጫ እና የአንድ ቀን ቀድሞ '
+            'ማስታወሻ አሁን ከተረጋገጠ የበዓላት ዳታ ጋር አልተገናኙም።',
+            style: TextStyle(
+              color: Colors.black54,
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _monthName(int month) {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return months[month - 1];
+  }
+
+  Widget _holidayTile(
+    String amharic,
+    String english,
+    IconData icon,
+  ) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 9),
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: navy.withOpacity(0.07)),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: blue.withOpacity(0.10),
+            child: Icon(icon, color: blue),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  amharic,
+                  style: const TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  english,
+                  style: const TextStyle(
+                    color: Colors.black54,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(
+            Icons.calendar_month,
+            color: blue,
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // HISTORY
+  // =========================================================
+
+  Widget historyPage() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'YOUR ACTIVITY',
+            style: TextStyle(
+              color: blue,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'የጉዞ ታሪክ',
+            style: TextStyle(
+              color: navy,
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.route,
+                  color: blue,
+                  size: 38,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  tripStatus.isEmpty ? 'No trip activity yet' : tripStatus,
+                  style: const TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  tripDetails.isEmpty
+                      ? 'የጉዞ መረጃዎ እዚህ ይታያል።'
+                      : tripDetails,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.black54,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          if (tripStatus == 'Trip completed') ...[
+            const Text(
+              'RATE YOUR EXPERIENCE',
+              style: TextStyle(
+                color: navy,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1,
+              ),
+            ),
+            const SizedBox(height: 10),
+            _ratingSection(
+              'Passenger rating',
+              passengerRating,
+              (value) {
+                setState(() => passengerRating = value);
+              },
+            ),
+            const SizedBox(height: 12),
+            _ratingSection(
+              'Driver rating',
+              driverRating,
+              (value) {
+                setState(() => driverRating = value);
+              },
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: reviewController,
+              maxLines: 3,
+              decoration: InputDecoration(
+                hintText: 'Write your review...',
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  message('Review saved in this demo.');
+                },
+                icon: const Icon(Icons.send),
+                label: const Text('SUBMIT REVIEW'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: blue,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.all(14),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _ratingSection(
+    String title,
+    int rating,
+    ValueChanged<int> onChanged,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: List.generate(5, (index) {
+              return IconButton(
+                onPressed: () => onChanged(index + 1),
+                icon: Icon(
+                  index < rating ? Icons.star : Icons.star_border,
+                  color: gold,
+                  size: 30,
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // SAFETY
+  // =========================================================
+
+  Widget safetyPage() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'SAFETY CENTER',
+            style: TextStyle(
+              color: blue,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'ደህንነትዎ ቅድሚያችን ነው',
+            style: TextStyle(
+              color: navy,
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              children: [
+                Icon(
+                  Icons.shield_outlined,
+                  color: blue,
+                  size: 46,
+                ),
+                SizedBox(height: 10),
+                Text(
+                  'CITY GO ADDIS SAFETY',
+                  style: TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 7),
+                Text(
+                  'የጉዞ መረጃዎን ይጠብቁ። የጉዞ ዝርዝሮችን '
+                  'ከሚያምኑት ሰው ጋር ያጋሩ።',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.black54,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: shareTrip,
+              icon: const Icon(Icons.share),
+              label: const Text('SHARE TRIP DETAILS'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: blue,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(15),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: showReport,
+              icon: const Icon(Icons.report_problem),
+              label: const Text('REPORT A SAFETY ISSUE'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: gold,
+                foregroundColor: navy,
+                padding: const EdgeInsets.all(15),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: gold.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Text(
+              'አስፈላጊ፦ SOS እና ሪፖርት አሁን የማሳያ መሠረት '
+              'ብቻ ናቸው። ከፖሊስ፣ ከአምቡላንስ ወይም ከአደጋ '
+              'ጊዜ አገልግሎት ጋር አልተገናኙም።',
+              style: TextStyle(
+                color: navy,
+                fontSize: 12,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // PROFILE
+  // =========================================================
+
+  Widget profilePage() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'MY ACCOUNT',
+            style: TextStyle(
+              color: blue,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'የእኔ መለያ',
+            style: TextStyle(
+              color: navy,
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              children: [
+                const CircleAvatar(
+                  radius: 38,
+                  backgroundColor: bg,
+                  child: Icon(
+                    Icons.person,
+                    color: navy,
+                    size: 42,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'CITY GO ADDIS USER',
+                  style: TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 17,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  isDriver ? 'Driver mode' : 'Passenger mode',
+                  style: const TextStyle(
+                    color: Colors.black54,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          _profileOption(
+            Icons.phone_android,
+            'Phone number verification',
+            'OTP connection pending',
+          ),
+          _profileOption(
+            Icons.verified_user,
+            'Fayda identity verification',
+            'Identity verification pending',
+          ),
+          _profileOption(
+            Icons.email_outlined,
+            'Email verification',
+            'Email connection pending',
+          ),
+          _profileOption(
+            Icons.drive_eta,
+            'Driver licence',
+            'Required before driver verification',
+          ),
+          _profileOption(
+            Icons.directions_car,
+            'Vehicle information',
+            'Optional when using a fleet vehicle',
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: blue.withOpacity(0.08),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Text(
+              'የስልክ ቁጥርዎ ከተስማሚ ጉዞ በፊት ለሌሎች '
+              'ተጠቃሚዎች አይታይም። ይህ የግላዊነት ደንብ '
+              'በbackend ላይ መተግበር ይጠበቅበታል።',
+              style: TextStyle(
+                color: navy,
+                fontSize: 12,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _profileOption(
+    IconData icon,
+    String title,
+    String subtitle,
+  ) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: blue.withOpacity(0.10),
+            child: Icon(icon, color: blue),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: Colors.black54,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(
+            Icons.chevron_right,
+            color: Colors.black45,
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // REPORT BUTTONS
+  // =========================================================
+
+  Widget reportButtons() {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _reportChip('Unsafe driving'),
+        _reportChip('Late arrival'),
+        _reportChip('Wrong fare'),
+        _reportChip('Harassment'),
+        _reportChip('Other issue'),
+      ],
+    );
+  }
+
+  Widget _reportChip(String title) {
+    return ActionChip(
+      label: Text(title),
+      avatar: const Icon(
+        Icons.flag_outlined,
+        size: 17,
+      ),
+      onPressed: () {
+        message('$title report selected.');
+      },
+    );
+  }
+}
