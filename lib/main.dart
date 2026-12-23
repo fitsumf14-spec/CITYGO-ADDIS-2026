@@ -2156,7 +2156,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _reportChip(String title) {
+    Widget _reportChip(String title) {
     return ActionChip(
       label: Text(title),
       avatar: const Icon(
@@ -2169,6 +2169,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 }
+
 
   // =========================================================
   // PART 4/4 — PROJECT STATUS & FINAL REQUIREMENTS CHECKLIST
@@ -2427,3 +2428,4 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+
