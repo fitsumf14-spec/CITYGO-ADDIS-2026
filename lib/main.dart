@@ -535,6 +535,10 @@ class _HomePageState extends State<HomePage> {
         ),
         const SizedBox(height: 22),
         const Text(
+
+        const SizedBox(height: 22),
+        serviceMarketplaceSection(),
+        const SizedBox(height: 22),
           'ሲቲጎ መጥራት',
           style: TextStyle(
             fontSize: 21,
@@ -1570,3 +1574,4 @@ class _HomePageState extends State<HomePage> {
     return [year, month, dayOfMonth];
   }
 }
+፣
