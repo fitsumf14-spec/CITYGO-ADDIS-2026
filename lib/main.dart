@@ -76,8 +76,12 @@ class _HomePageState extends State<HomePage> {
   int calendarSelectedMonth = DateTime.now().month;
   int calendarSelectedYear = DateTime.now().year;
 
-  int passengerRating = 0;
-  int driverRating = 0;
+ 
+int passengerRating = 0;
+int driverRating = 0;
+
+bool reviewSubmitted = false;
+String submittedReview = '';
 
   String? activeService;
   String? selectedItem;
