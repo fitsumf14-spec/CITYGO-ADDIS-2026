@@ -32,7 +32,7 @@ class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
-State<HomePage> createState() => _HomePageState();
+  State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
@@ -40,8 +40,10 @@ class _HomePageState extends State<HomePage> {
   bool isOnline = false;
   int tab = 0;
   String? activeService;
-int? calendarSelectedMonth;
-int? calendarSelectedYear;
+
+  int? calendarSelectedMonth;
+  int? calendarSelectedYear;
+
   final pickup = TextEditingController();
   final destination = TextEditingController();
   final fareController = TextEditingController(text: '200');
@@ -50,12 +52,14 @@ int? calendarSelectedYear;
   String tripPin = '';
   String tripStatus = 'No active trip';
   String tripDetails = '';
+
   double fare = 200;
   bool tripActive = false;
   bool tripStarted = false;
 
   double get commission => fare * 0.05;
   double get driverReceives => fare - commission;
+
   @override
   void dispose() {
     pickup.dispose();
@@ -84,6 +88,7 @@ int? calendarSelectedYear;
       tripStatus = 'Ride requested';
       tripActive = true;
       tripStarted = false;
+
       tripDetails =
           'CITY GO ADDIS Trip\n'
           'Pickup: ${pickup.text}\n'
@@ -110,6 +115,7 @@ int? calendarSelectedYear;
       tripStarted = true;
       tripStatus = 'Trip started';
     });
+
     message('PIN ተረጋግጧል። ጉዞው ተጀምሯል!');
   }
 
@@ -125,6 +131,7 @@ int? calendarSelectedYear;
       tripStarted = false;
       tripDetails += '\nStatus: Completed';
     });
+
     message('ጉዞው ተጠናቋል።');
   }
 
@@ -137,6 +144,7 @@ int? calendarSelectedYear;
     await Clipboard.setData(
       ClipboardData(text: '$tripDetails\nCITY GO ADDIS'),
     );
+
     message('የጉዞ መረጃ ተቀድቷል። ለቤተሰብዎ ይላኩ።');
   }
 
@@ -157,14 +165,19 @@ int? calendarSelectedYear;
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              controller.dispose();
+              Navigator.pop(context);
+            },
             child: const Text('ተወው'),
           ),
           ElevatedButton(
             onPressed: () {
               if (controller.text.trim().isEmpty) return;
+
               Navigator.pop(context);
               message('$type ሪፖርት ተመዝግቧል።');
+              controller.dispose();
             },
             child: const Text('ላክ'),
           ),
@@ -199,7 +212,7 @@ int? calendarSelectedYear;
           ),
         ],
       ),
-          body: tab == 0
+      body: tab == 0
           ? (activeService != null
               ? serviceMarketplacePage(activeService!)
               : (isDriver ? driverPage() : passengerPage()))
@@ -212,7 +225,6 @@ int? calendarSelectedYear;
                           child: Text('Safety — በቅርቡ'),
                         )
                       : profilePage(),
-
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: (value) {
@@ -247,8 +259,7 @@ int? calendarSelectedYear;
     );
   }
 
-     Widget passengerPage() {
-
+  Widget passengerPage() {
     return ListView(
       padding: const EdgeInsets.all(18),
       children: [
@@ -272,9 +283,8 @@ int? calendarSelectedYear;
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
-               ),
               ),
-              : 10),
+              SizedBox(height: 10),
               Text(
                 'Ride smart. Travel safe.',
                 style: TextStyle(
@@ -380,14 +390,12 @@ int? calendarSelectedYear;
           ),
         ),
         const SizedBox(height: 12),
-        
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
             serviceCard(Icons.local_taxi, 'Taxi'),
-            
-  serviceCard(Icons.airport_shuttle, 'Minibus'),
+            serviceCard(Icons.airport_shuttle, 'Minibus'),
             serviceCard(Icons.inventory_2, 'Cargo'),
             serviceCard(Icons.construction, 'Machinery'),
             serviceCard(Icons.local_shipping, 'Heavy Trucks'),
@@ -400,7 +408,6 @@ int? calendarSelectedYear;
   }
 
   Widget fareBreakdown() {
-
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -410,8 +417,10 @@ int? calendarSelectedYear;
       child: Column(
         children: [
           fareRow('የጉዞ ዋጋ', '${fare.toStringAsFixed(2)} ETB'),
-          fareRow('የአፕ ኮሚሽን (5%)',
-              '${commission.toStringAsFixed(2)} ETB'),
+          fareRow(
+            'የአፕ ኮሚሽን (5%)',
+            '${commission.toStringAsFixed(2)} ETB',
+          ),
           const Divider(),
           fareRow(
             'ለሹፌሩ የሚደርሰው',
@@ -422,6 +431,7 @@ int? calendarSelectedYear;
       ),
     );
   }
+
   Widget fareRow(String label, String value, {bool bold = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -461,12 +471,14 @@ int? calendarSelectedYear;
             ),
           ),
           const SizedBox(height: 8),
-          Text('የጉዞ PIN: $tripPin',
-              style: const TextStyle(
-                fontSize: 22,
-                color: blue,
-                fontWeight: FontWeight.w900,
-              )),
+          Text(
+            'የጉዞ PIN: $tripPin',
+            style: const TextStyle(
+              fontSize: 22,
+              color: blue,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
           Text('የጉዞ ሁኔታ: $tripStatus'),
           const SizedBox(height: 10),
           const Text(
@@ -610,10 +622,16 @@ int? calendarSelectedYear;
           ),
         ),
         const SizedBox(height: 8),
-        driverOption(Icons.inventory_2_outlined, 'የጠፋ እቃ ሪፖርት',
-            action: () => showReport('የጠፋ እቃ')),
-        driverOption(Icons.report_problem_outlined, 'ቅሬታ አቅርብ',
-            action: () => showReport('ቅሬታ')),
+        driverOption(
+          Icons.inventory_2_outlined,
+          'የጠፋ እቃ ሪፖርት',
+          action: () => showReport('የጠፋ እቃ'),
+        ),
+        driverOption(
+          Icons.report_problem_outlined,
+          'ቅሬታ አቅርብ',
+          action: () => showReport('ቅሬታ'),
+        ),
       ],
     );
   }
@@ -654,127 +672,131 @@ int? calendarSelectedYear;
     );
   }
 
-  
-Widget serviceCard(IconData icon, String title) {
-  return Expanded(
-    child: InkWell(
-      onTap: () {
-        setState(() {
-          activeService = title;
-        });
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 18),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: activeService == title ? blue : Colors.transparent,
-            width: 2,
+  Widget serviceCard(IconData icon, String title) {
+    return SizedBox(
+      width: (MediaQuery.of(context).size.width - 44) / 2,
+      child: InkWell(
+        onTap: () {
+          setState(() {
+            activeService = title;
+          });
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: activeService == title ? blue : Colors.transparent,
+              width: 2,
+            ),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: blue, size: 30),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                style: const TextStyle(
+                  color: navy,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
         ),
-        child: Column(
+      ),
+    );
+  }
+
+  Widget serviceMarketplacePage(String service) {
+    final categories = service == 'Machinery'
+        ? [
+            'Excavator',
+            'Bulldozer',
+            'Wheel Loader',
+            'Grader',
+            'Backhoe Loader',
+            'Road Roller',
+            'Crane',
+            'Forklift',
+            'Tractor',
+            'Combine Harvester',
+            'Generator',
+            'Air Compressor',
+            'Concrete Pump',
+            'Water Tanker',
+            'Drilling Machine',
+          ]
+        : service == 'Heavy Trucks'
+            ? [
+                'Tipper / Dump Truck',
+                'Flatbed',
+                'Trailer',
+                'Container Truck',
+                'Fuel Tanker',
+                'Concrete Mixer',
+                'Lowbed',
+                'Refrigerated Truck',
+              ]
+            : [
+                'Sedan',
+                'SUV',
+                '4x4',
+                'Pickup',
+                'Van',
+                'Minibus',
+              ];
+
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        Row(
           children: [
-            Icon(icon, color: blue, size: 30),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              style: const TextStyle(
-                color: navy,
-                fontWeight: FontWeight.bold,
+            IconButton(
+              onPressed: () {
+                setState(() => activeService = null);
+              },
+              icon: const Icon(Icons.arrow_back),
+            ),
+            Expanded(
+              child: Text(
+                service,
+                style: const TextStyle(
+                  color: navy,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
         ),
-      ),
-    ),
-  );
-}
-
-Widget serviceMarketplacePage(String service) {
-  final categories = service == 'Machinery'
-      ? [
-          'Excavator',
-          'Bulldozer',
-          'Wheel Loader',
-          'Grader',
-          'Backhoe Loader',
-          'Road Roller',
-          'Crane',
-          'Forklift',
-          'Tractor',
-          'Combine Harvester',
-          'Generator',
-          'Air Compressor',
-          'Concrete Pump',
-          'Water Tanker',
-          'Drilling Machine',
-        ]
-      : service == 'Heavy Trucks'
-          ? [
-              'Tipper / Dump Truck',
-              'Flatbed',
-              'Trailer',
-              'Container Truck',
-              'Fuel Tanker',
-              'Concrete Mixer',
-              'Lowbed',
-              'Refrigerated Truck',
-            ]
-          : [
-              'Sedan',
-              'SUV',
-              '4x4',
-              'Pickup',
-              'Van',
-              'Minibus',
-            ];
-
-  return ListView(
-    padding: const EdgeInsets.all(18),
-    children: [
-      Row(
-        children: [
-          IconButton(
-            onPressed: () {
-              setState(() => activeService = null);
-            },
-            icon: const Icon(Icons.arrow_back),
-          ),
-          Expanded(
-            child: Text(
-              service,
-              style: const TextStyle(
-                color: navy,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
+        const Text(
+          'የሚፈልጉትን አይነት ይምረጡ',
+          style: TextStyle(color: navy, fontSize: 16),
+        ),
+        const SizedBox(height: 12),
+        ...categories.map(
+          (name) => Card(
+            color: Colors.white,
+            child: ListTile(
+              leading: const Icon(Icons.directions_car, color: blue),
+              title: Text(name),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              onTap: () => message('$name - በቅርቡ'),
             ),
           ),
-        ],
-      ),
-      const Text(
-        'የሚፈልጉትን አይነት ይምረጡ',
-        style: TextStyle(color: navy, fontSize: 16),
-      ),
-      const SizedBox(height: 12),
-      ...categories.map(
-        (name) => Card(
-          color: Colors.white,
-          child: ListTile(
-            leading: const Icon(Icons.directions_car, color: blue),
-            title: Text(name),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-            onTap: () => message('$name - በቅርቡ'),
-          ),
         ),
-      ),
-    ],
-  );
-}
- Widget driverOption(IconData icon, String title,
-      {VoidCallback? action}) {
+      ],
+    );
+  }
+
+  Widget driverOption(
+    IconData icon,
+    String title, {
+    VoidCallback? action,
+  }) {
     return Card(
       color: Colors.white,
       child: ListTile(
@@ -806,8 +828,7 @@ Widget serviceMarketplacePage(String service) {
             ),
           ),
         ),
-     
-   const SizedBox(height: 20),
+        const SizedBox(height: 20),
         driverOption(Icons.phone, 'ስልክ ቁጥር'),
         driverOption(Icons.verified_user, 'Fayda ማረጋገጫ'),
         driverOption(Icons.directions_car, 'የመኪና መረጃ'),
@@ -862,11 +883,13 @@ Widget serviceMarketplacePage(String service) {
       'ጳጉሜን',
     ];
 
-    
-return StatefulBuilder(
+    return StatefulBuilder(
       builder: (context, setCalendarState) {
-        int selectedMonth = ethToday[1];
-        int selectedYear = ethToday[0];
+        int selectedMonth =
+            calendarSelectedMonth ?? ethToday[1];
+        int selectedYear =
+            calendarSelectedYear ?? ethToday[0];
+
         return SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -913,7 +936,7 @@ return StatefulBuilder(
                 onChanged: (value) {
                   if (value != null) {
                     setCalendarState(() {
-                      selectedMonth = value;
+                      calendarSelectedMonth = value;
                     });
                   }
                 },
@@ -974,55 +997,56 @@ return StatefulBuilder(
   }
 
   int _gregorianToJdn(DateTime date) {
-  final a = (14 - date.month) ~/ 12;
-  final y = date.year + 4800 - a;
-  final m = date.month + 12 * a - 3;
+    final a = (14 - date.month) ~/ 12;
+    final y = date.year + 4800 - a;
+    final m = date.month + 12 * a - 3;
 
-  return date.day +
-      (153 * m + 2) ~/ 5 +
-      365 * y +
-      y ~/ 4 -
-      y ~/ 100 +
-      y ~/ 400 -
-      32045;
-}
-bool _isEthiopianLeap(int year) {
-  return year % 4 == 3;
-}
+    return date.day +
+        (153 * m + 2) ~/ 5 +
+        365 * y +
+        y ~/ 4 -
+        y ~/ 100 +
+        y ~/ 400 -
+        32045;
+  }
 
+  bool _isEthiopianLeap(int year) {
+    return year % 4 == 3;
+  }
 
-List<int> _toEthiopian(DateTime date) {
-  final day = DateTime.utc(
-    date.year,
-    date.month,
-    date.day,
-  );
+  List<int> _toEthiopian(DateTime date) {
+    final day = DateTime.utc(
+      date.year,
+      date.month,
+      date.day,
+    );
 
-  int year = date.year - 8;
+    int year = date.year - 8;
 
-  DateTime newYear = DateTime.utc(
-    year + 8,
-    9,
-    _isGregorianLeap(year + 8) ? 12 : 11,
-  );
-
-  if (day.isBefore(newYear)) {
-    year--;
-    newYear = DateTime.utc(
+    DateTime newYear = DateTime.utc(
       year + 8,
       9,
       _isGregorianLeap(year + 8) ? 12 : 11,
     );
+
+    if (day.isBefore(newYear)) {
+      year--;
+      newYear = DateTime.utc(
+        year + 8,
+        9,
+        _isGregorianLeap(year + 8) ? 12 : 11,
+      );
+    }
+
+    final difference = day.difference(newYear).inDays;
+    final month = difference ~/ 30 + 1;
+    final dayOfMonth = difference % 30 + 1;
+
+    return [year, month, dayOfMonth];
   }
 
-  final difference = day.difference(newYear).inDays;
-  final month = difference ~/ 30 + 1;
-  final dayOfMonth = difference % 30 + 1;
-
-  return [year, month, dayOfMonth];
-}
-
-bool _isGregorianLeap(int year) {
-  return year % 400 == 0 ||
-      (year % 4 == 0 && year % 100 != 0);
+  bool _isGregorianLeap(int year) {
+    return year % 400 == 0 ||
+        (year % 4 == 0 && year % 100 != 0);
+  }
 }
