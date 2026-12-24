@@ -314,6 +314,35 @@ void acceptTrip() {
   message('ትዕዛዙን ተቀብለዋል።');
 }
 
+Future<void> callPhone(String phone) async {
+  if (!tripAccepted || !tripActive) {
+    message('ትዕዛዙ ከተቀበለ በኋላ ብቻ መደወል ይቻላል።');
+    return;
+  }
+
+  final uri = Uri(scheme: 'tel', path: phone);
+
+  if (await canLaunchUrl(uri)) {
+    await launchUrl(uri);
+  } else {
+    message('ስልክ መደወያውን መክፈት አልተቻለም።');
+  }
+}
+
+Future<void> sendSMS(String phone) async {
+  if (!tripAccepted || !tripActive) {
+    message('ትዕዛዙ ከተቀበለ በኋላ ብቻ SMS መላክ ይቻላል።');
+    return;
+  }
+
+  final uri = Uri(scheme: 'sms', path: phone);
+
+  if (await canLaunchUrl(uri)) {
+    await launchUrl(uri);
+  } else {
+    message('SMS መክፈቻውን መክፈት አልተቻለም።');
+  }
+}
   void verifyPin() {
   if (!tripActive) {
     message('ንቁ የጉዞ ጥያቄ የለም።');
