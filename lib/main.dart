@@ -515,7 +515,7 @@ final TextEditingController chatController =
     );
   }
 
-  @override
+ @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: scaffoldKey,
