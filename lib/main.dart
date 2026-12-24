@@ -390,7 +390,9 @@ void openInAppChat() {
 
   message('ትዕዛዙን ተቀብለዋል።');
 }
-
+final List<String> chatMessages = [];
+final TextEditingController chatController =
+    TextEditingController();
 Future<void> callPhone(String phone) async {
   if (!tripAccepted || !tripActive) {
     message('ትዕዛዙ ከተቀበለ በኋላ ብቻ መደወል ይቻላል።');
