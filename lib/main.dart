@@ -329,27 +329,6 @@ class CityGoIntroPage extends StatelessWidget {
   }
 }
 
-// Temporary entry point.
-// Part 2 will connect this to the main CITY GO ADDIS home screen.
-class CityGoHomeEntry extends StatelessWidget {
-  const CityGoHomeEntry({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: Text(
-          'CITY GO ADDIS HOME — PART 2',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 // ============================================================
 // PART 2 — CITY GO ADDIS MAIN HOME
 // ============================================================
