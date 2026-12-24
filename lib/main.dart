@@ -282,6 +282,7 @@ final Map<String, String> profileDrafts = {};
   message('የDemo የትዕዛዝ ጥያቄ ተዘጋጅቷል።');
 }
 
+
   void verifyPin() {
   if (!tripActive) {
     message('ንቁ የጉዞ ጥያቄ የለም።');
