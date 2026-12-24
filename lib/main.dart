@@ -284,6 +284,35 @@ final Map<String, String> profileDrafts = {};
   message('የDemo የትዕዛዝ ጥያቄ ተዘጋጅቷል።');
 }
 
+void acceptTrip() {
+  if (!isDriver) {
+    message('የሾፌር ሁኔታ ይምረጡ።');
+    return;
+  }
+
+  if (!isOnline) {
+    message('መጀመሪያ Online ይሁኑ።');
+    return;
+  }
+
+  if (!tripActive) {
+    message('የተጠባበቀ ትዕዛዝ የለም።');
+    return;
+  }
+
+  if (tripAccepted) {
+    message('ትዕዛዙ ቀድሞ ተቀብሏል።');
+    return;
+  }
+
+  setState(() {
+    tripAccepted = true;
+    tripStatus = 'Ride accepted';
+    tripDetails += '\nStatus: $tripStatus';
+  });
+
+  message('ትዕዛዙን ተቀብለዋል።');
+}
 
   void verifyPin() {
   if (!tripActive) {
