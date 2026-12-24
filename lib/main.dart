@@ -282,6 +282,119 @@ final Map<String, String> profileDrafts = {};
 
   message('የDemo የትዕዛዝ ጥያቄ ተዘጋጅቷል።');
 }
+  final List<String> chatMessages = [];
+final TextEditingController chatController =
+    TextEditingController();
+
+void acceptTrip() {
+  if (!isDriver) {
+    message('የሾፌር ሁኔታ ይምረጡ።');
+    return;
+  }
+
+  if (!isOnline) {
+    message('መጀመሪያ Online ይሁኑ።');
+    return;
+  }
+
+  if (!tripActive) {
+    message('የተጠባበቀ ትዕዛዝ የለም።');
+    return;
+  }
+
+  if (tripAccepted) {
+    message('ትዕዛዙ ቀድሞ ተቀብሏል።');
+    return;
+  }
+
+  setState(() {
+    tripAccepted = true;
+    tripStatus = 'Ride accepted';
+    tripDetails += '\nStatus: $tripStatus';
+  });
+
+  message('ትዕዛዙን ተቀብለዋል።');
+}
+
+void openInAppChat() {
+  if (!tripAccepted || !tripActive) {
+    message(
+      'ትዕዛዙ ከተቀበለ በኋላ ብቻ Chat መክፈት ይቻላል።',
+    );
+    return;
+  }
+
+  showDialog(
+    context: context,
+    builder: (dialogContext) {
+      return StatefulBuilder(
+        builder: (context, dialogSetState) {
+          return AlertDialog(
+            title: const Text('CITY GO ADDIS CHAT'),
+            content: SizedBox(
+              width: double.maxFinite,
+              height: 300,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: ListView(
+                      children: chatMessages.map((msg) {
+                        return Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: 8,
+                          ),
+                          child: Text(msg),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: chatController,
+                          decoration: const InputDecoration(
+                            hintText: 'መልዕክት ይጻፉ...',
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.send),
+                        onPressed: () {
+                          final text =
+                              chatController.text.trim();
+
+                          if (text.isEmpty) return;
+
+                          setState(() {
+                            chatMessages.add(
+                              '${isDriver ? 'Driver' : 'Passenger'}: $text',
+                            );
+                          });
+
+                          chatController.clear();
+                          dialogSetState(() {});
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                },
+                child: const Text('Close'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+}
 
 void acceptTrip() {
   if (!isDriver) {
