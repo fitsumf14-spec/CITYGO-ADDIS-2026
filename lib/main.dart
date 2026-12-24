@@ -717,12 +717,12 @@ Widget currentPage() {
       return const EthiopianCalendarPage();
 
     case 2:
-      return secondaryPage(
+      
+return secondaryPage(
         'History',
         Icons.history,
         'Your previous bookings and journeys.',
       );
-
     case 3:
       return const CityGoSafetyPage();
 
@@ -2317,4 +2317,480 @@ class CityGoNotificationMessage {
     'completed': 'Your trip is completed.',
     'cancelled': 'Your ride has been cancelled.',
   };
+}
+
+// ============================================================
+// PART 6 — HISTORY AND PROFILE
+// ============================================================
+
+// -------------------- HISTORY PAGE --------------------------
+
+class CityGoHistoryPage extends StatelessWidget {
+  const CityGoHistoryPage({super.key});
+
+  static const Color navy = Color(0xFF14213D);
+  static const Color teal = Color(0xFF16A6A1);
+  static const Color bg = Color(0xFFF7F4ED);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: const Text(
+          'Booking History',
+          style: TextStyle(
+            color: navy,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: bg,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: navy),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: navy,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.history,
+                  color: Colors.white,
+                  size: 34,
+                ),
+                SizedBox(height: 12),
+                Text(
+                  'Your CITY GO ADDIS History',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Your previous rides, bookings and services '
+                  'will appear here.',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 25),
+          const Center(
+            child: Icon(
+              Icons.receipt_long_outlined,
+              size: 65,
+              color: teal,
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Center(
+            child: Text(
+              'No bookings yet',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+                color: navy,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Center(
+            child: Text(
+              'When you complete a ride or booking, '
+              'it will be displayed here.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.black54,
+                fontSize: 14,
+              ),
+            ),
+          ),
+          const SizedBox(height: 25),
+          _historyFeature(
+            Icons.directions_car_outlined,
+            'CITY GO rides',
+            'Your previous city journeys.',
+          ),
+          _historyFeature(
+            Icons.construction_outlined,
+            'Machinery bookings',
+            'Your machinery rental records.',
+          ),
+          _historyFeature(
+            Icons.local_shipping_outlined,
+            'Heavy truck bookings',
+            'Your truck rental and transport records.',
+          ),
+          _historyFeature(
+            Icons.inventory_2_outlined,
+            'Cargo services',
+            'Your small and large cargo bookings.',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _historyFeature(
+    IconData icon,
+    String title,
+    String subtitle,
+  ) {
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: ListTile(
+        leading: Icon(icon, color: teal, size: 28),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: navy,
+          ),
+        ),
+        subtitle: Text(subtitle),
+      ),
+    );
+  }
+}
+
+// -------------------- PROFILE PAGE --------------------------
+
+class CityGoProfilePage extends StatefulWidget {
+  const CityGoProfilePage({super.key});
+
+  @override
+  State<CityGoProfilePage> createState() =>
+      _CityGoProfilePageState();
+}
+
+class _CityGoProfilePageState
+    extends State<CityGoProfilePage> {
+  static const Color navy = Color(0xFF14213D);
+  static const Color teal = Color(0xFF16A6A1);
+  static const Color coral = Color(0xFFFF7657);
+  static const Color bg = Color(0xFFF7F4ED);
+
+  final TextEditingController nameController =
+      TextEditingController();
+
+  final TextEditingController phoneController =
+      TextEditingController();
+
+  final TextEditingController emailController =
+      TextEditingController();
+
+  final TextEditingController faydaController =
+      TextEditingController();
+
+  final TextEditingController licenseController =
+      TextEditingController();
+
+  String selectedRole = 'Passenger';
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    faydaController.dispose();
+    licenseController.dispose();
+    super.dispose();
+  }
+
+  void showInformation(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Widget profileField({
+    required String label,
+    required String hint,
+    required IconData icon,
+    required TextEditingController controller,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 7),
+          TextField(
+            controller: controller,
+            keyboardType: keyboardType,
+            decoration: InputDecoration(
+              hintText: hint,
+              prefixIcon: Icon(icon, color: teal),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(13),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: const Text(
+          'My Profile',
+          style: TextStyle(
+            color: navy,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: bg,
+        elevation: 0,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Center(
+            child: Container(
+              width: 95,
+              height: 95,
+              decoration: const BoxDecoration(
+                color: navy,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.person,
+                color: Colors.white,
+                size: 55,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Center(
+            child: Text(
+              'CITY GO ADDIS Account',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: navy,
+              ),
+            ),
+          ),
+          const SizedBox(height: 25),
+
+          const Text(
+            'Personal Information',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: navy,
+            ),
+          ),
+          const SizedBox(height: 15),
+
+          profileField(
+            label: 'Full name',
+            hint: 'Enter your full name',
+            icon: Icons.person_outline,
+            controller: nameController,
+          ),
+
+          profileField(
+            label: 'Phone number',
+            hint: 'Enter your phone number',
+            icon: Icons.phone_outlined,
+            controller: phoneController,
+            keyboardType: TextInputType.phone,
+          ),
+
+          profileField(
+            label: 'Email address',
+            hint: 'Enter your email',
+            icon: Icons.email_outlined,
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
+          ),
+
+          profileField(
+            label: 'Fayda identity information',
+            hint: 'Enter Fayda ID',
+            icon: Icons.verified_user_outlined,
+            controller: faydaController,
+          ),
+
+          const SizedBox(height: 10),
+          const Text(
+            'Account Type',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: navy,
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 5,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: selectedRole,
+                isExpanded: true,
+                items: const [
+                  DropdownMenuItem(
+                    value: 'Passenger',
+                    child: Text('Passenger'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'Driver',
+                    child: Text('Driver'),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() {
+                      selectedRole = value;
+                    });
+                  }
+                },
+              ),
+            ),
+          ),
+
+          if (selectedRole == 'Driver') ...[
+            const SizedBox(height: 18),
+            profileField(
+              label: 'Driver license number',
+              hint: 'Enter driver license number',
+              icon: Icons.credit_card_outlined,
+              controller: licenseController,
+            ),
+          ],
+
+          const SizedBox(height: 20),
+
+          Container(
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              color: teal.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.lock_outline,
+                  color: teal,
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Your phone number must remain private. '
+                    'Passenger and driver contact details must '
+                    'only be shared through a protected relay '
+                    'after an order is accepted.',
+                    style: TextStyle(
+                      color: navy,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          SizedBox(
+            height: 52,
+            child: ElevatedButton(
+              onPressed: () {
+                if (nameController.text.trim().isEmpty ||
+                    phoneController.text.trim().isEmpty ||
+                    emailController.text.trim().isEmpty) {
+                  showInformation(
+                    'Please enter your name, phone and email.',
+                  );
+                  return;
+                }
+
+                if (selectedRole == 'Driver' &&
+                    licenseController.text.trim().isEmpty) {
+                  showInformation(
+                    'Driver license information is required.',
+                  );
+                  return;
+                }
+
+                showInformation(
+                  'Profile information is ready. '
+                  'Account verification and saving require '
+                  'backend integration.',
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: coral,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: const Text(
+                'Save Profile',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 15),
+
+          const Center(
+            child: Text(
+              'CITY GO ADDIS — Modern Premium 🏆',
+              style: TextStyle(
+                color: Colors.black45,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
