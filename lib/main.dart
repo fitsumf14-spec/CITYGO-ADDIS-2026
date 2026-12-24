@@ -282,24 +282,29 @@ final Map<String, String> profileDrafts = {};
   }
 
   void verifyPin() {
-    if (!tripActive) {
-      message('ንቁ የጉዞ ጥያቄ የለም።');
-      return;
-    }
-
-    if (pinController.text.trim() != tripPin) {
-      message('የጉዞ PIN ትክክል አይደለም።');
-      return;
-    }
-
-    setState(() {
-      tripStarted = true;
-      tripStatus = 'Trip started';
-      tripDetails += '\nStatus: $tripStatus';
-    });
-
-    message('PIN ተረጋግጧል። ጉዞው ተጀምሯል!');
+  if (!tripActive) {
+    message('ንቁ የጉዞ ጥያቄ የለም።');
+    return;
   }
+
+  if (!tripAccepted) {
+    message('ሾፌሩ ትዕዛዙን እስኪቀበል ይጠብቁ።');
+    return;
+  }
+
+  if (pinController.text.trim() != tripPin) {
+    message('የጉዞ PIN ትክክል አይደለም።');
+    return;
+  }
+
+  setState(() {
+    tripStarted = true;
+    tripStatus = 'Trip started';
+    tripDetails += '\nStatus: $tripStatus';
+  });
+
+  message('PIN ተረጋግጧል። ጉዞው ተጀምሯል!');
+}
 
   void completeTrip() {
     if (!tripStarted) {
