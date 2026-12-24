@@ -913,7 +913,8 @@ class ServiceMarketplacePage extends StatelessWidget {
                         final item = serviceCategories[index];
                         return InkWell(
                           borderRadius: BorderRadius.circular(18),
-                          onTap: () {
+ 
+      onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (_) => ServiceItemDetailPage(
@@ -924,7 +925,7 @@ class ServiceMarketplacePage extends StatelessWidget {
                                 ),
                               ),
                             );
-                          },
+                          },                   
                           child: Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
