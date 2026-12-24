@@ -1438,7 +1438,44 @@ Widget _cityBuilding(double width, double height) {
             ],
           ),
         ),
+        
         const SizedBox(height: 18),
+
+if (tripActive && !tripAccepted) ...[
+  Card(
+    color: Colors.white,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'NEW ORDER',
+            style: TextStyle(
+              color: navy,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(tripDetails),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: acceptTrip,
+              child: const Text('ACCEPT ORDER'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  ),
+  const SizedBox(height: 12),
+],
+
+const Text(
+  'የሚያቀርቡትን አገልግሎት ይምረጡ',
         const Text(
           'የሚያቀርቡትን አገልግሎት ይምረጡ',
           style: TextStyle(
