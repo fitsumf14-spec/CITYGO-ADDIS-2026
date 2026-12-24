@@ -97,8 +97,7 @@ final Map<String, String> profileDrafts = {};
   String tripPin = '';
   String tripStatus = 'No active trip';
   String tripDetails = '';
-  String reviewText = '';
-final Map<String, String> profileDrafts = {};
+  String reviewText = '
 
   double fare = 200;
 
