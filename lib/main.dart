@@ -1453,6 +1453,17 @@ Widget _cityBuilding(double width, double height) {
               ),
             ),
             Text('Status: $tripStatus'),
+if (tripAccepted && tripActive) ...[
+  const SizedBox(height: 12),
+  SizedBox(
+    width: double.infinity,
+    child: ElevatedButton.icon(
+      onPressed: openInAppChat,
+      icon: const Icon(Icons.chat),
+      label: const Text('CHAT WITH DRIVER / PASSENGER'),
+    ),
+  ),
+],
             const SizedBox(height: 12),
             TextField(
               controller: pinController,
