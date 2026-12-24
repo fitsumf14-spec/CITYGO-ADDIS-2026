@@ -247,39 +247,40 @@ final Map<String, String> profileDrafts = {};
   }
 
   void requestRide() {
-    if (pickup.text.trim().isEmpty ||
-        destination.text.trim().isEmpty) {
-      message('የመነሻና መድረሻ ቦታ ያስገቡ።');
-      return;
-    }
-
-    final enteredFare =
-        double.tryParse(fareController.text.trim());
-
-    if (enteredFare == null || enteredFare <= 0) {
-      message('ትክክለኛ የጉዞ ዋጋ ያስገቡ።');
-      return;
-    }
-
-    setState(() {
-      fare = enteredFare;
-      tripPin = (1000 + Random().nextInt(9000)).toString();
-      tripStatus = 'Ride requested';
-      tripActive = true;
-      tripStarted = false;
-      pinController.clear();
-
-      tripDetails =
-          'CITY GO ADDIS Trip\n'
-          'Service: ${selectedItem ?? 'City Ride'}\n'
-          'Pickup: ${pickup.text.trim()}\n'
-          'Destination: ${destination.text.trim()}\n'
-          'Fare: ${fare.toStringAsFixed(2)} ETB\n'
-          'Status: $tripStatus';
-    });
-
-    message('የጉዞ ጥያቄ በDemo ተዘጋጅቷል። PIN: $tripPin');
+  if (pickup.text.trim().isEmpty ||
+      destination.text.trim().isEmpty) {
+    message('የመነሻና መድረሻ ቦታ ያስገቡ።');
+    return;
   }
+
+  final enteredFare =
+      double.tryParse(fareController.text.trim());
+
+  if (enteredFare == null || enteredFare <= 0) {
+    message('ትክክለኛ የጉዞ ዋጋ ያስገቡ።');
+    return;
+  }
+
+  setState(() {
+    fare = enteredFare;
+    tripPin = (1000 + Random().nextInt(9000)).toString();
+    tripStatus = 'Ride requested';
+    tripActive = true;
+    tripAccepted = false;
+    tripStarted = false;
+    pinController.clear();
+
+    tripDetails =
+        'CITY GO ADDIS Trip\n'
+        'Service: ${selectedItem ?? 'City Ride'}\n'
+        'Pickup: ${pickup.text.trim()}\n'
+        'Destination: ${destination.text.trim()}\n'
+        'Fare: ${fare.toStringAsFixed(2)} ETB\n'
+        'Status: $tripStatus';
+  });
+
+  message('የDemo የትዕዛዝ ጥያቄ ተዘጋጅቷል።');
+}
 
   void verifyPin() {
   if (!tripActive) {
