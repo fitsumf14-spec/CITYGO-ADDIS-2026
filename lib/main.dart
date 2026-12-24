@@ -717,22 +717,16 @@ Widget currentPage() {
       return const EthiopianCalendarPage();
 
     case 2:
-      
-return secondaryPage(
-        'History',
-        Icons.history,
-        'Your previous bookings and journeys.',
-      );
+      case 2:
+  return const CityGoHistoryPage();
+
     case 3:
       return const CityGoSafetyPage();
 
     case 4:
-      return secondaryPage(
-        'Profile',
-        Icons.person,
-        'Your account and personal information.',
-      );
-
+      
+case 4:
+  return const CityGoProfilePage();
     default:
       return homePage();
   }
