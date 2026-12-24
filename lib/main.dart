@@ -400,6 +400,9 @@ Future<void> sendSMS(String phone) async {
 
   void showReport(String type) {
     final controller = TextEditingController();
+final List<String> chatMessages = [];
+final TextEditingController chatController =
+    TextEditingController();
 
     showDialog(
       context: context,
