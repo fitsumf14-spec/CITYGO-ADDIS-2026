@@ -785,7 +785,7 @@ Widget heroBanner() {
       ],
     ),
   );
-}
+
 
 
 Widget _cityBuilding(double width, double height) {
