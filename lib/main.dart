@@ -1593,38 +1593,38 @@ if (tripActive && !tripAccepted) ...[
   const SizedBox(height: 12),
 ],
 
+
 const Text(
   'የሚያቀርቡትን አገልግሎት ይምረጡ',
-        const Text(
-          'የሚያቀርቡትን አገልግሎት ይምረጡ',
-          style: TextStyle(
-            color: navy,
-            fontSize: 19,
-            fontWeight: FontWeight.bold,
-          ),
+  style: TextStyle(
+    color: navy,
+    fontSize: 19,
+    fontWeight: FontWeight.bold,
+  ),
+),
+const SizedBox(height: 10),
+...serviceCategories.keys.map(
+  (service) => Card(
+    color: Colors.white,
+    child: ListTile(
+      leading: Icon(
+        serviceIcons[service],
+        color: blue,
+        size: 30,
+      ),
+      title: Text(
+        service,
+        style: const TextStyle(
+          color: navy,
+          fontWeight: FontWeight.bold,
         ),
-        const SizedBox(height: 10),
-        ...serviceCategories.keys.map(
-          (service) => Card(
-            color: Colors.white,
-            child: ListTile(
-              leading: Icon(
-                serviceIcons[service],
-                color: blue,
-                size: 30,
-              ),
-              title: Text(
-                service,
-                style: const TextStyle(
-                  color: navy,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => openService(service),
-            ),
-          ),
-        ),
+      ),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => openService(service),
+    ),
+  ),
+),
+
         const SizedBox(height: 12),
         const Text(
           'ማስታወሻ፦ የOnline ሁኔታ በDemo ብቻ ይቀየራል። '
