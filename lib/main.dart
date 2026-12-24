@@ -71,7 +71,6 @@ class _HomePageState extends State<HomePage> {
 
 bool isDriver = false;
 bool isOnline = false;
-
 bool tripActive = false;
 bool tripAccepted = false;
 bool tripStarted = false;
