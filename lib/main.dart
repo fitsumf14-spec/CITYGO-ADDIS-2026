@@ -68,10 +68,11 @@ class _HomePageState extends State<HomePage> {
   final GlobalKey<ScaffoldState> scaffoldKey =
       GlobalKey<ScaffoldState>();
 
-  bool isDriver = false;
-  bool isOnline = false;
-  bool tripActive = false;
-  bool tripStarted = false;
+bool isDriver = false;
+bool isOnline = false;
+bool tripActive = false;
+bool tripAccepted = false;
+bool tripStarted = false;
 
   int tab = 0;
   int calendarSelectedMonth = DateTime.now().month;
