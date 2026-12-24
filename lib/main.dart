@@ -681,8 +681,7 @@ final TextEditingController chatController =
     );
   }
 
-  
-Widget heroBanner() {
+  Widget heroBanner() {
   return Container(
     height: 245,
     width: double.infinity,
@@ -714,9 +713,9 @@ Widget heroBanner() {
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
               colors: [
-                navy.withOpacity(0.96),
-                navy.withOpacity(0.78),
-                blue.withOpacity(0.38),
+                navy.withOpacity(0.88),
+                navy.withOpacity(0.62),
+                navy.withOpacity(0.18),
               ],
             ),
           ),
@@ -772,9 +771,9 @@ Widget heroBanner() {
               ),
               const SizedBox(height: 12),
               Text(
-                'Ride  •  Cargo  •  Machinery  •  Heavy Trucks',
+                'Ride • Cargo • Machinery • Heavy Trucks',
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.92),
+                  color: Colors.white.withOpacity(0.95),
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                 ),
@@ -785,8 +784,7 @@ Widget heroBanner() {
       ],
     ),
   );
-
-
+}
 
 Widget _cityBuilding(double width, double height) {
   return Container(
