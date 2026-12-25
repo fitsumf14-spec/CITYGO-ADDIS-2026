@@ -8,17 +8,17 @@ void main() {
 }
 
 // ============================================================
-// CITY GO ADDIS — PREMIUM DESIGN SYSTEM
+// CITY GO ADDIS — BLUE & GOLD PREMIUM DESIGN SYSTEM
 // ============================================================
 
-const Color navy = Color(0xFF14213D);
-const Color blue = Color(0xFF2457A6);
-const Color teal = Color(0xFF16A6A1);
-const Color gold = Color(0xFFFFC857);
-const Color coral = Color(0xFFFF7657);
-const Color bg = Color(0xFFF7F4ED);
+const Color navy = Color(0xFF082B70);
+const Color blue = Color(0xFF063B91);
+const Color brightBlue = Color(0xFF0864E8);
+const Color gold = Color(0xFFFFC928);
+const Color coral = Color(0xFFE92732);
+const Color bg = Color(0xFFF2F4F8);
 const Color white = Colors.white;
-const Color green = Color(0xFF269B70);
+const Color green = Color(0xFF159447);
 
 class CityGoAddisApp extends StatelessWidget {
   const CityGoAddisApp({super.key});
@@ -32,10 +32,11 @@ class CityGoAddisApp extends StatelessWidget {
         useMaterial3: true,
         scaffoldBackgroundColor: bg,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: navy,
-          primary: navy,
-          secondary: teal,
+          seedColor: blue,
+          primary: blue,
+          secondary: gold,
           surface: white,
+          error: coral,
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: navy,
@@ -57,12 +58,26 @@ class CityGoAddisApp extends StatelessWidget {
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
           ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(
+              color: Color(0xFFDCE3EF),
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(
+              color: brightBlue,
+              width: 2,
+            ),
+          ),
         ),
       ),
       home: const WelcomePage(),
     );
   }
 }
+
 
 // ============================================================
 // WELCOME SCREEN
