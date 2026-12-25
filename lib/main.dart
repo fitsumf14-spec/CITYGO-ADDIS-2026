@@ -890,3 +890,428 @@ class _CityGoSimplePage extends StatelessWidget {
 // ============================================================
 // PART 3 — SERVICE MARKETPLACE AND CATEGORY PAGES
 // ============================================================
+
+ // ============================================================
+// PART 3 — SERVICE MARKETPLACE AND CATEGORY PAGES
+// ============================================================
+
+class ServiceMarketplacePage extends StatelessWidget {
+  final String service;
+  final VoidCallback onBack;
+
+  const ServiceMarketplacePage({
+    super.key,
+    required this.service,
+    required this.onBack,
+  });
+
+  static const Map<String, List<Map<String, dynamic>>> serviceCategories = {
+    'Machinery Rental': [
+      {'name': 'Excavator', 'icon': Icons.precision_manufacturing, 'image': 'assets/images/excavator.jpg'},
+      {'name': 'Bulldozer', 'icon': Icons.agriculture, 'image': 'assets/images/bulldozer.jpg'},
+      {'name': 'Wheel Loader', 'icon': Icons.construction, 'image': 'assets/images/Wheel Loader.jpg'},
+      {'name': 'Grader', 'icon': Icons.construction, 'image': 'assets/images/grader.jpg'},
+      {'name': 'Backhoe Loader', 'icon': Icons.agriculture, 'image': 'assets/images/backhoe_loader.jpg'},
+      {'name': 'Road Roller', 'icon': Icons.construction, 'image': 'assets/images/road_roller.jpg'},
+      {'name': 'Crane', 'icon': Icons.precision_manufacturing, 'image': 'assets/images/crane.jpg'},
+      {'name': 'Forklift', 'icon': Icons.local_shipping, 'image': 'assets/images/forklift.jpg'},
+      {'name': 'Tractor', 'icon': Icons.agriculture, 'image': 'assets/images/tractor.jpg'},
+      {'name': 'Combine Harvester', 'icon': Icons.agriculture, 'image': 'assets/images/combine_harvester.jpg'},
+      {'name': 'Generator', 'icon': Icons.electrical_services, 'image': 'assets/images/generator.jpg'},
+      {'name': 'Air Compressor', 'icon': Icons.air, 'image': 'assets/images/air_compressor.jpg'},
+      {'name': 'Concrete Pump', 'icon': Icons.water, 'image': 'assets/images/concrete_pump.jpg'},
+      {'name': 'Water Tanker', 'icon': Icons.water_drop, 'image': 'assets/images/water_tanker.jpg'},
+      {'name': 'Drilling Machine', 'icon': Icons.build, 'image': 'assets/images/drilling_machine.jpg'},
+    ],
+    'Heavy Truck Rental': [
+      {'name': 'Tipper / Dump Truck', 'icon': Icons.local_shipping, 'image': 'assets/images/tipper_truck.jpg'},
+      {'name': 'Flatbed', 'icon': Icons.local_shipping, 'image': 'assets/images/flatbed_truck.jpg'},
+      {'name': 'Trailer', 'icon': Icons.fire_truck, 'image': 'assets/images/trailer_truck.jpg'},
+      {'name': 'Container Truck', 'icon': Icons.local_shipping, 'image': 'assets/images/container_truck.jpg'},
+      {'name': 'Fuel Tanker', 'icon': Icons.local_gas_station, 'image': 'assets/images/fuel_tanker.jpg'},
+      {'name': 'Concrete Mixer', 'icon': Icons.construction, 'image': 'assets/images/concrete_mixer.jpg'},
+      {'name': 'Lowbed', 'icon': Icons.local_shipping, 'image': 'assets/images/lowbed_truck.jpg'},
+      {'name': 'Refrigerated Truck', 'icon': Icons.ac_unit, 'image': 'assets/images/refrigerated_truck.jpg'},
+    ],
+    'Light Vehicles': [
+      {'name': 'Sedan', 'icon': Icons.directions_car, 'image': 'assets/images/sedan.jpg'},
+      {'name': 'SUV', 'icon': Icons.directions_car_filled, 'image': 'assets/images/suv.jpg'},
+      {'name': '4x4', 'icon': Icons.off_road, 'image': 'assets/images/4×4.jpg'},
+      {'name': 'Pickup', 'icon': Icons.local_shipping, 'image': 'assets/images/pickup.jpg'},
+      {'name': 'Van', 'icon': Icons.airport_shuttle, 'image': 'assets/images/van.jpg'},
+      {'name': 'Minibus', 'icon': Icons.directions_bus, 'image': 'assets/images/minibus.jpg'},
+    ],
+    'Cargo Transport': [
+      {'name': 'Small Cargo', 'icon': Icons.local_shipping, 'image': 'assets/images/small_cargo.jpg'},
+      {'name': 'Large Cargo', 'icon': Icons.fire_truck, 'image': 'assets/images/large_cargo.jpg'},
+    ],
+    'CITY GO': [
+      {'name': 'City Ride', 'icon': Icons.directions_car, 'image': 'assets/images/sedan.jpg'},
+      {'name': 'Advance Booking', 'icon': Icons.calendar_month, 'image': 'assets/images/advance_booking.jpg'},
+    ],
+    'Minibus': [
+      {'name': 'Minibus Service', 'icon': Icons.directions_bus, 'image': 'assets/images/minibus.jpg'},
+    ],
+    'Shared Ride': [
+      {'name': 'Shared Journey', 'icon': Icons.people_alt, 'image': 'assets/images/shared_ride.jpg'},
+    ],
+    'People Transport': [
+      {'name': 'Group Transport', 'icon': Icons.groups, 'image': 'assets/images/group_transport.jpg'},
+    ],
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final categories = serviceCategories[service] ?? [];
+
+    return Scaffold(
+      backgroundColor: bg,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            backgroundColor: navy,
+            foregroundColor: white,
+            leading: IconButton(
+              onPressed: onBack,
+              icon: const Icon(Icons.arrow_back),
+            ),
+            title: Text(
+              service,
+              style: const TextStyle(
+                color: white,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 20, 18, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Choose Your Service',
+                    style: TextStyle(
+                      color: navy,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  const Text(
+                    'የሚፈልጉትን አይነት ይምረጡ',
+                    style: TextStyle(
+                      color: Colors.black54,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: gold.withValues(alpha: 0.20),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.verified_user, color: navy),
+                        SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            'Choose the vehicle or equipment you need.',
+                            style: TextStyle(
+                              color: navy,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+            sliver: SliverGrid(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final item = categories[index];
+                  final String name = item['name'] as String;
+                  final String image = item['image'] as String;
+                  final IconData icon = item['icon'] as IconData;
+
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(17),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ServiceItemDetailPage(
+                            service: service,
+                            item: name,
+                            image: image,
+                            icon: icon,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Card(
+                      clipBehavior: Clip.antiAlias,
+                      elevation: 3,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(17),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: Image.asset(
+                              image,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  color: const Color(0xFFE7EDF7),
+                                  child: Icon(
+                                    icon,
+                                    size: 55,
+                                    color: navy,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: Text(
+                              name,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: navy,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+                childCount: categories.length,
+              ),
+              gridDelegate:
+                  const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.95,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================
+// SERVICE ITEM DETAIL PAGE
+// ============================================================
+
+class ServiceItemDetailPage extends StatelessWidget {
+  final String service;
+  final String item;
+  final String image;
+  final IconData icon;
+
+  const ServiceItemDetailPage({
+    super.key,
+    required this.service,
+    required this.item,
+    required this.image,
+    required this.icon,
+  });
+
+  bool get requiresVideo =>
+      service == 'Machinery Rental' ||
+      service == 'Heavy Truck Rental';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        backgroundColor: navy,
+        foregroundColor: white,
+        title: Text(
+          item,
+          style: const TextStyle(
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: SizedBox(
+              height: 220,
+              child: Image.asset(
+                image,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    color: const Color(0xFFE7EDF7),
+                    child: Icon(
+                      icon,
+                      size: 85,
+                      color: navy,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            item,
+            style: const TextStyle(
+              color: navy,
+              fontSize: 25,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            service,
+            style: const TextStyle(
+              color: Colors.black54,
+              fontSize: 15,
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          if (requiresVideo)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: gold.withValues(alpha: 0.20),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: gold, width: 1.2),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.videocam, color: navy, size: 25),
+                      SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          '1-Minute Video Required',
+                          style: TextStyle(
+                            color: navy,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 9),
+                  Text(
+                    'Machinery and Heavy Truck listings must include a video of up to one minute before they can be booked.',
+                    style: TextStyle(
+                      color: navy,
+                      fontSize: 13,
+                      height: 1.4,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Video upload and verification: Backend pending.',
+                    style: TextStyle(
+                      color: Colors.black54,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          const SizedBox(height: 22),
+
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Service information',
+                  style: TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 16,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Provider details, availability, location, price and booking information will appear here when the service backend is connected.',
+                  style: TextStyle(
+                    color: Colors.black54,
+                    fontSize: 13,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          SizedBox(
+            height: 52,
+            child: FilledButton.icon(
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      requiresVideo
+                          ? 'Video upload and booking will be enabled after backend integration.'
+                          : 'Booking will be enabled after provider and booking integration.',
+                    ),
+                  ),
+                );
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: navy,
+                foregroundColor: white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              icon: const Icon(Icons.event_available),
+              label: const Text(
+                'Continue to Booking',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
