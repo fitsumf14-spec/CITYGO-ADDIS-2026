@@ -1312,3 +1312,439 @@ class ServiceItemDetailPage extends StatelessWidget {
     );
   }
 }
+// ============================================================
+// PART 4 — ETHIOPIAN CALENDAR FOUNDATION
+// ============================================================
+
+class EthiopianCalendarPage extends StatefulWidget {
+  const EthiopianCalendarPage({super.key});
+
+  @override
+  State<EthiopianCalendarPage> createState() =>
+      _EthiopianCalendarPageState();
+}
+
+class _EthiopianCalendarPageState
+    extends State<EthiopianCalendarPage> {
+  DateTime selectedDate = DateTime.now();
+
+  static const List<String> months = [
+    'መስከረም',
+    'ጥቅምት',
+    'ኅዳር',
+    'ታኅሣሥ',
+    'ጥር',
+    'የካቲት',
+    'መጋቢት',
+    'ሚያዝያ',
+    'ግንቦት',
+    'ሰኔ',
+    'ሐምሌ',
+    'ነሐሴ',
+    'ጳጉሜ',
+  ];
+
+  static const List<String> weekdays = [
+    'እሁድ',
+    'ሰኞ',
+    'ማክሰኞ',
+    'ረቡዕ',
+    'ሐሙስ',
+    'ዓርብ',
+    'ቅዳሜ',
+  ];
+
+  bool isLeapYear(int year) {
+    return year % 400 == 0 ||
+        (year % 4 == 0 && year % 100 != 0);
+  }
+
+  DateTime ethiopianNewYear(int year) {
+    final int day =
+        isLeapYear(year + 1) ? 12 : 11;
+    return DateTime(year, 9, day);
+  }
+
+  Map<String, int> convertToEthiopian(DateTime date) {
+    final DateTime current =
+        DateTime(date.year, date.month, date.day);
+
+    final DateTime newYearThis =
+        ethiopianNewYear(date.year);
+
+    late int year;
+    late DateTime newYear;
+
+    if (!current.isBefore(newYearThis)) {
+      year = date.year - 7;
+      newYear = newYearThis;
+    } else {
+      year = date.year - 8;
+      newYear = ethiopianNewYear(date.year - 1);
+    }
+
+    final int elapsed = current.difference(newYear).inDays;
+    final int month = (elapsed ~/ 30) + 1;
+    final int day = (elapsed % 30) + 1;
+
+    return {
+      'year': year,
+      'month': month.clamp(1, 13).toInt(),
+      'day': day,
+    };
+  }
+
+  String get ethiopianDate {
+    final data = convertToEthiopian(selectedDate);
+    final month = months[data['month']! - 1];
+
+    return '$month ${data['day']} / ${data['year']}';
+  }
+
+  String get gregorianDate {
+    return '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}';
+  }
+
+  String get weekday {
+    return weekdays[selectedDate.weekday % 7];
+  }
+
+  void changeDay(int amount) {
+    setState(() {
+      selectedDate =
+          selectedDate.add(Duration(days: amount));
+    });
+  }
+
+  Future<void> chooseDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100),
+    );
+
+    if (picked != null) {
+      setState(() {
+        selectedDate = picked;
+      });
+    }
+  }
+
+  Widget dateCard({
+    required String title,
+    required String value,
+    required IconData icon,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: color.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 25),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.black54,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    color: navy,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget holidayCard(
+    String name,
+    String date,
+    String description,
+  ) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: white,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.celebration,
+            color: gold,
+            size: 27,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  date,
+                  style: const TextStyle(
+                    color: brightBlue,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  description,
+                  style: const TextStyle(
+                    color: Colors.black54,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            backgroundColor: navy,
+            foregroundColor: white,
+            title: const Text(
+              'Calendar • ቀን መቁጠሪያ',
+              style: TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 17,
+              ),
+            ),
+            actions: [
+              IconButton(
+                onPressed: chooseDate,
+                icon: const Icon(Icons.date_range),
+                tooltip: 'Choose date',
+              ),
+            ],
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [
+                          navy,
+                          blue,
+                          Color(0xFF07152D),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(21),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'የተመረጠው ቀን',
+                          style: TextStyle(
+                            color: gold,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          ethiopianDate,
+                          style: const TextStyle(
+                            color: white,
+                            fontSize: 25,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          weekday,
+                          style: const TextStyle(
+                            color: white,
+                            fontSize: 15,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Gregorian: $gregorianDate',
+                          style: const TextStyle(
+                            color: white,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => changeDay(-1),
+                          child: const Text('Previous'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () {
+                            setState(() {
+                              selectedDate = DateTime.now();
+                            });
+                          },
+                          style: FilledButton.styleFrom(
+                            backgroundColor: navy,
+                          ),
+                          child: const Text('Today'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => changeDay(1),
+                          child: const Text('Next'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  const Text(
+                    'Calendar Systems',
+                    style: TextStyle(
+                      color: navy,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 19,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  dateCard(
+                    title: 'Ethiopian Calendar • ኢትዮጵያዊ',
+                    value: ethiopianDate,
+                    icon: Icons.calendar_month,
+                    color: brightBlue,
+                  ),
+                  const SizedBox(height: 10),
+                  dateCard(
+                    title: 'Gregorian Calendar',
+                    value: gregorianDate,
+                    icon: Icons.calendar_today,
+                    color: green,
+                  ),
+                  const SizedBox(height: 10),
+                  dateCard(
+                    title: 'Hijri Calendar • ሂጅሪ',
+                    value: 'Calculation pending',
+                    icon: Icons.nightlight_round,
+                    color: coral,
+                  ),
+                  const SizedBox(height: 22),
+                  const Text(
+                    'Ethiopian Holidays • የኢትዮጵያ በዓላት',
+                    style: TextStyle(
+                      color: navy,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 18,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  holidayCard(
+                    'እንቁጣጣሽ',
+                    'መስከረም 1',
+                    'Ethiopian New Year',
+                  ),
+                  holidayCard(
+                    'መስቀል',
+                    'መስከረም 17',
+                    'Finding of the True Cross',
+                  ),
+                  holidayCard(
+                    'ገና',
+                    'ታኅሣሥ 29',
+                    'Ethiopian Christmas',
+                  ),
+                  holidayCard(
+                    'ጥምቀት',
+                    'ጥር 11',
+                    'Ethiopian Epiphany',
+                  ),
+                  holidayCard(
+                    'የዓድዋ ድል በዓል',
+                    'የካቲት 23',
+                    'Adwa Victory Day',
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: gold.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Text(
+                      'Note: Official holiday dates, Orthodox movable feasts, Hijri dates and moon-sighting adjustments require verified calendar data and backend integration.',
+                      style: TextStyle(
+                        color: navy,
+                        fontSize: 12,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
