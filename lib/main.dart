@@ -83,6 +83,7 @@ class CityGoAddisApp extends StatelessWidget {
 // WELCOME SCREEN
 // ============================================================
 
+
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
 
@@ -100,8 +101,8 @@ class WelcomePage extends StatelessWidget {
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      navy,
-                      blue,
+                      Color(0xFF082B70),
+                      Color(0xFF063B91),
                       Color(0xFF07152D),
                     ],
                     begin: Alignment.topLeft,
@@ -111,19 +112,21 @@ class WelcomePage extends StatelessWidget {
               );
             },
           ),
+
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  navy.withValues(alpha: 0.88),
-                  navy.withValues(alpha: 0.35),
-                  navy.withValues(alpha: 0.95),
+                  const Color(0xFF082B70).withValues(alpha: 0.88),
+                  const Color(0xFF063B91).withValues(alpha: 0.35),
+                  const Color(0xFF082B70).withValues(alpha: 0.95),
                 ],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
             ),
           ),
+
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -131,66 +134,76 @@ class WelcomePage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const SizedBox(height: 20),
+
                   Column(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: white.withValues(alpha: 0.12),
+                          color: Colors.white.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(28),
                           border: Border.all(
-                            color: gold,
+                            color: const Color(0xFFFFC928),
                             width: 2,
                           ),
                         ),
                         child: const Icon(
                           Icons.location_city,
-                          color: gold,
+                          color: Color(0xFFFFC928),
                           size: 65,
                         ),
                       ),
+
                       const SizedBox(height: 25),
+
                       const Text(
                         'WELCOME TO',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: gold,
+                          color: Color(0xFFFFC928),
                           fontWeight: FontWeight.bold,
                           letterSpacing: 4,
                           fontSize: 16,
                         ),
                       ),
+
                       const SizedBox(height: 12),
+
                       const Text(
                         'CITY GO ADDIS',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: white,
+                          color: Colors.white,
                           fontSize: 34,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 1.5,
                         ),
                       ),
+
                       const SizedBox(height: 12),
+
                       const Text(
                         'Modern Premium 🏆',
                         style: TextStyle(
-                          color: white,
+                          color: Colors.white,
                           fontSize: 17,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
+
                       const SizedBox(height: 22),
+
                       const Text(
                         'Your City. Your Journey. Your Choice.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: white,
+                          color: Colors.white,
                           fontSize: 15,
                         ),
                       ),
                     ],
                   ),
+
                   Column(
                     children: [
                       const Row(
@@ -198,28 +211,30 @@ class WelcomePage extends StatelessWidget {
                         children: [
                           Icon(
                             Icons.local_taxi,
-                            color: gold,
+                            color: Color(0xFFFFC928),
                             size: 32,
                           ),
                           SizedBox(width: 10),
                           Text(
                             'CITY GO',
                             style: TextStyle(
-                              color: white,
+                              color: Colors.white,
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
                       ),
+
                       const SizedBox(height: 22),
+
                       SizedBox(
                         width: double.infinity,
                         height: 56,
                         child: FilledButton(
                           style: FilledButton.styleFrom(
-                            backgroundColor: gold,
-                            foregroundColor: navy,
+                            backgroundColor: const Color(0xFFFFC928),
+                            foregroundColor: const Color(0xFF082B70),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
                             ),
@@ -240,11 +255,13 @@ class WelcomePage extends StatelessWidget {
                           ),
                         ),
                       ),
+
                       const SizedBox(height: 12),
+
                       const Text(
                         'ADDIS ABABA • ETHIOPIA',
                         style: TextStyle(
-                          color: white,
+                          color: Colors.white,
                           letterSpacing: 2,
                           fontSize: 11,
                         ),
@@ -260,6 +277,7 @@ class WelcomePage extends StatelessWidget {
     );
   }
 }
+
 
 // ============================================================
 // CITY GO — YELLOW CAR INTRODUCTION
