@@ -3267,3 +3267,284 @@ class _CityGoNotificationsPageState
     );
   }
 }
+
+class CityGoReviewsPage extends StatefulWidget {
+  const CityGoReviewsPage({super.key});
+
+  @override
+  State<CityGoReviewsPage> createState() =>
+      _CityGoReviewsPageState();
+}
+
+class _CityGoReviewsPageState extends State<CityGoReviewsPage> {
+  static const navy = Color(0xFF14213D);
+  static const teal = Color(0xFF16A6A1);
+  static const gold = Color(0xFFFF7657);
+
+  final TextEditingController commentController =
+      TextEditingController();
+
+  int selectedRating = 5;
+
+  final List<Map<String, dynamic>> reviews = [];
+
+  double get averageRating {
+    if (reviews.isEmpty) return 0;
+
+    final total = reviews.fold<int>(
+      0,
+      (sum, review) => sum + (review['rating'] as int),
+    );
+
+    return total / reviews.length;
+  }
+
+  void submitReview() {
+    final comment = commentController.text.trim();
+
+    if (comment.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('እባክዎ አስተያየት ይጻፉ።'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      reviews.insert(0, {
+        'rating': selectedRating,
+        'comment': comment,
+        'date': DateTime.now(),
+      });
+
+      commentController.clear();
+      selectedRating = 5;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('ግምገማዎ በዚህ Demo ላይ ተመዝግቧል።'),
+      ),
+    );
+  }
+
+  Widget buildStars(int rating, {double size = 28}) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(5, (index) {
+        return Icon(
+          index < rating ? Icons.star : Icons.star_border,
+          color: gold,
+          size: size,
+        );
+      }),
+    );
+  }
+
+  @override
+  void dispose() {
+    commentController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Reviews & Ratings'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            color: const Color(0xFFF7F4ED),
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.rate_review,
+                    color: teal,
+                    size: 42,
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'CITY GO Reviews',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: navy,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    averageRating == 0
+                        ? 'No reviews yet'
+                        : averageRating.toStringAsFixed(1),
+                    style: const TextStyle(
+                      fontSize: 34,
+                      fontWeight: FontWeight.bold,
+                      color: navy,
+                    ),
+                  ),
+                  buildStars(averageRating.round()),
+                  const SizedBox(height: 5),
+                  Text('${reviews.length} reviews'),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          const Text(
+            'Rate your trip / ጉዞዎን ይገምግሙ',
+            style: TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+              color: navy,
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  const Text(
+                    'How was your driver?',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (index) {
+                      final star = index + 1;
+
+                      return IconButton(
+                        onPressed: () {
+                          setState(() {
+                            selectedRating = star;
+                          });
+                        },
+                        iconSize: 36,
+                        color: gold,
+                        icon: Icon(
+                          star <= selectedRating
+                              ? Icons.star
+                              : Icons.star_border,
+                        ),
+                      );
+                    }),
+                  ),
+                  Text(
+                    '$selectedRating / 5 stars',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: navy,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: commentController,
+                    maxLines: 4,
+                    maxLength: 500,
+                    decoration: const InputDecoration(
+                      labelText: 'Write your comment',
+                      hintText:
+                          'ስለ ጉዞዎና ስለ አሽከርካሪው አስተያየት ይጻፉ...',
+                      border: OutlineInputBorder(),
+                      alignLabelWithHint: true,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: teal,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.all(15),
+                      ),
+                      onPressed: submitReview,
+                      icon: const Icon(Icons.send),
+                      label: const Text('Submit Review'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          const Text(
+            'Previous Reviews / የቀድሞ ግምገማዎች',
+            style: TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+              color: navy,
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          if (reviews.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(18),
+                child: Text(
+                  'እስካሁን ግምገማ አልተመዘገበም።',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
+          else
+            ...reviews.map((review) {
+              final date = review['date'] as DateTime;
+              final rating = review['rating'] as int;
+
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      buildStars(rating, size: 22),
+                      const SizedBox(height: 8),
+                      Text(review['comment'] as String),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${date.day}/${date.month}/${date.year}',
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+
+          const SizedBox(height: 16),
+
+          const Text(
+            'Reviews are currently stored only in this page session. '
+            'Verified trip reviews and permanent storage require backend integration.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
