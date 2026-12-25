@@ -403,6 +403,7 @@ class CityGoIntroPage extends StatelessWidget {
 // PART 2 — CITY GO ADDIS MAIN HOME
 // ============================================================
 
+
 class CityGoHomeEntry extends StatefulWidget {
   const CityGoHomeEntry({super.key});
 
@@ -412,353 +413,346 @@ class CityGoHomeEntry extends StatefulWidget {
 
 class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
   int selectedTab = 0;
-  String? activeService;
+
+  static const Color navy = Color(0xFF14213D);
+  static const Color teal = Color(0xFF16A6A1);
+  static const Color coral = Color(0xFFFF7657);
+  static const Color ivory = Color(0xFFF7F4ED);
 
   final List<Map<String, dynamic>> services = [
     {
-      'title': 'CITY GO',
-      'subtitle': 'City rides and transportation',
+      'title': 'Taxi',
+      'subtitle': 'የከተማ ጉዞ',
       'icon': Icons.local_taxi,
-      'color': Color(0xFFFFC928),
     },
     {
       'title': 'Minibus',
-      'subtitle': 'Minibus transportation',
+      'subtitle': 'ሚኒባስ ትራንስፖርት',
       'icon': Icons.airport_shuttle,
-      'color': Color(0xFF0864E8),
-    },
-    {
-      'title': 'Shared Ride',
-      'subtitle': 'Share your journey',
-      'icon': Icons.people_alt,
-      'color': Color(0xFF063B91),
-    },
-    {
-      'title': 'People Transport',
-      'subtitle': 'Group transportation',
-      'icon': Icons.groups,
-      'color': Color(0xFF159447),
-    },
-    {
-      'title': 'Light Vehicles',
-      'subtitle': 'Sedan, SUV, 4x4, pickup and van',
-      'icon': Icons.directions_car,
-      'color': Color(0xFF0864E8),
     },
     {
       'title': 'Cargo Transport',
-      'subtitle': 'Small and large cargo',
+      'subtitle': 'ትንሽና ትልቅ ጭነት',
       'icon': Icons.local_shipping,
-      'color': Color(0xFF063B91),
     },
     {
-      'title': 'Machinery Rental',
-      'subtitle': 'Construction and agricultural machines',
-      'icon': Icons.precision_manufacturing,
-      'color': Color(0xFFE92732),
+      'title': 'Machinery',
+      'subtitle': 'የማሽነሪ ኪራይ',
+      'icon': Icons.construction,
     },
     {
-      'title': 'Heavy Truck Rental',
-      'subtitle': 'Heavy trucks and trailers',
+      'title': 'Heavy Trucks',
+      'subtitle': 'የከባድ መኪና ኪራይ',
       'icon': Icons.fire_truck,
-      'color': Color(0xFFFFC928),
     },
   ];
 
   void openService(String service) {
-    setState(() {
-      activeService = service;
-      selectedTab = 0;
-    });
-  }
-
-  void goBackHome() {
-    setState(() {
-      activeService = null;
-      selectedTab = 0;
-    });
-  }
-
-  Widget serviceCard(Map<String, dynamic> service) {
-    final Color serviceColor = service['color'] as Color;
-
-    return Material(
-      color: white,
-      borderRadius: BorderRadius.circular(20),
-      elevation: 2,
-      shadowColor: navy.withValues(alpha: 0.10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => openService(service['title'] as String),
-        child: Container(
-          padding: const EdgeInsets.all(17),
-          decoration: BoxDecoration(
-            color: white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: serviceColor.withValues(alpha: 0.30),
-              width: 1.2,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: 49,
-                width: 49,
-                decoration: BoxDecoration(
-                  color: serviceColor.withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Icon(
-                  service['icon'] as IconData,
-                  color: navy,
-                  size: 27,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                service['title'] as String,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: navy,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                service['subtitle'] as String,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: navy.withValues(alpha: 0.65),
-                  fontSize: 11,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                      color: serviceColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      Icons.arrow_forward_rounded,
-                      color: navy,
-                      size: 19,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ServiceMarketplacePage(
+          service: service,
         ),
       ),
     );
   }
 
-  Widget homePage() {
-    return SafeArea(
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 25),
-              decoration: const BoxDecoration(
-                color: navy,
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(28),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'CITY GO ADDIS',
-                              style: TextStyle(
-                                color: gold,
-                                fontSize: 23,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1,
-                              ),
-                            ),
-                            SizedBox(height: 5),
-                            Text(
-                              'ADDIS ABABA • ETHIOPIA',
-                              style: TextStyle(
-                                color: white,
-                                fontSize: 10,
-                                letterSpacing: 1.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.all(11),
-                        decoration: BoxDecoration(
-                          color: white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: const Icon(
-                          Icons.notifications_none,
-                          color: white,
-                          size: 25,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 25),
-                  const Text(
-                    'Your city, your journey.',
-                    style: TextStyle(
-                      color: white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Choose the service you need today.',
-                    style: TextStyle(
-                      color: white.withValues(alpha: 0.8),
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(15),
-                    decoration: BoxDecoration(
-                      color: gold,
-                      borderRadius: BorderRadius.circular(17),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(
-                          Icons.location_on,
-                          color: navy,
-                          size: 25,
-                        ),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'ሲቲጎ መጥራት',
-                            style: TextStyle(
-                              color: navy,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          Icons.arrow_forward,
-                          color: navy,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: ivory,
+      appBar: AppBar(
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'CITY GO ADDIS',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.1,
               ),
             ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(18, 24, 18, 15),
-            sliver: SliverToBoxAdapter(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Our Services',
-                    style: TextStyle(
-                      color: navy,
-                      fontSize: 21,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  Text(
-                    '8 SERVICES',
-                    style: TextStyle(
-                      color: teal,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+            Text(
+              'ADDIS ABABA • ETHIOPIA',
+              style: TextStyle(
+                fontSize: 10,
+                letterSpacing: 1.2,
               ),
             ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              setState(() => selectedTab = 3);
+            },
+            icon: const Icon(Icons.shield_outlined),
+            tooltip: 'Safety',
           ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            sliver: SliverGrid(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) => serviceCard(services[index]),
-                childCount: services.length,
-              ),
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 14,
-                mainAxisExtent: 185,
-              ),
-            ),
+        ],
+      ),
+      body: _buildSelectedPage(),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: selectedTab,
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: teal,
+        unselectedItemColor: Colors.grey,
+        backgroundColor: Colors.white,
+        onTap: (index) {
+          setState(() => selectedTab = index);
+        },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home),
+            label: 'Home',
           ),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: 25),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calendar_month_outlined),
+            label: 'Calendar',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.history),
+            label: 'History',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.shield_outlined),
+            label: 'Safety',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            label: 'Profile',
           ),
         ],
       ),
     );
   }
 
-  Widget secondaryPage(String title, IconData icon, String description) {
-    return SafeArea(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(25),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 65, color: teal),
-              const SizedBox(height: 20),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: navy,
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
+  Widget _buildSelectedPage() {
+    switch (selectedTab) {
+      case 0:
+        return _buildHomePage();
+      case 1:
+        return _buildPlaceholderPage(
+          'Calendar',
+          Icons.calendar_month,
+          'የኢትዮጵያ ቀን መቁጠሪያ',
+        );
+      case 2:
+        return _buildPlaceholderPage(
+          'History',
+          Icons.history,
+          'የቀድሞ ጉዞዎችዎ',
+        );
+      case 3:
+        return _buildPlaceholderPage(
+          'Safety',
+          Icons.shield,
+          'ደህንነትዎ ቅድሚያችን ነው',
+        );
+      case 4:
+        return _buildPlaceholderPage(
+          'Profile',
+          Icons.person,
+          'የግል መረጃዎ',
+        );
+      default:
+        return _buildHomePage();
+    }
+  }
+
+  Widget _buildHomePage() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: navy,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Your city, your ride, your choice.',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                description,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.black54,
-                  fontSize: 14,
+                SizedBox(height: 8),
+                Text(
+                  'Ride smart. Travel safe.',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                  ),
                 ),
-              ),
-            ],
+                SizedBox(height: 14),
+                Text(
+                  'እንኳን ወደ CITY GO ADDIS በደህና መጡ',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
           ),
+          const SizedBox(height: 22),
+          const Text(
+            'Choose Your Service',
+            style: TextStyle(
+              color: navy,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: services.length,
+            gridDelegate:
+                const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.12,
+            ),
+            itemBuilder: (context, index) {
+              final service = services[index];
+
+              return InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => openService(
+                  service['title'] as String,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: const Color(0xFFE5E8EF),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        service['icon'] as IconData,
+                        size: 38,
+                        color: teal,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        service['title'] as String,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: navy,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        service['subtitle'] as String,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.black54,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 22),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                openService('Taxi');
+              },
+              icon: const Icon(Icons.local_taxi),
+              label: const Text('ሲቲጎ መጥራት'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: coral,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlaceholderPage(
+    String title,
+    IconData icon,
+    String message,
+  ) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 64,
+              color: teal,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: navy,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 15,
+                color: Colors.black54,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
 
   
 Widget currentPage() {
