@@ -709,12 +709,9 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     switch (selectedTab) {
       case 0:
         return homePage();
+      
       case 1:
-        return const _CityGoSimplePage(
-          title: 'Calendar',
-          subtitle: 'Ethiopian • Gregorian • Hijri Calendar',
-          icon: Icons.calendar_month,
-        );
+        return const EthiopianCalendarPage();
       case 2:
         return const _CityGoSimplePage(
           title: 'History',
