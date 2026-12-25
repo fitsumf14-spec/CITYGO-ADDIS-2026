@@ -1808,24 +1808,7 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     );
   }
 }
-if (service == 'CITY GO') {
-  Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => const CityGoRidePage(),
-    ),
-  );
-} else {
-  Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => ServiceItemDetailPage(
-        service: service,
-        item: item['name']!,
-        description: item['description']!,
-        icon: item['icon']!,
-      ),
-    ),
-  );
-}
+
 
 // ============================================================
 // PART 5 — ETHIOPIAN CALENDAR, SAFETY AND PRIVACY
