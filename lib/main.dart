@@ -283,6 +283,7 @@ class WelcomePage extends StatelessWidget {
 // CITY GO — YELLOW CAR INTRODUCTION
 // ============================================================
 
+
 class CityGoIntroPage extends StatelessWidget {
   const CityGoIntroPage({super.key});
 
@@ -290,77 +291,138 @@ class CityGoIntroPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: navy,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            children: [
-              const Spacer(),
-              const Icon(
-                Icons.local_taxi,
-                size: 125,
-                color: gold,
-              ),
-              const SizedBox(height: 25),
-              const Text(
-                'CITY GO',
-                style: TextStyle(
-                  color: gold,
-                  fontSize: 38,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2,
-                ),
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Your trusted city transportation service.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: white,
-                  fontSize: 17,
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Fast • Safe • Convenient',
-                style: TextStyle(
-                  color: gold,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const Spacer(),
-              SizedBox(
-                width: double.infinity,
-                height: 55,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: gold,
-                    foregroundColor: navy,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Color(0xFF082B70),
+              Color(0xFF063B91),
+              Color(0xFF07152D),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              children: [
+                const Spacer(),
+
+                Container(
+                  padding: const EdgeInsets.all(28),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(35),
+                    border: Border.all(
+                      color: gold,
+                      width: 2,
+                    ),
                   ),
-                  onPressed: () {
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                        builder: (_) => const CityGoHomeEntry(),
-                      ),
-                    );
-                  },
+                  child: const Icon(
+                    Icons.local_taxi,
+                    size: 100,
+                    color: gold,
+                  ),
+                ),
+
+                const SizedBox(height: 30),
+
+                const Text(
+                  'CITY GO ADDIS',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: white,
+                    fontSize: 36,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 2,
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                const Text(
+                  'Your trusted city transportation service.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: white,
+                    fontSize: 17,
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: gold.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: gold),
+                  ),
                   child: const Text(
-                    'EXPLORE SERVICES',
+                    'FAST  •  SAFE  •  CONVENIENT',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
+                      color: gold,
                       fontWeight: FontWeight.bold,
-                      fontSize: 16,
+                      letterSpacing: 1,
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-            ],
+
+                const Spacer(),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 58,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: gold,
+                      foregroundColor: navy,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(17),
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (_) => const CityGoHomeEntry(),
+                        ),
+                      );
+                    },
+                    child: const Text(
+                      'EXPLORE SERVICES  →',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                const Text(
+                  'ADDIS ABABA • ETHIOPIA',
+                  style: TextStyle(
+                    color: white,
+                    letterSpacing: 2,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
+
 
 // ============================================================
 // PART 2 — CITY GO ADDIS MAIN HOME
