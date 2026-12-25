@@ -933,7 +933,7 @@ class ServiceMarketplacePage extends StatelessWidget {
     'Light Vehicles': [
       {'name': 'Sedan', 'icon': Icons.directions_car, 'image': 'assets/images/sedan.jpg'},
       {'name': 'SUV', 'icon': Icons.directions_car_filled, 'image': 'assets/images/suv.jpg'},
-      Icons.directions_car
+      {'name': '4x4', 'icon': Icons.directions_car, 'image': 'assets/images/4×4.jpg'},
       {'name': 'Pickup', 'icon': Icons.local_shipping, 'image': 'assets/images/pickup.jpg'},
       {'name': 'Van', 'icon': Icons.airport_shuttle, 'image': 'assets/images/van.jpg'},
       {'name': 'Minibus', 'icon': Icons.directions_bus, 'image': 'assets/images/minibus.jpg'},
