@@ -770,7 +770,8 @@ Widget currentPage() {
   }
 
   switch (selectedTab) {
-    case 1:
+    
+case 1:
       return const EthiopianCalendarPage();
 
     case 2:
@@ -788,7 +789,6 @@ case 4:
       return homePage();
   }
 }
-
 
   @override
   Widget build(BuildContext context) {
