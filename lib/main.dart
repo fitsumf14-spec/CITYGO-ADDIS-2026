@@ -2871,3 +2871,399 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     );
   }
 }
+
+class CityGoNotificationsPage extends StatefulWidget {
+  const CityGoNotificationsPage({super.key});
+
+  @override
+  State<CityGoNotificationsPage> createState() =>
+      _CityGoNotificationsPageState();
+}
+
+class _CityGoNotificationsPageState
+    extends State<CityGoNotificationsPage> {
+  static const navy = Color(0xFF14213D);
+  static const teal = Color(0xFF16A6A1);
+  static const gold = Color(0xFFFF7657);
+
+  bool soundEnabled = true;
+  bool amharicVoiceEnabled = true;
+
+  final List<Map<String, dynamic>> notifications = [];
+
+  void addNotification({
+    required String title,
+    required String message,
+    required IconData icon,
+    String? amharicMessage,
+  }) {
+    setState(() {
+      notifications.insert(0, {
+        'title': title,
+        'message': message,
+        'amharic': amharicMessage ?? message,
+        'icon': icon,
+        'time': DateTime.now(),
+        'read': false,
+      });
+    });
+
+    if (soundEnabled) {
+      SystemSound.play(SystemSoundType.alert);
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(title),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+
+    // እውነተኛ Amharic TTS ከVoice Backend/Plugin
+    // ጋር ሲገናኝ እዚህ ይተገበራል።
+  }
+
+  void markAllAsRead() {
+    setState(() {
+      for (final item in notifications) {
+        item['read'] = true;
+      }
+    });
+  }
+
+  void clearNotifications() {
+    setState(() {
+      notifications.clear();
+    });
+  }
+
+  void showDemoAlerts() {
+    addNotification(
+      title: 'Ride accepted',
+      message: 'Your driver has accepted your ride.',
+      icon: Icons.check_circle,
+      amharicMessage: 'አሽከርካሪዎ የጉዞ ጥያቄዎን ተቀብሏል።',
+    );
+  }
+
+  Widget notificationCard(Map<String, dynamic> item) {
+    final DateTime time = item['time'] as DateTime;
+
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: const Color(0xFFE7F5F3),
+          child: Icon(
+            item['icon'] as IconData,
+            color: teal,
+          ),
+        ),
+        title: Text(
+          item['title'] as String,
+          style: TextStyle(
+            fontWeight: item['read'] == true
+                ? FontWeight.normal
+                : FontWeight.bold,
+          ),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 4),
+            Text(item['message'] as String),
+            const SizedBox(height: 4),
+            Text(
+              item['amharic'] as String,
+              style: const TextStyle(
+                color: navy,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              '${time.day}/${time.month}/${time.year} '
+              '${time.hour.toString().padLeft(2, '0')}:'
+              '${time.minute.toString().padLeft(2, '0')}',
+              style: const TextStyle(fontSize: 11),
+            ),
+          ],
+        ),
+        trailing: IconButton(
+          tooltip: 'Mark as read',
+          icon: Icon(
+            item['read'] == true
+                ? Icons.drafts_outlined
+                : Icons.mark_email_unread_outlined,
+          ),
+          onPressed: () {
+            setState(() {
+              item['read'] = true;
+            });
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final unreadCount = notifications
+        .where((item) => item['read'] != true)
+        .length;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Notifications'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            tooltip: 'Mark all as read',
+            onPressed: markAllAsRead,
+            icon: const Icon(Icons.done_all),
+          ),
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              if (value == 'clear') {
+                clearNotifications();
+              }
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'clear',
+                child: Text('Clear all notifications'),
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            color: const Color(0xFFF7F4ED),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.notifications_active,
+                    color: teal,
+                    size: 32,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'CITY GO Alerts',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: navy,
+                          ),
+                        ),
+                        Text('$unreadCount unread notifications'),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          const Text(
+            'Notification Settings / የማሳወቂያ ቅንብሮች',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: navy,
+            ),
+          ),
+
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(
+                    Icons.volume_up,
+                    color: teal,
+                  ),
+                  title: const Text('Sound alerts'),
+                  subtitle: const Text('Play an alert sound'),
+                  value: soundEnabled,
+                  onChanged: (value) {
+                    setState(() {
+                      soundEnabled = value;
+                    });
+                  },
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: const Icon(
+                    Icons.record_voice_over,
+                    color: teal,
+                  ),
+                  title: const Text('Amharic voice alerts'),
+                  subtitle: const Text('Amharic speech option'),
+                  value: amharicVoiceEnabled,
+                  onChanged: (value) {
+                    setState(() {
+                      amharicVoiceEnabled = value;
+                    });
+                  },
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          const Text(
+            'Trip Alert Types / የጉዞ ማሳወቂያዎች',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: navy,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          _alertButton(
+            'Ride requested',
+            'A new ride request has been created.',
+            'አዲስ የጉዞ ጥያቄ ተፈጥሯል።',
+            Icons.local_taxi,
+          ),
+
+          _alertButton(
+            'Ride accepted',
+            'Your driver accepted the ride.',
+            'አሽከርካሪው ጉዞውን ተቀብሏል።',
+            Icons.check_circle,
+          ),
+
+          _alertButton(
+            'Driver arrived',
+            'Your driver has arrived at pickup.',
+            'አሽከርካሪው የመነሻ ቦታ ደርሷል።',
+            Icons.location_on,
+          ),
+
+          _alertButton(
+            'Fare accepted',
+            'The ride fare has been accepted.',
+            'የጉዞ ዋጋው ተረጋግጧል።',
+            Icons.payments,
+          ),
+
+          _alertButton(
+            'Trip started',
+            'Your trip has started.',
+            'ጉዞው ተጀምሯል።',
+            Icons.play_circle,
+          ),
+
+          _alertButton(
+            'Destination reached',
+            'You have reached your destination.',
+            'መድረሻዎ ላይ ደርሰዋል።',
+            Icons.flag,
+          ),
+
+          _alertButton(
+            'Trip completed',
+            'Your trip has been completed.',
+            'ጉዞው ተጠናቋል።',
+            Icons.task_alt,
+          ),
+
+          const SizedBox(height: 18),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Notification History',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: navy,
+                ),
+              ),
+              TextButton(
+                onPressed: markAllAsRead,
+                child: const Text('Mark all read'),
+              ),
+            ],
+          ),
+
+          if (notifications.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(22),
+                child: Center(
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.notifications_none,
+                        size: 42,
+                        color: Colors.grey,
+                      ),
+                      SizedBox(height: 8),
+                      Text('No notifications yet'),
+                      Text('ምንም ማሳወቂያ እስካሁን የለም።'),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else
+            ...notifications.map(notificationCard),
+
+          const SizedBox(height: 18),
+
+          const Text(
+            'Note: These are local demo alerts. '
+            'Real push notifications and Amharic speech '
+            'require platform notification and TTS integration.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _alertButton(
+    String title,
+    String message,
+    String amharicMessage,
+    IconData icon,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.all(14),
+        ),
+        onPressed: () {
+          addNotification(
+            title: title,
+            message: message,
+            amharicMessage: amharicMessage,
+            icon: icon,
+          );
+        },
+        icon: Icon(icon, color: teal),
+        label: Expanded(
+          child: Text(title),
+        ),
+      ),
+    );
+  }
+}
