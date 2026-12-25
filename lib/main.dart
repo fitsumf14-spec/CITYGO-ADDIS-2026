@@ -2507,6 +2507,7 @@ class CityGoHistoryPage extends StatelessWidget {
 
 // -------------------- PROFILE PAGE --------------------------
 
+
 class CityGoProfilePage extends StatefulWidget {
   const CityGoProfilePage({super.key});
 
@@ -2517,10 +2518,12 @@ class CityGoProfilePage extends StatefulWidget {
 
 class _CityGoProfilePageState
     extends State<CityGoProfilePage> {
-  static const Color navy = Color(0xFF14213D);
-  static const Color teal = Color(0xFF16A6A1);
-  static const Color coral = Color(0xFFFF7657);
-  static const Color bg = Color(0xFFF7F4ED);
+  static const Color navy = Color(0xFF082B70);
+  static const Color royalBlue = Color(0xFF063B91);
+  static const Color brightBlue = Color(0xFF0864E8);
+  static const Color gold = Color(0xFFFFC928);
+  static const Color bg = Color(0xFFF2F4F8);
+  static const Color green = Color(0xFF159447);
 
   final TextEditingController nameController =
       TextEditingController();
@@ -2550,8 +2553,34 @@ class _CityGoProfilePageState
   }
 
   void showInformation(String message) {
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: navy,
+      ),
+    );
+  }
+
+  Widget sectionTitle(String title, IconData icon) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14, top: 8),
+      child: Row(
+        children: [
+          Icon(icon, color: brightBlue, size: 21),
+          const SizedBox(width: 9),
+          Text(
+            title,
+            style: const TextStyle(
+              color: navy,
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -2571,26 +2600,83 @@ class _CityGoProfilePageState
             label,
             style: const TextStyle(
               color: navy,
-              fontWeight: FontWeight.bold,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 7),
+          const SizedBox(height: 8),
           TextField(
             controller: controller,
             keyboardType: keyboardType,
             decoration: InputDecoration(
               hintText: hint,
-              prefixIcon: Icon(icon, color: teal),
+              hintStyle: const TextStyle(
+                color: Colors.black38,
+                fontSize: 13,
+              ),
+              prefixIcon: Icon(
+                icon,
+                color: brightBlue,
+                size: 21,
+              ),
               filled: true,
               fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(13),
-                borderSide: BorderSide.none,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 15,
+                vertical: 16,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(
+                  color: Color(0xFFE1E7F0),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(
+                  color: brightBlue,
+                  width: 1.5,
+                ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  void saveProfile() {
+    final name = nameController.text.trim();
+    final phone = phoneController.text.trim();
+    final email = emailController.text.trim();
+    final fayda = faydaController.text.trim();
+
+    if (name.isEmpty ||
+        phone.isEmpty ||
+        email.isEmpty ||
+        fayda.isEmpty) {
+      showInformation(
+        'Please complete your name, phone, email and Fayda ID.',
+      );
+      return;
+    }
+
+    if (!email.contains('@') || !email.contains('.')) {
+      showInformation('Please enter a valid email address.');
+      return;
+    }
+
+    if (selectedRole == 'Driver' &&
+        licenseController.text.trim().isEmpty) {
+      showInformation(
+        'Driver license information is required.',
+      );
+      return;
+    }
+
+    showInformation(
+      'Your information is entered. Fayda verification, '
+      'email verification and profile saving require backend integration.',
     );
   }
 
@@ -2602,58 +2688,103 @@ class _CityGoProfilePageState
         title: const Text(
           'My Profile',
           style: TextStyle(
-            color: navy,
+            color: Colors.white,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: bg,
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
         elevation: 0,
+        centerTitle: false,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         children: [
-          Center(
-            child: Container(
-              width: 95,
-              height: 95,
-              decoration: const BoxDecoration(
-                color: navy,
-                shape: BoxShape.circle,
+          Container(
+            padding: const EdgeInsets.symmetric(
+              vertical: 24,
+              horizontal: 18,
+            ),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [navy, royalBlue, brightBlue],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              child: const Icon(
-                Icons.person,
-                color: Colors.white,
-                size: 55,
-              ),
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  width: 86,
+                  height: 86,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: gold,
+                      width: 2,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.person_outline,
+                    color: Colors.white,
+                    size: 49,
+                  ),
+                ),
+                const SizedBox(height: 13),
+                const Text(
+                  'CITY GO ADDIS',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                const Text(
+                  'Your account. Your city. Your journey.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: gold,
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: const Text(
+                    'MODERN PREMIUM',
+                    style: TextStyle(
+                      color: navy,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
-          const Center(
-            child: Text(
-              'CITY GO ADDIS Account',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: navy,
-              ),
-            ),
-          ),
-          const SizedBox(height: 25),
 
-          const Text(
+          const SizedBox(height: 24),
+
+          sectionTitle(
             'Personal Information',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: navy,
-            ),
+            Icons.person_outline,
           ),
-          const SizedBox(height: 15),
 
           profileField(
             label: 'Full name',
             hint: 'Enter your full name',
-            icon: Icons.person_outline,
+            icon: Icons.badge_outlined,
             controller: nameController,
           ),
 
@@ -2667,29 +2798,65 @@ class _CityGoProfilePageState
 
           profileField(
             label: 'Email address',
-            hint: 'Enter your email',
+            hint: 'Enter your email address',
             icon: Icons.email_outlined,
             controller: emailController,
             keyboardType: TextInputType.emailAddress,
           ),
 
-          profileField(
-            label: 'Fayda identity information',
-            hint: 'Enter Fayda ID',
-            icon: Icons.verified_user_outlined,
-            controller: faydaController,
+          sectionTitle(
+            'Identity Verification',
+            Icons.verified_user_outlined,
           ),
 
-          const SizedBox(height: 10),
-          const Text(
-            'Account Type',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: navy,
+          profileField(
+            label: 'Fayda identity information',
+            hint: 'Enter your Fayda ID',
+            icon: Icons.fingerprint,
+            controller: faydaController,
+            keyboardType: TextInputType.text,
+          ),
+
+          Container(
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF8E1),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(
+                color: gold.withValues(alpha: 0.7),
+              ),
+            ),
+            child: const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.info_outline,
+                  color: navy,
+                  size: 21,
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Your entered full name must match your '
+                    'Fayda identity information. Actual identity '
+                    'verification requires secure backend integration.',
+                    style: TextStyle(
+                      color: navy,
+                      fontSize: 12,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 10),
+
+          const SizedBox(height: 22),
+
+          sectionTitle(
+            'Account Type',
+            Icons.manage_accounts_outlined,
+          ),
 
           Container(
             padding: const EdgeInsets.symmetric(
@@ -2698,20 +2865,45 @@ class _CityGoProfilePageState
             ),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: const Color(0xFFE1E7F0),
+              ),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: selectedRole,
                 isExpanded: true,
+                icon: const Icon(
+                  Icons.keyboard_arrow_down,
+                  color: brightBlue,
+                ),
                 items: const [
                   DropdownMenuItem(
                     value: 'Passenger',
-                    child: Text('Passenger'),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.person_outline,
+                          color: brightBlue,
+                        ),
+                        SizedBox(width: 10),
+                        Text('Passenger'),
+                      ],
+                    ),
                   ),
                   DropdownMenuItem(
                     value: 'Driver',
-                    child: Text('Driver'),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.drive_eta_outlined,
+                          color: brightBlue,
+                        ),
+                        SizedBox(width: 10),
+                        Text('Driver'),
+                      ],
+                    ),
                   ),
                 ],
                 onChanged: (value) {
@@ -2726,40 +2918,58 @@ class _CityGoProfilePageState
           ),
 
           if (selectedRole == 'Driver') ...[
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
+            sectionTitle(
+              'Driver Information',
+              Icons.drive_eta_outlined,
+            ),
             profileField(
               label: 'Driver license number',
-              hint: 'Enter driver license number',
+              hint: 'Enter your driver license number',
               icon: Icons.credit_card_outlined,
               controller: licenseController,
             ),
+            const Text(
+              'A valid driver license is required before driver '
+              'account verification.',
+              style: TextStyle(
+                color: Colors.black54,
+                fontSize: 12,
+              ),
+            ),
           ],
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 22),
 
           Container(
-            padding: const EdgeInsets.all(15),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: teal.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(14),
+              color: const Color(0xFFEAF2FF),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(
+                color: brightBlue.withValues(alpha: 0.2),
+              ),
             ),
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
                   Icons.lock_outline,
-                  color: teal,
+                  color: navy,
+                  size: 24,
                 ),
-                SizedBox(width: 10),
+                SizedBox(width: 11),
                 Expanded(
                   child: Text(
                     'Your phone number must remain private. '
                     'Passenger and driver contact details must '
                     'only be shared through a protected relay '
-                    'after an order is accepted.',
+                    'after an order is accepted. Real phone '
+                    'numbers must never be exposed.',
                     style: TextStyle(
                       color: navy,
-                      fontSize: 13,
+                      fontSize: 12,
+                      height: 1.5,
                     ),
                   ),
                 ),
@@ -2767,63 +2977,58 @@ class _CityGoProfilePageState
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 23),
 
           SizedBox(
-            height: 52,
-            child: ElevatedButton(
-              onPressed: () {
-                if (nameController.text.trim().isEmpty ||
-                    phoneController.text.trim().isEmpty ||
-                    emailController.text.trim().isEmpty) {
-                  showInformation(
-                    'Please enter your name, phone and email.',
-                  );
-                  return;
-                }
-
-                if (selectedRole == 'Driver' &&
-                    licenseController.text.trim().isEmpty) {
-                  showInformation(
-                    'Driver license information is required.',
-                  );
-                  return;
-                }
-
-                showInformation(
-                  'Profile information is ready. '
-                  'Account verification and saving require '
-                  'backend integration.',
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: coral,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+            height: 54,
+            child: ElevatedButton.icon(
+              onPressed: saveProfile,
+              icon: const Icon(
+                Icons.save_outlined,
+                color: navy,
               ),
-              child: const Text(
+              label: const Text(
                 'Save Profile',
                 style: TextStyle(
+                  color: navy,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-            ),
-          ),
-
-          const SizedBox(height: 15),
-
-          const Center(
-            child: Text(
-              'CITY GO ADDIS — Modern Premium 🏆',
-              style: TextStyle(
-                color: Colors.black45,
-                fontSize: 12,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: gold,
+                foregroundColor: navy,
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
               ),
             ),
           ),
+
+          const SizedBox(height: 18),
+
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.verified_user_outlined,
+                color: green,
+                size: 16,
+              ),
+              SizedBox(width: 6),
+              Text(
+                'CITY GO ADDIS — Modern Premium 🏆',
+                style: TextStyle(
+                  color: Colors.black54,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 20),
         ],
       ),
     );
