@@ -772,56 +772,56 @@ class ServiceMarketplacePage extends StatelessWidget {
 
   static const Map<String, List<Map<String, String>>> categories = {
     'Machinery Rental': [
-      {'name': 'Excavator', 'icon': '🚜', 'description': 'Digging and earthmoving'},
-      {'name': 'Bulldozer', 'icon': '🚜', 'description': 'Land clearing and pushing'},
-      {'name': 'Wheel Loader', 'icon': '🏗️', 'description': 'Loading materials'},
-      {'name': 'Grader', 'icon': '🚧', 'description': 'Road grading'},
-      {'name': 'Backhoe Loader', 'icon': '🚜', 'description': 'Digging and loading'},
-      {'name': 'Road Roller', 'icon': '🚧', 'description': 'Road compaction'},
-      {'name': 'Crane', 'icon': '🏗️', 'description': 'Heavy lifting'},
-      {'name': 'Forklift', 'icon': '🏭', 'description': 'Warehouse lifting'},
-      {'name': 'Tractor', 'icon': '🚜', 'description': 'Agricultural work'},
-      {'name': 'Combine Harvester', 'icon': '🌾', 'description': 'Harvesting'},
-      {'name': 'Generator', 'icon': '⚡', 'description': 'Power supply'},
-      {'name': 'Air Compressor', 'icon': '🔧', 'description': 'Compressed air'},
-      {'name': 'Concrete Pump', 'icon': '🏗️', 'description': 'Concrete pumping'},
-      {'name': 'Water Tanker', 'icon': '🚛', 'description': 'Water transportation'},
-      {'name': 'Drilling Machine', 'icon': '⚙️', 'description': 'Drilling services'},
+      {'name': 'Excavator', 'icon': '🚜', 'description': 'Digging and earthmoving', 'imageUrl': 'assets/images/excavator.jpg'},
+      {'name': 'Bulldozer', 'icon': '🚜', 'description': 'Land clearing and pushing', 'imageUrl': 'assets/images/bulldozer.jpg'},
+      {'name': 'Wheel Loader', 'icon': '🏗️', 'description': 'Loading materials', 'imageUrl': 'assets/images/wheel_loader.jpg'},
+      {'name': 'Grader', 'icon': '🚧', 'description': 'Road grading', 'imageUrl': 'assets/images/grader.jpg'},
+      {'name': 'Backhoe Loader', 'icon': '🚜', 'description': 'Digging and loading', 'imageUrl': 'assets/images/backhoe_loader.jpg'},
+      {'name': 'Road Roller', 'icon': '🚧', 'description': 'Road compaction', 'imageUrl': 'assets/images/road_roller.jpg'},
+      {'name': 'Crane', 'icon': '🏗️', 'description': 'Heavy lifting', 'imageUrl': 'assets/images/crane.jpg'},
+      {'name': 'Forklift', 'icon': '🏭', 'description': 'Warehouse lifting', 'imageUrl': 'assets/images/forklift.jpg'},
+      {'name': 'Tractor', 'icon': '🚜', 'description': 'Agricultural work', 'imageUrl': 'assets/images/tractor.jpg'},
+      {'name': 'Combine Harvester', 'icon': '🌾', 'description': 'Harvesting', 'imageUrl': 'assets/images/combine_harvester.jpg'},
+      {'name': 'Generator', 'icon': '⚡', 'description': 'Power supply', 'imageUrl': 'assets/images/generator.jpg'},
+      {'name': 'Air Compressor', 'icon': '🔧', 'description': 'Compressed air', 'imageUrl': 'assets/images/air_compressor.jpg'},
+      {'name': 'Concrete Pump', 'icon': '🏗️', 'description': 'Concrete pumping', 'imageUrl': 'assets/images/concrete_pump.jpg'},
+      {'name': 'Water Tanker', 'icon': '🚛', 'description': 'Water transportation', 'imageUrl': 'assets/images/water_tanker.jpg'},
+      {'name': 'Drilling Machine', 'icon': '⚙️', 'description': 'Drilling services', 'imageUrl': 'assets/images/drilling_machine.jpg'},
     ],
     'Heavy Truck Rental': [
-      {'name': 'Tipper / Dump Truck', 'icon': '🚚', 'description': 'Construction materials'},
-      {'name': 'Flatbed', 'icon': '🚛', 'description': 'Large equipment transport'},
-      {'name': 'Trailer', 'icon': '🚛', 'description': 'Heavy cargo transport'},
-      {'name': 'Container Truck', 'icon': '🚚', 'description': 'Container transportation'},
-      {'name': 'Fuel Tanker', 'icon': '🚛', 'description': 'Tanker transportation'},
-      {'name': 'Concrete Mixer', 'icon': '🚚', 'description': 'Ready-mix concrete'},
-      {'name': 'Lowbed', 'icon': '🚛', 'description': 'Heavy machinery transport'},
-      {'name': 'Refrigerated Truck', 'icon': '🚚', 'description': 'Temperature-controlled cargo'},
+      {'name': 'Tipper / Dump Truck', 'icon': '🚚', 'description': 'Construction materials', 'imageUrl': 'assets/images/tipper_truck.jpg'},
+      {'name': 'Flatbed', 'icon': '🚛', 'description': 'Large equipment transport', 'imageUrl': 'assets/images/flatbed.jpg'},
+      {'name': 'Trailer', 'icon': '🚛', 'description': 'Heavy cargo transport', 'imageUrl': 'assets/images/trailer.jpg'},
+      {'name': 'Container Truck', 'icon': '🚚', 'description': 'Container transportation', 'imageUrl': 'assets/images/container_truck.jpg'},
+      {'name': 'Fuel Tanker', 'icon': '🚛', 'description': 'Liquid fuel transportation', 'imageUrl': 'assets/images/fuel_tanker.jpg'},
+      {'name': 'Concrete Mixer', 'icon': '🚚', 'description': 'Ready-mix concrete', 'imageUrl': 'assets/images/concrete_mixer.jpg'},
+      {'name': 'Lowbed', 'icon': '🚛', 'description': 'Heavy machinery transport', 'imageUrl': 'assets/images/lowbed.jpg'},
+      {'name': 'Refrigerated Truck', 'icon': '🚚', 'description': 'Temperature-controlled cargo', 'imageUrl': 'assets/images/refrigerated_truck.jpg'},
     ],
     'Light Vehicles': [
-      {'name': 'Sedan', 'icon': '🚘', 'description': 'Comfortable city travel'},
-      {'name': 'SUV', 'icon': '🚙', 'description': 'Family and city travel'},
-      {'name': '4x4', 'icon': '🚙', 'description': 'Rough-road travel'},
-      {'name': 'Pickup', 'icon': '🛻', 'description': 'Passengers and light cargo'},
-      {'name': 'Van', 'icon': '🚐', 'description': 'Flexible transportation'},
-      {'name': 'Minibus', 'icon': '🚐', 'description': 'Group transportation'},
+      {'name': 'Sedan', 'icon': '🚘', 'description': 'Comfortable city travel', 'imageUrl': 'assets/images/sedan.jpg'},
+      {'name': 'SUV', 'icon': '🚙', 'description': 'Family and city travel', 'imageUrl': 'assets/images/suv.jpg'},
+      {'name': '4x4', 'icon': '🚙', 'description': 'Rough-road travel', 'imageUrl': 'assets/images/4x4.jpg'},
+      {'name': 'Pickup', 'icon': '🛻', 'description': 'Passengers and light cargo', 'imageUrl': 'assets/images/pickup.jpg'},
+      {'name': 'Van', 'icon': '🚐', 'description': 'Flexible transportation', 'imageUrl': 'assets/images/van.jpg'},
+      {'name': 'Minibus', 'icon': '🚐', 'description': 'Group transportation', 'imageUrl': 'assets/images/minibus.jpg'},
     ],
     'Cargo Transport': [
-      {'name': 'Small Cargo', 'icon': '📦', 'description': 'Small goods and deliveries'},
-      {'name': 'Large Cargo', 'icon': '🚛', 'description': 'Large goods and freight'},
+      {'name': 'Small Cargo', 'icon': '📦', 'description': 'Small goods and deliveries', 'imageUrl': 'assets/images/small_cargo.jpg'},
+      {'name': 'Large Cargo', 'icon': '🚛', 'description': 'Large goods and freight', 'imageUrl': 'assets/images/large_cargo.jpg'},
     ],
     'CITY GO': [
-      {'name': 'City Ride', 'icon': '🚕', 'description': 'Book a city ride'},
-      {'name': 'Advance Booking', 'icon': '📅', 'description': 'Book up to four days ahead'},
+      {'name': 'City Ride', 'icon': '🚕', 'description': 'Book a city ride', 'imageUrl': 'assets/images/city_ride.jpg'},
+      {'name': 'Advance Booking', 'icon': '📅', 'description': 'Book up to four days ahead', 'imageUrl': 'assets/images/advance_booking.jpg'},
     ],
     'Minibus': [
-      {'name': 'Minibus Service', 'icon': '🚐', 'description': 'Book a minibus'},
+      {'name': 'Minibus Service', 'icon': '🚐', 'description': 'Book a minibus', 'imageUrl': 'assets/images/minibus.jpg'},
     ],
     'Shared Ride': [
-      {'name': 'Shared Journey', 'icon': '👥', 'description': 'Share a ride'},
+      {'name': 'Shared Journey', 'icon': '👥', 'description': 'Share a ride', 'imageUrl': 'assets/images/shared_ride.jpg'},
     ],
     'People Transport': [
-      {'name': 'Group Transport', 'icon': '🚌', 'description': 'Transport a group'},
+      {'name': 'Group Transport', 'icon': '🚌', 'description': 'Transport a group', 'imageUrl': 'assets/images/group_transport.jpg'},
     ],
   };
 
@@ -890,10 +890,10 @@ class ServiceMarketplacePage extends StatelessWidget {
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         final item = serviceCategories[index];
+
                         return InkWell(
                           borderRadius: BorderRadius.circular(18),
- 
-      onTap: () {
+                          onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (_) => ServiceItemDetailPage(
@@ -904,7 +904,7 @@ class ServiceMarketplacePage extends StatelessWidget {
                                 ),
                               ),
                             );
-                          },                   
+                          },
                           child: Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
