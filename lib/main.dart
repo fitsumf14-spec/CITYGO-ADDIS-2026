@@ -698,43 +698,39 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     );
   }
 
-  Widget selectedPage() {
-    if (activeService != null) {
-      return ServiceMarketplacePage(
-        service: activeService!,
-        onBack: goBackHome,
-      );
-    }
-
-    switch (selectedTab) {
-      case 0:
-        return homePage();
-      
-      case 1:
-        return const EthiopianCalendarPage();
-      case 2:
-        return const _CityGoSimplePage(
-          title: 'History',
-          subtitle: 'Your previous rides and service requests',
-          icon: Icons.history,
-        );
-      case 3:
-        return const _CityGoSimplePage(
-          title: 'Safety',
-          subtitle: 'Safety information and emergency reporting',
-          icon: Icons.shield_outlined,
-        );
-      case 4:
-        return const _CityGoSimplePage(
-          title: 'Profile',
-          subtitle: 'Your account and personal information',
-          icon: Icons.person_outline,
-        );
-      default:
-        return homePage();
-    }
+  
+Widget selectedPage() {
+  if (activeService != null) {
+    return ServiceMarketplacePage(
+      service: activeService!,
+      onBack: goBackHome,
+    );
   }
 
+  switch (selectedTab) {
+    case 0:
+      return homePage();
+
+    case 1:
+      return const EthiopianCalendarPage();
+
+    case 2:
+      return const _CityGoSimplePage(
+        title: 'History',
+        subtitle: 'Your previous rides and service requests',
+        icon: Icons.history,
+      );
+
+    case 3:
+      return const CityGoSafetyPage();
+
+    case 4:
+      return const CityGoProfilePage();
+
+    default:
+      return homePage();
+  }
+}
   @override
   Widget build(BuildContext context) {
     return Scaffold(
