@@ -838,6 +838,7 @@ case 4:
 // PART 3 — SERVICE MARKETPLACE AND CATEGORY PAGES
 // ============================================================
 
+
 class ServiceMarketplacePage extends StatelessWidget {
   final String service;
   final VoidCallback onBack;
@@ -847,6 +848,13 @@ class ServiceMarketplacePage extends StatelessWidget {
     required this.service,
     required this.onBack,
   });
+
+  static const Color navy = Color(0xFF082B70);
+  static const Color royalBlue = Color(0xFF063B91);
+  static const Color brightBlue = Color(0xFF0864E8);
+  static const Color gold = Color(0xFFFFC928);
+  static const Color bg = Color(0xFFF2F4F8);
+  static const Color white = Colors.white;
 
   static const Map<String, List<Map<String, String>>> categories = {
     'Machinery Rental': [
@@ -914,9 +922,17 @@ class ServiceMarketplacePage extends StatelessWidget {
       appBar: AppBar(
         leading: IconButton(
           onPressed: onBack,
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back, color: white),
         ),
-        title: Text(service),
+        title: Text(
+          service,
+          style: const TextStyle(
+            color: white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: navy,
+        elevation: 0,
       ),
       body: serviceCategories.isEmpty
           ? const Center(child: Text('No categories available.'))
@@ -928,7 +944,11 @@ class ServiceMarketplacePage extends StatelessWidget {
                     padding: const EdgeInsets.all(20),
                     margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                     decoration: BoxDecoration(
-                      color: navy,
+                      gradient: const LinearGradient(
+                        colors: [navy, royalBlue, brightBlue],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Column(
@@ -984,55 +1004,103 @@ class ServiceMarketplacePage extends StatelessWidget {
                             );
                           },
                           child: Container(
-                            padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
                               color: white,
                               borderRadius: BorderRadius.circular(18),
                               border: Border.all(
-                                color: teal.withValues(alpha: 0.25),
+                                color: brightBlue.withValues(alpha: 0.18),
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: navy.withValues(alpha: 0.05),
+                                  color: navy.withValues(alpha: 0.08),
                                   blurRadius: 10,
                                   offset: const Offset(0, 4),
                                 ),
                               ],
                             ),
+                            clipBehavior: Clip.antiAlias,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  item['icon']!,
-                                  style: const TextStyle(fontSize: 35),
-                                ),
-                                const Spacer(),
-                                Text(
-                                  item['name']!,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: navy,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w900,
+                                Expanded(
+                                  flex: 6,
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      Image.asset(
+                                        item['imageUrl']!,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (context, error, stackTrace) {
+                                          return Container(
+                                            color: const Color(0xFFEAF2FF),
+                                            child: Center(
+                                              child: Text(
+                                                item['icon']!,
+                                                style: const TextStyle(
+                                                  fontSize: 42,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      Positioned(
+                                        right: 8,
+                                        top: 8,
+                                        child: Container(
+                                          padding: const EdgeInsets.all(7),
+                                          decoration: BoxDecoration(
+                                            color: navy.withValues(alpha: 0.8),
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: Text(
+                                            item['icon']!,
+                                            style: const TextStyle(fontSize: 18),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  item['description']!,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.black54,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                                const SizedBox(height: 7),
-                                const Align(
-                                  alignment: Alignment.centerRight,
-                                  child: Icon(
-                                    Icons.arrow_forward,
-                                    color: teal,
+                                Expanded(
+                                  flex: 5,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(10),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          item['name']!,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: navy,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Expanded(
+                                          child: Text(
+                                            item['description']!,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              color: Colors.black54,
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                        ),
+                                        const Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Icon(
+                                            Icons.arrow_forward,
+                                            color: brightBlue,
+                                            size: 18,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1047,7 +1115,7 @@ class ServiceMarketplacePage extends StatelessWidget {
                       crossAxisCount: 2,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
-                      mainAxisExtent: 175,
+                      mainAxisExtent: 220,
                     ),
                   ),
                 ),
@@ -1056,6 +1124,7 @@ class ServiceMarketplacePage extends StatelessWidget {
     );
   }
 }
+
 
 // ============================================================
 // SERVICE ITEM DETAILS AND BOOKING FOUNDATION
