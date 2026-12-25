@@ -2456,3 +2456,418 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
     );
   }
 }
+
+class CityGoProfilePage extends StatefulWidget {
+  const CityGoProfilePage({super.key});
+
+  @override
+  State<CityGoProfilePage> createState() =>
+      _CityGoProfilePageState();
+}
+
+class _CityGoProfilePageState extends State<CityGoProfilePage> {
+  final nameController = TextEditingController();
+  final emailController = TextEditingController();
+  final phoneController = TextEditingController();
+  final faydaController = TextEditingController();
+  final licenseController = TextEditingController();
+  final otpController = TextEditingController();
+
+  bool isDriver = false;
+  bool emailVerified = false;
+  bool phoneVerified = false;
+  bool faydaVerified = false;
+  bool profileSaved = false;
+
+  String profileMessage = 'Complete your profile';
+
+  static const navy = Color(0xFF14213D);
+  static const teal = Color(0xFF16A6A1);
+  static const gold = Color(0xFFFF7657);
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  void verifyFayda() {
+    if (nameController.text.trim().isEmpty ||
+        faydaController.text.trim().isEmpty) {
+      showMessage('ስምና የFayda መረጃ ያስገቡ።');
+      return;
+    }
+
+    showMessage(
+      'Fayda verification ከBackend ጋር ሲገናኝ ይረጋገጣል።',
+    );
+  }
+
+  void verifyEmail() {
+    final email = emailController.text.trim();
+
+    if (!email.contains('@') || !email.contains('.')) {
+      showMessage('ትክክለኛ Email ያስገቡ።');
+      return;
+    }
+
+    showMessage(
+      'የEmail ማረጋገጫ ኮድ በBackend ይላካል።',
+    );
+  }
+
+  void sendPhoneOtp() {
+    if (phoneController.text.trim().isEmpty) {
+      showMessage('ስልክ ቁጥር ያስገቡ።');
+      return;
+    }
+
+    showMessage(
+      'Phone OTP ለመላክ የSMS Backend ያስፈልጋል።',
+    );
+  }
+
+  void confirmOtp() {
+    if (otpController.text.trim().length != 6) {
+      showMessage('ባለ 6 አሃዝ OTP ያስገቡ።');
+      return;
+    }
+
+    showMessage(
+      'OTP እውነተኛ ማረጋገጫ በSMS Backend ይፈጸማል።',
+    );
+  }
+
+  void saveProfile() {
+    if (nameController.text.trim().isEmpty ||
+        emailController.text.trim().isEmpty ||
+        phoneController.text.trim().isEmpty ||
+        faydaController.text.trim().isEmpty) {
+      showMessage('አስፈላጊ የመገለጫ መረጃዎችን ይሙሉ።');
+      return;
+    }
+
+    if (isDriver && licenseController.text.trim().isEmpty) {
+      showMessage('Driver ለመሆን Driver License ያስፈልጋል።');
+      return;
+    }
+
+    setState(() {
+      profileSaved = true;
+      profileMessage = 'Profile information entered';
+    });
+
+    showMessage(
+      'መረጃው በዚህ Demo ገጽ ላይ ተቀብሏል። '
+      'እውነተኛ ምዝገባ ገና አልተገናኘም።',
+    );
+  }
+
+  Widget sectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 18, bottom: 10),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+          color: navy,
+        ),
+      ),
+    );
+  }
+
+  Widget verificationStatus(String title, bool verified) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(
+        verified ? Icons.verified : Icons.pending_outlined,
+        color: verified ? teal : gold,
+      ),
+      title: Text(title),
+      trailing: Text(
+        verified ? 'Verified' : 'Pending',
+        style: TextStyle(
+          color: verified ? teal : gold,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    phoneController.dispose();
+    faydaController.dispose();
+    licenseController.dispose();
+    otpController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Profile'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Center(
+            child: Column(
+              children: [
+                const CircleAvatar(
+                  radius: 42,
+                  backgroundColor: Color(0xFFE9EEF5),
+                  child: Icon(
+                    Icons.person,
+                    size: 48,
+                    color: navy,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'CITY GO ADDIS',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: navy,
+                  ),
+                ),
+                const Text('Profile & Account'),
+              ],
+            ),
+          ),
+
+          sectionTitle('Account Type / የመለያ አይነት'),
+
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                children: [
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(
+                        value: false,
+                        label: Text('Passenger'),
+                        icon: Icon(Icons.person),
+                      ),
+                      ButtonSegment(
+                        value: true,
+                        label: Text('Driver'),
+                        icon: Icon(Icons.drive_eta),
+                      ),
+                    ],
+                    selected: {isDriver},
+                    onSelectionChanged: (value) {
+                      setState(() {
+                        isDriver = value.first;
+                      });
+                    },
+                  ),
+                  if (isDriver)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 10),
+                      child: Text(
+                        'Driver ለመሆን የመንጃ ፈቃድ ማረጋገጥ ያስፈልጋል።',
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+
+          sectionTitle('Personal Information / የግል መረጃ'),
+
+          TextField(
+            controller: nameController,
+            decoration: const InputDecoration(
+              labelText: 'Full name / ሙሉ ስም',
+              prefixIcon: Icon(Icons.person_outline),
+              border: OutlineInputBorder(),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          TextField(
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(
+              labelText: 'Email address',
+              prefixIcon: Icon(Icons.email_outlined),
+              border: OutlineInputBorder(),
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          OutlinedButton.icon(
+            onPressed: verifyEmail,
+            icon: const Icon(Icons.mark_email_read),
+            label: const Text('Verify Email'),
+          ),
+
+          const SizedBox(height: 12),
+
+          TextField(
+            controller: phoneController,
+            keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(
+              labelText: 'Phone number / ስልክ ቁጥር',
+              prefixIcon: Icon(Icons.phone),
+              border: OutlineInputBorder(),
+              helperText: 'Your real phone number stays private.',
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          OutlinedButton.icon(
+            onPressed: sendPhoneOtp,
+            icon: const Icon(Icons.sms_outlined),
+            label: const Text('Send Phone OTP'),
+          ),
+
+          const SizedBox(height: 10),
+
+          TextField(
+            controller: otpController,
+            keyboardType: TextInputType.number,
+            maxLength: 6,
+            decoration: const InputDecoration(
+              labelText: 'Enter 6-digit OTP',
+              prefixIcon: Icon(Icons.lock_outline),
+              border: OutlineInputBorder(),
+            ),
+          ),
+
+          OutlinedButton(
+            onPressed: confirmOtp,
+            child: const Text('Confirm OTP'),
+          ),
+
+          sectionTitle('Fayda Identity / የFayda ማረጋገጫ'),
+
+          const Text(
+            'የሚያስገቡት ስም ከFayda ማንነት መረጃዎ ጋር '
+            'መዛመድ አለበት።',
+          ),
+
+          const SizedBox(height: 10),
+
+          TextField(
+            controller: faydaController,
+            decoration: const InputDecoration(
+              labelText: 'Fayda identity reference',
+              prefixIcon: Icon(Icons.badge_outlined),
+              border: OutlineInputBorder(),
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          OutlinedButton.icon(
+            onPressed: verifyFayda,
+            icon: const Icon(Icons.verified_user_outlined),
+            label: const Text('Verify Fayda Identity'),
+          ),
+
+          if (isDriver) ...[
+            sectionTitle('Driver Information / የአሽከርካሪ መረጃ'),
+
+            TextField(
+              controller: licenseController,
+              decoration: const InputDecoration(
+                labelText: 'Driver License Number',
+                prefixIcon: Icon(Icons.credit_card),
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            const Text(
+              'የመኪና ባለቤትነት መረጃ እዚህ ላይ ግዴታ አይደለም፤ '
+              'በFleet ወይም በሌላ ባለቤት መኪና ሊሰሩ ይችላሉ።',
+            ),
+          ],
+
+          sectionTitle('Verification Status / የማረጋገጫ ሁኔታ'),
+
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                children: [
+                  verificationStatus('Fayda Identity', faydaVerified),
+                  verificationStatus('Email', emailVerified),
+                  verificationStatus('Phone OTP', phoneVerified),
+                ],
+              ),
+            ),
+          ),
+
+          sectionTitle('Profile Photo / የመገለጫ ፎቶ'),
+
+          const Card(
+            child: ListTile(
+              leading: Icon(Icons.add_a_photo_outlined),
+              title: Text('Add profile photo'),
+              subtitle: Text('Optional — photo upload is not connected yet.'),
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: teal,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(16),
+              ),
+              onPressed: saveProfile,
+              icon: const Icon(Icons.save),
+              label: const Text('Save Profile'),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          Card(
+            color: const Color(0xFFF7F4ED),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text(
+                profileSaved
+                    ? profileMessage
+                    : 'Complete your profile to continue.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          const Text(
+            'Privacy: Your phone number must not be shown publicly. '
+            'Passenger and driver contact should use a masked relay '
+            'after an order is accepted.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
