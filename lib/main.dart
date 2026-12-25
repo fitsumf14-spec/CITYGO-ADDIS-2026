@@ -839,6 +839,7 @@ case 4:
 // ============================================================
 
 
+
 class ServiceMarketplacePage extends StatelessWidget {
   final String service;
   final VoidCallback onBack;
@@ -911,8 +912,31 @@ class ServiceMarketplacePage extends StatelessWidget {
     ],
   };
 
-  List<Map<String, String>> get serviceCategories {
-    return categories[service] ?? const [];
+  List<Map<String, String>> get serviceCategories =>
+      categories[service] ?? const [];
+
+  Widget categoryImage(Map<String, String> item) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(13),
+      child: Image.asset(
+        item['imageUrl']!,
+        width: 88,
+        height: 88,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return Container(
+            width: 88,
+            height: 88,
+            color: const Color(0xFFEAF2FF),
+            alignment: Alignment.center,
+            child: Text(
+              item['icon']!,
+              style: const TextStyle(fontSize: 38),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -983,139 +1007,96 @@ class ServiceMarketplacePage extends StatelessWidget {
                   ),
                 ),
                 SliverPadding(
-                  padding: const EdgeInsets.all(16),
-                  sliver: SliverGrid(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+                  sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         final item = serviceCategories[index];
 
-                        return InkWell(
-                          borderRadius: BorderRadius.circular(18),
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => ServiceItemDetailPage(
-                                  service: service,
-                                  item: item['name']!,
-                                  description: item['description']!,
-                                  icon: item['icon']!,
-                                ),
-                              ),
-                            );
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: white,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(
-                                color: brightBlue.withValues(alpha: 0.18),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: navy.withValues(alpha: 0.08),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  flex: 6,
-                                  child: Stack(
-                                    fit: StackFit.expand,
-                                    children: [
-                                      Image.asset(
-                                        item['imageUrl']!,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) {
-                                          return Container(
-                                            color: const Color(0xFFEAF2FF),
-                                            child: Center(
-                                              child: Text(
-                                                item['icon']!,
-                                                style: const TextStyle(
-                                                  fontSize: 42,
-                                                ),
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                      Positioned(
-                                        right: 8,
-                                        top: 8,
-                                        child: Container(
-                                          padding: const EdgeInsets.all(7),
-                                          decoration: BoxDecoration(
-                                            color: navy.withValues(alpha: 0.8),
-                                            borderRadius: BorderRadius.circular(10),
-                                          ),
-                                          child: Text(
-                                            item['icon']!,
-                                            style: const TextStyle(fontSize: 18),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Material(
+                            color: white,
+                            borderRadius: BorderRadius.circular(17),
+                            elevation: 2,
+                            shadowColor: navy.withValues(alpha: 0.08),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(17),
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => ServiceItemDetailPage(
+                                      service: service,
+                                      item: item['name']!,
+                                      description: item['description']!,
+                                      icon: item['icon']!,
+                                    ),
                                   ),
-                                ),
-                                Expanded(
-                                  flex: 5,
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(10),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          item['name']!,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: navy,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w900,
+                                );
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.all(11),
+                                child: Row(
+                                  children: [
+                                    categoryImage(item),
+                                    const SizedBox(width: 13),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            item['name']!,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              color: navy,
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w900,
+                                            ),
                                           ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Expanded(
-                                          child: Text(
+                                          const SizedBox(height: 5),
+                                          Text(
                                             item['description']!,
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(
                                               color: Colors.black54,
-                                              fontSize: 10,
+                                              fontSize: 12,
                                             ),
                                           ),
-                                        ),
-                                        const Align(
-                                          alignment: Alignment.centerRight,
-                                          child: Icon(
-                                            Icons.arrow_forward,
-                                            color: brightBlue,
-                                            size: 18,
+                                          const SizedBox(height: 7),
+                                          const Row(
+                                            children: [
+                                              Text(
+                                                'View details',
+                                                style: TextStyle(
+                                                  color: brightBlue,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              SizedBox(width: 4),
+                                              Icon(
+                                                Icons.arrow_forward,
+                                                color: brightBlue,
+                                                size: 15,
+                                              ),
+                                            ],
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         );
                       },
                       childCount: serviceCategories.length,
-                    ),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      mainAxisExtent: 220,
                     ),
                   ),
                 ),
@@ -1124,6 +1105,7 @@ class ServiceMarketplacePage extends StatelessWidget {
     );
   }
 }
+
 
 
 // ============================================================
