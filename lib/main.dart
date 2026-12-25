@@ -444,49 +444,49 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
       'title': 'CITY GO',
       'subtitle': 'City rides and transportation',
       'icon': Icons.local_taxi,
-      'color': Color(0xFFFFC857),
+      'color': Color(0xFFFFC928),
     },
     {
       'title': 'Minibus',
       'subtitle': 'Minibus transportation',
       'icon': Icons.airport_shuttle,
-      'color': Color(0xFF16A6A1),
+      'color': Color(0xFF0864E8),
     },
     {
       'title': 'Shared Ride',
       'subtitle': 'Share your journey',
       'icon': Icons.people_alt,
-      'color': Color(0xFF2457A6),
+      'color': Color(0xFF063B91),
     },
     {
       'title': 'People Transport',
       'subtitle': 'Group transportation',
       'icon': Icons.groups,
-      'color': Color(0xFFFF7657),
+      'color': Color(0xFF159447),
     },
     {
       'title': 'Light Vehicles',
       'subtitle': 'Sedan, SUV, 4x4, pickup and van',
       'icon': Icons.directions_car,
-      'color': Color(0xFF16A6A1),
+      'color': Color(0xFF0864E8),
     },
     {
       'title': 'Cargo Transport',
       'subtitle': 'Small and large cargo',
       'icon': Icons.local_shipping,
-      'color': Color(0xFF2457A6),
+      'color': Color(0xFF063B91),
     },
     {
       'title': 'Machinery Rental',
       'subtitle': 'Construction and agricultural machines',
       'icon': Icons.precision_manufacturing,
-      'color': Color(0xFFFF7657),
+      'color': Color(0xFFE92732),
     },
     {
       'title': 'Heavy Truck Rental',
       'subtitle': 'Heavy trucks and trailers',
       'icon': Icons.fire_truck,
-      'color': Color(0xFFFFC857),
+      'color': Color(0xFFFFC928),
     },
   ];
 
@@ -507,76 +507,84 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
   Widget serviceCard(Map<String, dynamic> service) {
     final Color serviceColor = service['color'] as Color;
 
-    return InkWell(
+    return Material(
+      color: white,
       borderRadius: BorderRadius.circular(20),
-      onTap: () => openService(service['title'] as String),
-      child: Container(
-        padding: const EdgeInsets.all(17),
-        decoration: BoxDecoration(
-          color: white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: serviceColor.withValues(alpha: 0.35),
-            width: 1.3,
+      elevation: 2,
+      shadowColor: navy.withValues(alpha: 0.10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => openService(service['title'] as String),
+        child: Container(
+          padding: const EdgeInsets.all(17),
+          decoration: BoxDecoration(
+            color: white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: serviceColor.withValues(alpha: 0.30),
+              width: 1.2,
+            ),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: navy.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              height: 48,
-              width: 48,
-              decoration: BoxDecoration(
-                color: serviceColor.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Icon(
-                service['icon'] as IconData,
-                color: navy,
-                size: 27,
-              ),
-            ),
-            const Spacer(),
-            Text(
-              service['title'] as String,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: navy,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              service['subtitle'] as String,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: navy.withValues(alpha: 0.62),
-                fontSize: 11,
-                height: 1.35,
-              ),
-            ),
-            const SizedBox(height: 9),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Icon(
-                  Icons.arrow_forward_rounded,
-                  color: serviceColor,
-                  size: 20,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                height: 49,
+                width: 49,
+                decoration: BoxDecoration(
+                  color: serviceColor.withValues(alpha: 0.13),
+                  borderRadius: BorderRadius.circular(15),
                 ),
-              ],
-            ),
-          ],
+                child: Icon(
+                  service['icon'] as IconData,
+                  color: navy,
+                  size: 27,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                service['title'] as String,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: navy,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                service['subtitle'] as String,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: navy.withValues(alpha: 0.65),
+                  fontSize: 11,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                      color: serviceColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.arrow_forward_rounded,
+                      color: navy,
+                      size: 19,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
