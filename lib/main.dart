@@ -14,6 +14,7 @@ void main() {
 const Color navy = Color(0xFF082B70);
 const Color blue = Color(0xFF063B91);
 const Color brightBlue = Color(0xFF0864E8);
+const Color teal = brightBlue;
 const Color gold = Color(0xFFFFC928);
 const Color coral = Color(0xFFE92732);
 const Color bg = Color(0xFFF2F4F8);
