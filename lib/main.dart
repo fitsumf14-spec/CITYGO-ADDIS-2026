@@ -3050,3 +3050,448 @@ class _CityGoProfilePageState
     );
   }
 }
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — INTERCITY TRANSPORT
+// ------------------------------------------------------------
+
+class CityGoIntercityPage extends StatefulWidget {
+  const CityGoIntercityPage({super.key});
+
+  @override
+  State<CityGoIntercityPage> createState() =>
+      _CityGoIntercityPageState();
+}
+
+class _CityGoIntercityPageState
+    extends State<CityGoIntercityPage> {
+  final List<String> destinations = [
+    'Adama',
+    'Hawassa',
+    'Bahir Dar',
+    'Gondar',
+    'Dessie',
+    'Jimma',
+    'Dire Dawa',
+    'Harar',
+    'Mekelle',
+    'Jijiga',
+    'Other Destination',
+  ];
+
+  String? selectedDestination;
+  String selectedVehicle = 'Sedan';
+  DateTime? travelDate;
+
+  int passengers = 1;
+
+  final TextEditingController pickupController =
+      TextEditingController(text: 'Addis Ababa');
+
+  final TextEditingController otherDestinationController =
+      TextEditingController();
+
+  final TextEditingController noteController =
+      TextEditingController();
+
+  @override
+  void dispose() {
+    pickupController.dispose();
+    otherDestinationController.dispose();
+    noteController.dispose();
+    super.dispose();
+  }
+
+  Future<void> chooseTravelDate() async {
+    final today = DateTime.now();
+
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: travelDate ?? today,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 365)),
+    );
+
+    if (selected != null) {
+      setState(() {
+        travelDate = selected;
+      });
+    }
+  }
+
+  void submitIntercityRequest() {
+    if (selectedDestination == null) {
+      showMessage('እባክዎ መድረሻ ይምረጡ።');
+      return;
+    }
+
+    if (travelDate == null) {
+      showMessage('እባክዎ የጉዞ ቀን ይምረጡ።');
+      return;
+    }
+
+    if (selectedDestination == 'Other Destination' &&
+        otherDestinationController.text.trim().isEmpty) {
+      showMessage('እባክዎ ሌላውን መድረሻ ይጻፉ።');
+      return;
+    }
+
+    final destination = selectedDestination == 'Other Destination'
+        ? otherDestinationController.text.trim()
+        : selectedDestination!;
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Intercity Request'),
+        content: Text(
+          'Pickup: ${pickupController.text.trim()}\n'
+          'Destination: $destination\n'
+          'Vehicle: $selectedVehicle\n'
+          'Passengers: $passengers\n'
+          'Travel date: ${travelDate!.day}/'
+          '${travelDate!.month}/${travelDate!.year}\n\n'
+          'This is a local demo request. '
+          'Driver matching and booking confirmation '
+          'require backend integration.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Widget sectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8, top: 16),
+      child: Text(
+        title,
+        style: const TextStyle(
+          color: navy,
+          fontSize: 17,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  InputDecoration fieldDecoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: const Text('Intercity Travel'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [navy, brightBlue],
+              ),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.directions_bus,
+                  color: gold,
+                  size: 42,
+                ),
+                SizedBox(height: 12),
+                Text(
+                  'Travel Beyond Addis Ababa',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'Book a separate intercity journey '
+                  'with CITY GO ADDIS.',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+
+          sectionTitle('Pickup Location'),
+          TextField(
+            controller: pickupController,
+            decoration: fieldDecoration('Starting location'),
+          ),
+
+          sectionTitle('Destination'),
+          DropdownButtonFormField<String>(
+            value: selectedDestination,
+            isExpanded: true,
+            decoration: fieldDecoration('Choose destination'),
+            items: destinations.map((destination) {
+              return DropdownMenuItem<String>(
+                value: destination,
+                child: Text(destination),
+              );
+            }).toList(),
+            onChanged: (value) {
+              setState(() {
+                selectedDestination = value;
+              });
+            },
+          ),
+
+          if (selectedDestination == 'Other Destination') ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: otherDestinationController,
+              decoration: fieldDecoration(
+                'Enter your destination',
+              ),
+            ),
+          ],
+
+          sectionTitle('Vehicle Type'),
+          DropdownButtonFormField<String>(
+            value: selectedVehicle,
+            decoration: fieldDecoration('Choose vehicle'),
+            items: const [
+              DropdownMenuItem(
+                value: 'Sedan',
+                child: Text('Sedan'),
+              ),
+              DropdownMenuItem(
+                value: 'SUV',
+                child: Text('SUV'),
+              ),
+              DropdownMenuItem(
+                value: '4x4',
+                child: Text('4x4'),
+              ),
+              DropdownMenuItem(
+                value: 'Van',
+                child: Text('Van'),
+              ),
+              DropdownMenuItem(
+                value: 'Minibus',
+                child: Text('Minibus'),
+              ),
+              DropdownMenuItem(
+                value: 'Bus',
+                child: Text('Bus'),
+              ),
+            ],
+            onChanged: (value) {
+              if (value == null) return;
+              setState(() {
+                selectedVehicle = value;
+              });
+            },
+          ),
+
+          sectionTitle('Number of Passengers'),
+          Row(
+            children: [
+              IconButton(
+                onPressed: passengers > 1
+                    ? () {
+                        setState(() {
+                          passengers--;
+                        });
+                      }
+                    : null,
+                icon: const Icon(Icons.remove_circle_outline),
+              ),
+              Text(
+                '$passengers',
+                style: const TextStyle(
+                  color: navy,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              IconButton(
+                onPressed: passengers < 50
+                    ? () {
+                        setState(() {
+                          passengers++;
+                        });
+                      }
+                    : null,
+                icon: const Icon(Icons.add_circle_outline),
+              ),
+            ],
+          ),
+
+          sectionTitle('Travel Date'),
+          OutlinedButton.icon(
+            onPressed: chooseTravelDate,
+            icon: const Icon(Icons.calendar_month),
+            label: Text(
+              travelDate == null
+                  ? 'Select Travel Date'
+                  : '${travelDate!.day}/'
+                    '${travelDate!.month}/'
+                    '${travelDate!.year}',
+            ),
+          ),
+
+          sectionTitle('Additional Information'),
+          TextField(
+            controller: noteController,
+            maxLines: 3,
+            decoration: fieldDecoration(
+              'Optional travel notes',
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: submitIntercityRequest,
+              icon: const Icon(Icons.send),
+              label: const Text('Request Intercity Trip'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: brightBlue,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(16),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          const Text(
+            'Note: This intercity form is separate from '
+            'the Addis Ababa local service area. '
+            'Real driver availability, prices, payment '
+            'and booking confirmation are not connected yet.',
+            style: TextStyle(
+              color: Colors.black54,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — LOCAL NOTIFICATION CENTER FOUNDATION
+// ------------------------------------------------------------
+
+class CityGoNotificationCenter extends StatefulWidget {
+  const CityGoNotificationCenter({super.key});
+
+  @override
+  State<CityGoNotificationCenter> createState() =>
+      _CityGoNotificationCenterState();
+}
+
+class _CityGoNotificationCenterState
+    extends State<CityGoNotificationCenter> {
+  final List<Map<String, String>> notifications = [
+    {
+      'title': 'Welcome to CITY GO ADDIS',
+      'message': 'Your city, your ride, your choice.',
+      'type': 'welcome',
+    },
+  ];
+
+  void addDemoNotification(String title, String message) {
+    setState(() {
+      notifications.insert(0, {
+        'title': title,
+        'message': message,
+        'type': 'trip',
+      });
+    });
+  }
+
+  void clearNotifications() {
+    setState(() {
+      notifications.clear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: const Text('Notifications'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            onPressed: clearNotifications,
+            tooltip: 'Clear notifications',
+            icon: const Icon(Icons.delete_outline),
+          ),
+        ],
+      ),
+      body: notifications.isEmpty
+          ? const Center(
+              child: Text('No notifications yet.'),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: notifications.length,
+              itemBuilder: (context, index) {
+                final item = notifications[index];
+
+                return Card(
+                  color: Colors.white,
+                  child: ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: bg,
+                      child: Icon(
+                        Icons.notifications_active,
+                        color: brightBlue,
+                      ),
+                    ),
+                    title: Text(
+                      item['title'] ?? '',
+                      style: const TextStyle(
+                        color: navy,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(item['message'] ?? ''),
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}
