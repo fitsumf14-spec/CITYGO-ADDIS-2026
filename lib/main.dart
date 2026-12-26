@@ -1456,3 +1456,1088 @@ Widget _holidayTile(String title, String date) {
     ),
   );
 }
+
+class CityGoRidePage extends StatefulWidget {
+  const CityGoRidePage({super.key});
+
+  @override
+  State<CityGoRidePage> createState() => _CityGoRidePageState();
+}
+
+class _CityGoRidePageState extends State<CityGoRidePage> {
+  final pickupController = TextEditingController();
+  final destinationController = TextEditingController();
+  final fareController = TextEditingController(text: '200');
+
+  bool isDriver = false;
+  bool isOnline = false;
+  bool advanceBooking = false;
+  DateTime? bookingDate;
+
+  String tripStatus = 'No active trip';
+  String tripPin = '';
+  bool tripAccepted = false;
+
+  double get fare => double.tryParse(fareController.text) ?? 0;
+  double get commission => fare * 0.05;
+  double get driverReceives => fare - commission;
+
+  Future<void> chooseBookingDate() async {
+    final now = DateTime.now();
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 4)),
+    );
+
+    if (selected != null) {
+      setState(() => bookingDate = selected);
+    }
+  }
+
+  void requestRide() {
+    if (pickupController.text.trim().isEmpty ||
+        destinationController.text.trim().isEmpty ||
+        fare <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('እባክዎ መነሻ፣ መድረሻና ትክክለኛ ዋጋ ያስገቡ።'),
+        ),
+      );
+      return;
+    }
+
+    if (advanceBooking && bookingDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('የቀጠሮ ቀን ይምረጡ።')),
+      );
+      return;
+    }
+
+    setState(() {
+      tripStatus = 'Ride requested';
+      tripAccepted = false;
+      tripPin = '';
+    });
+  }
+
+  void acceptRide() {
+    setState(() {
+      tripStatus = 'Ride accepted';
+      tripAccepted = true;
+      tripPin = (1000 + Random().nextInt(9000)).toString();
+    });
+  }
+
+  void updateTrip(String status) {
+    setState(() => tripStatus = status);
+  }
+
+  void completeTrip() {
+    setState(() {
+      tripStatus = 'Trip completed';
+      tripAccepted = false;
+    });
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const CityGoReviewsPage(),
+      ),
+    );
+  }
+
+  void cancelTrip() {
+    setState(() {
+      tripStatus = 'Trip cancelled';
+      tripAccepted = false;
+      tripPin = '';
+    });
+  }
+
+  Widget rideInput(
+    String label,
+    TextEditingController controller,
+    IconData icon,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 13),
+      child: TextField(
+        controller: controller,
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon, color: navy),
+          filled: true,
+          fillColor: bg,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide.none,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget rideButton(
+    String label,
+    VoidCallback action, {
+    Color color = navy,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: action,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: color,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(13),
+          ),
+        ),
+        child: Text(label),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    pickupController.dispose();
+    destinationController.dispose();
+    fareController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('CITY GO • Ride'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [navy, brightBlue],
+              ),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'CITY GO ADDIS',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 23,
+                  ),
+                ),
+                SizedBox(height: 5),
+                Text(
+                  'Ride smart. Travel safe.',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'Choose your role / ሚናዎን ይምረጡ',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+          ),
+          const SizedBox(height: 8),
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(
+                value: false,
+                label: Text('Passenger'),
+                icon: Icon(Icons.person),
+              ),
+              ButtonSegment(
+                value: true,
+                label: Text('Driver'),
+                icon: Icon(Icons.drive_eta),
+              ),
+            ],
+            selected: {isDriver},
+            onSelectionChanged: (values) {
+              setState(() => isDriver = values.first);
+            },
+          ),
+          if (isDriver) ...[
+            const SizedBox(height: 12),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Driver availability'),
+              subtitle: Text(isOnline ? 'Online' : 'Offline'),
+              value: isOnline,
+              activeColor: green,
+              onChanged: (value) {
+                setState(() => isOnline = value);
+              },
+            ),
+            if (!isOnline)
+              const Text(
+                'ጉዞ ለመቀበል Online ይሁኑ።',
+                style: TextStyle(color: coral),
+              ),
+          ],
+          const Divider(height: 28),
+          const Text(
+            'Trip information / የጉዞ መረጃ',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+          ),
+          const SizedBox(height: 12),
+          rideInput('Pickup / መነሻ', pickupController, Icons.my_location),
+          rideInput(
+            'Destination / መድረሻ',
+            destinationController,
+            Icons.location_on,
+          ),
+          TextField(
+            controller: fareController,
+            keyboardType: TextInputType.number,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: 'Fare (ETB) / የጉዞ ዋጋ',
+              prefixIcon: const Icon(Icons.payments, color: navy),
+              filled: true,
+              fillColor: bg,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Advance booking / ቅድሚያ ቀጠሮ'),
+            value: advanceBooking,
+            onChanged: (value) {
+              setState(() {
+                advanceBooking = value;
+                if (!value) bookingDate = null;
+              });
+              if (value) chooseBookingDate();
+            },
+          ),
+          if (advanceBooking)
+            OutlinedButton.icon(
+              onPressed: chooseBookingDate,
+              icon: const Icon(Icons.calendar_month),
+              label: Text(
+                bookingDate == null
+                    ? 'Choose date (within 4 days)'
+                    : '${bookingDate!.day}/${bookingDate!.month}/${bookingDate!.year}',
+              ),
+            ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              children: [
+                _rideFareRow('Fare', fare),
+                _rideFareRow('5% commission', commission),
+                const Divider(),
+                _rideFareRow(
+                  'Driver receives',
+                  driverReceives,
+                  bold: true,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (!isDriver)
+            rideButton(
+              'ሲቲጎ መጥራት • Request CITY GO',
+              requestRide,
+            )
+          else if (isOnline)
+            rideButton(
+              'Accept demo ride / ጉዞ ተቀበል',
+              acceptRide,
+              color: green,
+            ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              border: Border.all(color: navy.withValues(alpha: 0.2)),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Trip status / የጉዞ ሁኔታ',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  tripStatus,
+                  style: const TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+                if (tripPin.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    'Trip PIN: $tripPin',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
+                      color: green,
+                    ),
+                  ),
+                ],
+                if (tripAccepted) ...[
+                  const SizedBox(height: 12),
+                  rideButton(
+                    'Driver arrived / ደርሻለሁ',
+                    () => updateTrip('Driver arrived'),
+                    color: brightBlue,
+                  ),
+                  const SizedBox(height: 8),
+                  rideButton(
+                    'Start trip / ጉዞ ጀምር',
+                    () => updateTrip('Trip started'),
+                    color: green,
+                  ),
+                  const SizedBox(height: 8),
+                  rideButton(
+                    'Complete trip / ጉዞ ጨርስ',
+                    completeTrip,
+                  ),
+                ],
+                if (tripStatus != 'No active trip' &&
+                    tripStatus != 'Trip completed' &&
+                    tripStatus != 'Trip cancelled') ...[
+                  const SizedBox(height: 8),
+                  rideButton(
+                    'Cancel trip / ጉዞ ሰርዝ',
+                    cancelTrip,
+                    color: coral,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'ማስታወሻ፦ ይህ የUI Demo ነው። እውነተኛ የGPS ፍለጋ፣ የ5 ኪ.ሜ የአሽከርካሪ ማጣመር፣ የቀጥታ ትዕዛዝና የክፍያ ስርዓት Backend ይፈልጋሉ።',
+            style: TextStyle(color: Colors.black54, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Widget _rideFareRow(
+  String label,
+  double amount, {
+  bool bold = false,
+}) {
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+        ),
+        Text(
+          '${amount.toStringAsFixed(2)} ETB',
+          style: TextStyle(
+            fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+            color: bold ? navy : Colors.black87,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// ------------------------------------------------------------
+// SAFETY PAGE
+// ------------------------------------------------------------
+
+class CityGoSafetyPage extends StatefulWidget {
+  const CityGoSafetyPage({super.key});
+
+  @override
+  State<CityGoSafetyPage> createState() => _CityGoSafetyPageState();
+}
+
+class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
+  final reportController = TextEditingController();
+  final List<String> reports = [];
+
+  void submitReport() {
+    final report = reportController.text.trim();
+
+    if (report.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('የሪፖርት መልዕክት ያስገቡ።')),
+      );
+      return;
+    }
+
+    setState(() {
+      reports.insert(0, report);
+      reportController.clear();
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('ሪፖርቱ በዚህ Demo ውስጥ ተመዝግቧል።'),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    reportController.dispose();
+    super.dispose();
+  }
+
+  Widget safetyTip(IconData icon, String title, String detail) {
+    return Card(
+      child: ListTile(
+        leading: Icon(icon, color: navy, size: 29),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(detail),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Safety / ደህንነት'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: navy,
+              borderRadius: BorderRadius.circular(17),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.shield, color: gold, size: 38),
+                SizedBox(height: 10),
+                Text(
+                  'Your safety matters',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 21,
+                  ),
+                ),
+                SizedBox(height: 5),
+                Text(
+                  'ደህንነትዎ ለእኛ ቅድሚያ ነው።',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          safetyTip(
+            Icons.share_location,
+            'Share your trip',
+            'የጉዞ መረጃዎን ከሚያምኑት ሰው ጋር ያጋሩ።',
+          ),
+          safetyTip(
+            Icons.verified_user,
+            'Check your driver',
+            'የአሽከርካሪውንና የመኪናውን መረጃ ያረጋግጡ።',
+          ),
+          safetyTip(
+            Icons.lock,
+            'Protect your phone number',
+            'የግል ስልክ ቁጥርዎን ከማያውቁት ሰው ጋር አያጋሩ።',
+          ),
+          safetyTip(
+            Icons.pin,
+            'Protect your trip PIN',
+            'የጉዞ PIN ኮድዎን ከትክክለኛው ጉዞ ጋር ብቻ ያገናኙ።',
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'SOS / Report a safety issue',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'ይህ ክፍል የደህንነት ሪፖርት ለመመዝገብ ነው። በዚህ Demo ውስጥ የአደጋ ጊዜ ጥሪ አያደርግም።',
+            style: TextStyle(color: Colors.black54),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: reportController,
+            maxLines: 4,
+            decoration: InputDecoration(
+              hintText: 'የደህንነት ችግሩን ይግለጹ...',
+              filled: true,
+              fillColor: bg,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: submitReport,
+              icon: const Icon(Icons.report),
+              label: const Text('Submit safety report'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: coral,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(14),
+              ),
+            ),
+          ),
+          if (reports.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            const Text(
+              'My reports / የሪፖርት ታሪክ',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            ...reports.map(
+              (report) => Card(
+                child: ListTile(
+                  leading: const Icon(Icons.description, color: navy),
+                  title: Text(report),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------
+// PROFILE PAGE
+// ------------------------------------------------------------
+
+class CityGoProfilePage extends StatefulWidget {
+  const CityGoProfilePage({super.key});
+
+  @override
+  State<CityGoProfilePage> createState() => _CityGoProfilePageState();
+}
+
+class _CityGoProfilePageState extends State<CityGoProfilePage> {
+  final nameController = TextEditingController();
+  final phoneController = TextEditingController();
+  final emailController = TextEditingController();
+  final faydaController = TextEditingController();
+  final licenseController = TextEditingController();
+
+  String role = 'Passenger';
+  bool photoAdded = false;
+  bool profileSaved = false;
+
+  void saveProfile() {
+    if (nameController.text.trim().isEmpty ||
+        phoneController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ስምና ስልክ ቁጥር ማስገባት ያስፈልጋል።'),
+        ),
+      );
+      return;
+    }
+
+    if (role == 'Driver' && licenseController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('አሽከርካሪ ለመሆን የመንጃ ፈቃድ መረጃ ያስፈልጋል።'),
+        ),
+      );
+      return;
+    }
+
+    setState(() => profileSaved = true);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Profile saved in this Demo.'),
+      ),
+    );
+  }
+
+  Widget profileInput(
+    String label,
+    TextEditingController controller, {
+    IconData icon = Icons.edit,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon, color: navy),
+          filled: true,
+          fillColor: bg,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(13),
+            borderSide: BorderSide.none,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    faydaController.dispose();
+    licenseController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Profile / ፕሮፋይል'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(17),
+        children: [
+          Center(
+            child: CircleAvatar(
+              radius: 42,
+              backgroundColor: navy,
+              child: Icon(
+                photoAdded ? Icons.person : Icons.add_a_photo,
+                color: Colors.white,
+                size: 36,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: TextButton(
+              onPressed: () {
+                setState(() => photoAdded = !photoAdded);
+              },
+              child: Text(
+                photoAdded ? 'Remove photo' : 'Add optional photo',
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Account type / የመለያ አይነት',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(
+                value: 'Passenger',
+                label: Text('Passenger'),
+              ),
+              ButtonSegment(
+                value: 'Driver',
+                label: Text('Driver'),
+              ),
+            ],
+            selected: {role},
+            onSelectionChanged: (values) {
+              setState(() {
+                role = values.first;
+                profileSaved = false;
+              });
+            },
+          ),
+          const SizedBox(height: 16),
+          profileInput('Full name / ሙሉ ስም', nameController,
+              icon: Icons.person),
+          profileInput(
+            'Phone number / ስልክ',
+            phoneController,
+            icon: Icons.phone,
+            keyboardType: TextInputType.phone,
+          ),
+          profileInput(
+            'Email address / ኢሜይል',
+            emailController,
+            icon: Icons.email,
+            keyboardType: TextInputType.emailAddress,
+          ),
+          profileInput(
+            'Fayda ID / ፋይዳ',
+            faydaController,
+            icon: Icons.verified_user,
+          ),
+          if (role == 'Driver')
+            profileInput(
+              'Driver license / የመንጃ ፈቃድ',
+              licenseController,
+              icon: Icons.drive_eta,
+            ),
+          if (role == 'Driver')
+            const Card(
+              child: ListTile(
+                leading: Icon(Icons.info, color: navy),
+                title: Text('Vehicle information'),
+                subtitle: Text(
+                  'የመኪና መረጃ እንደ ሁኔታው በኋላ ሊጨመር ይችላል።',
+                ),
+              ),
+            ),
+          const SizedBox(height: 8),
+          const Card(
+            child: ListTile(
+              leading: Icon(Icons.lock, color: green),
+              title: Text('Privacy protection'),
+              subtitle: Text(
+                'የግል ስልክ ቁጥር ለሌላው ተጠቃሚ አይታይም። '
+                'በProduction የተደበቀ የጥሪና የመልዕክት ስርዓት ያስፈልጋል።',
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: saveProfile,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: navy,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(15),
+              ),
+              child: const Text('Save profile / አስቀምጥ'),
+            ),
+          ),
+          if (profileSaved)
+            const Padding(
+              padding: EdgeInsets.only(top: 10),
+              child: Text(
+                'Saved locally in this Demo. Fayda, OTP and email verification are not connected yet.',
+                style: TextStyle(color: green),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------
+// NOTIFICATIONS PAGE
+// ------------------------------------------------------------
+
+class CityGoNotificationsPage extends StatefulWidget {
+  const CityGoNotificationsPage({super.key});
+
+  @override
+  State<CityGoNotificationsPage> createState() =>
+      _CityGoNotificationsPageState();
+}
+
+class _CityGoNotificationsPageState
+    extends State<CityGoNotificationsPage> {
+  bool soundEnabled = true;
+  bool amharicVoiceEnabled = true;
+
+  final List<String> notifications = [
+    'Welcome to CITY GO ADDIS!',
+    'የጉዞ ማሳወቂያዎችዎን እዚህ ያገኛሉ።',
+  ];
+
+  void addNotification(String message) {
+    setState(() => notifications.insert(0, message));
+
+    if (soundEnabled) {
+      SystemSound.play(SystemSoundType.alert);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Notifications / ማሳወቂያ'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          SwitchListTile(
+            title: const Text('Notification sound'),
+            subtitle: const Text('የማሳወቂያ ድምፅ'),
+            value: soundEnabled,
+            onChanged: (value) {
+              setState(() => soundEnabled = value);
+            },
+          ),
+          SwitchListTile(
+            title: const Text('Amharic voice announcements'),
+            subtitle: const Text(
+              'የአማርኛ የድምፅ ማሳወቂያ (TTS integration pending)',
+            ),
+            value: amharicVoiceEnabled,
+            onChanged: (value) {
+              setState(() => amharicVoiceEnabled = value);
+            },
+          ),
+          const Divider(),
+          const Text(
+            'Demo notification tests',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              'Ride accepted',
+              'Fare accepted',
+              'Driver arrived',
+              'Trip started',
+              'Trip completed',
+              'Destination reached',
+            ].map((message) {
+              return OutlinedButton(
+                onPressed: () => addNotification(message),
+                child: Text(message),
+              );
+            }).toList(),
+          ),
+          const Divider(height: 28),
+          const Text(
+            'Recent notifications / የቅርብ ማሳወቂያዎች',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          ...notifications.map(
+            (message) => Card(
+              child: ListTile(
+                leading: const Icon(
+                  Icons.notifications_active,
+                  color: navy,
+                ),
+                title: Text(message),
+                subtitle: const Text('CITY GO ADDIS'),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Push notifications and Amharic speech synthesis require backend and device integration.',
+            style: TextStyle(color: Colors.black54, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------
+// PASSENGER REVIEW PAGE
+// ------------------------------------------------------------
+
+class CityGoReviewsPage extends StatefulWidget {
+  const CityGoReviewsPage({super.key});
+
+  @override
+  State<CityGoReviewsPage> createState() => _CityGoReviewsPageState();
+}
+
+class _CityGoReviewsPageState extends State<CityGoReviewsPage> {
+  final commentController = TextEditingController();
+
+  int rating = 5;
+  final List<Map<String, dynamic>> reviews = [];
+
+  void submitReview() {
+    final comment = commentController.text.trim();
+
+    if (comment.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('እባክዎ የጽሑፍ አስተያየት ይጻፉ።'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      reviews.insert(0, {
+        'rating': rating,
+        'comment': comment,
+      });
+      commentController.clear();
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('አስተያየትዎ በDemo ውስጥ ተመዝግቧል።'),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    commentController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Rate your trip / ጉዞዎን ይገምግሙ'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const Icon(
+            Icons.star_rounded,
+            color: gold,
+            size: 55,
+          ),
+          const Text(
+            'How was your CITY GO trip?',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'የጉዞዎን ልምድ በኮከብና በጽሑፍ ያጋሩን።',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(5, (index) {
+              final starNumber = index + 1;
+              return IconButton(
+                onPressed: () {
+                  setState(() => rating = starNumber);
+                },
+                icon: Icon(
+                  starNumber <= rating
+                      ? Icons.star_rounded
+                      : Icons.star_outline_rounded,
+                  color: gold,
+                  size: 39,
+                ),
+              );
+            }),
+          ),
+          Center(
+            child: Text(
+              '$rating / 5 stars',
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: navy,
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          TextField(
+            controller: commentController,
+            maxLines: 5,
+            decoration: InputDecoration(
+              hintText: 'Write your comment / አስተያየትዎን ይጻፉ...',
+              filled: true,
+              fillColor: bg,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: submitReview,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: navy,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(15),
+              ),
+              child: const Text('Submit review / አስገባ'),
+            ),
+          ),
+          if (reviews.isNotEmpty) ...[
+            const Divider(height: 30),
+            const Text(
+              'Your reviews / የእርስዎ አስተያየቶች',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            ...reviews.map(
+              (review) => Card(
+                child: ListTile(
+                  leading: const Icon(Icons.star, color: gold),
+                  title: Text('${review['rating']} / 5 stars'),
+                  subtitle: Text(review['comment'].toString()),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          const Text(
+            'Reviews are stored locally in this Demo. Connecting them to completed trips and the backend is still pending.',
+            style: TextStyle(color: Colors.black54, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
