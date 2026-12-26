@@ -2254,3 +2254,228 @@ class CityGoHistoryPage extends StatelessWidget {
     );
   }
 }
+
+ // ------------------------------------------------------------
+ // CITY GO ADDIS — PASSENGER AND DRIVER REVIEWS
+ // ------------------------------------------------------------
+
+class CityGoReviewStore {
+  static final List<Map<String, dynamic>> reviews = [];
+}
+
+class CityGoReviewsPage extends StatefulWidget {
+  final bool isDriver;
+
+  const CityGoReviewsPage({
+    super.key,
+    required this.isDriver,
+  });
+
+  @override
+  State<CityGoReviewsPage> createState() =>
+      _CityGoReviewsPageState();
+}
+
+class _CityGoReviewsPageState
+    extends State<CityGoReviewsPage> {
+  int rating = 5;
+
+  final TextEditingController commentController =
+      TextEditingController();
+
+  bool submitted = false;
+
+  String get reviewer =>
+      widget.isDriver ? 'Driver' : 'Passenger';
+
+  String get reviewedPerson =>
+      widget.isDriver ? 'Passenger' : 'Driver';
+
+  @override
+  void dispose() {
+    commentController.dispose();
+    super.dispose();
+  }
+
+  void submitReview() {
+    final comment = commentController.text.trim();
+
+    if (comment.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please write your feedback before submitting.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      CityGoReviewStore.reviews.add({
+        'reviewer': reviewer,
+        'reviewedPerson': reviewedPerson,
+        'rating': rating,
+        'comment': comment,
+        'date': DateTime.now().toIso8601String(),
+      });
+
+      submitted = true;
+    });
+  }
+
+  Widget starSelector() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(5, (index) {
+        final star = index + 1;
+
+        return IconButton(
+          onPressed: () {
+            setState(() {
+              rating = star;
+            });
+          },
+          icon: Icon(
+            star <= rating ? Icons.star : Icons.star_border,
+            color: gold,
+            size: 38,
+          ),
+        );
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: const Text('Trip Review'),
+        automaticallyImplyLeading: false,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Icon(
+            Icons.rate_review,
+            color: brightBlue,
+            size: 65,
+          ),
+
+          const SizedBox(height: 15),
+
+          Text(
+            submitted
+                ? 'Thank You!'
+                : 'Rate Your ${reviewedPerson}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: navy,
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          Text(
+            submitted
+                ? 'Your feedback has been saved in this demo.'
+                : '$reviewer: Please review the $reviewedPerson after the trip.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.black54,
+              fontSize: 15,
+            ),
+          ),
+
+          const SizedBox(height: 25),
+
+          if (!submitted) ...[
+            const Text(
+              'Your Star Rating',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: navy,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            starSelector(),
+
+            Text(
+              '$rating / 5 Stars',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: navy,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            const Text(
+              'Written Feedback',
+              style: TextStyle(
+                color: navy,
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            TextField(
+              controller: commentController,
+              maxLines: 5,
+              decoration: InputDecoration(
+                hintText: 'Write your experience here...',
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: submitReview,
+                icon: const Icon(Icons.send),
+                label: const Text('Submit Review'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: brightBlue,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.all(16),
+                ),
+              ),
+            ),
+          ],
+
+          if (submitted) ...[
+            const Icon(
+              Icons.check_circle,
+              color: green,
+              size: 55,
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: const Text('Finish'),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
