@@ -3328,3 +3328,128 @@ class CityGoLanguagePage extends StatelessWidget {
     );
   }
 }
+
+// ==========================================
+// PART 7 — CITY GO ADDIS MENU DESTINATIONS
+// ==========================================
+
+class CityGoExtraMenuPage extends StatelessWidget {
+  const CityGoExtraMenuPage({super.key});
+
+  void openPage(BuildContext context, Widget page) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => page),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+        title: const Text('CITY GO ADDIS'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            'More CITY GO Services',
+            style: TextStyle(
+              color: navy,
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          _menuTile(
+            context,
+            icon: Icons.route,
+            title: 'Intercity',
+            subtitle: 'Travel between cities',
+            onTap: () => openPage(
+              context,
+              const CityGoIntercityPage(),
+            ),
+          ),
+
+          _menuTile(
+            context,
+            icon: Icons.language,
+            title: 'Language / ቋንቋ',
+            subtitle: 'Amharic and English',
+            onTap: () => openPage(
+              context,
+              const CityGoLanguagePage(),
+            ),
+          ),
+
+          _menuTile(
+            context,
+            icon: Icons.notifications,
+            title: 'Notifications',
+            subtitle: 'Alerts and trip updates',
+            onTap: () => openPage(
+              context,
+              const CityGoNotificationsPage(),
+            ),
+          ),
+
+          _menuTile(
+            context,
+            icon: Icons.security,
+            title: 'Safety',
+            subtitle: 'Safety tools and reports',
+            onTap: () => openPage(
+              context,
+              const CityGoSafetyPage(),
+            ),
+          ),
+
+          _menuTile(
+            context,
+            icon: Icons.person,
+            title: 'Profile',
+            subtitle: 'Your CITY GO account',
+            onTap: () => openPage(
+              context,
+              const CityGoProfilePage(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _menuTile(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      color: Colors.white,
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: brightBlue.withValues(alpha: 0.12),
+          child: Icon(icon, color: brightBlue),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: navy,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+        onTap: onTap,
+      ),
+    );
+  }
+}
