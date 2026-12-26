@@ -520,7 +520,12 @@ class CityGoIntroPage extends StatelessWidget {
 // ============================================================
 
 class CityGoHomeEntry extends StatefulWidget {
-  const CityGoHomeEntry({super.key});
+  final String? initialService;
+
+  const CityGoHomeEntry({
+    super.key,
+    this.initialService,
+  });
 
   @override
   State<CityGoHomeEntry> createState() => _CityGoHomeEntryState();
@@ -528,6 +533,13 @@ class CityGoHomeEntry extends StatefulWidget {
 
 class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
   int selectedTab = 0;
+  String? activeService;
+
+  @override
+  void initState() {
+    super.initState();
+    activeService = widget.initialService;
+  }
   String? activeService;
 
   final List<Map<String, dynamic>> services = [
