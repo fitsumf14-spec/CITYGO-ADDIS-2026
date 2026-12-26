@@ -928,6 +928,7 @@ Widget servicePhoto(String item) {
 // ------------------------------------------------------------
 
 
+
 class CityGoServiceItemPage extends StatefulWidget {
   final String service;
   final String item;
@@ -947,10 +948,8 @@ class _CityGoServiceItemPageState
     extends State<CityGoServiceItemPage> {
   final TextEditingController locationController =
       TextEditingController();
-
   final TextEditingController priceController =
       TextEditingController();
-
   final TextEditingController periodController =
       TextEditingController();
 
@@ -987,18 +986,14 @@ class _CityGoServiceItemPageState
     );
 
     if (date != null && mounted) {
-      setState(() {
-        selectedDate = date;
-      });
+      setState(() => selectedDate = date);
     }
   }
 
   Future<void> chooseVideo(ImageSource source) async {
     if (isVideoLoading) return;
 
-    setState(() {
-      isVideoLoading = true;
-    });
+    setState(() => isVideoLoading = true);
 
     try {
       final XFile? video = await imagePicker.pickVideo(
@@ -1008,22 +1003,16 @@ class _CityGoServiceItemPageState
 
       if (video == null) {
         if (mounted) {
-          setState(() {
-            isVideoLoading = false;
-          });
+          setState(() => isVideoLoading = false);
         }
         return;
       }
 
-      // Web uses the browser video URL.
-      // Android/iOS uses the local video file.
-      final VideoPlayerController newController = kIsWeb
-          ? VideoPlayerController.networkUrl(
-              Uri.parse(video.path),
-            )
-          : VideoPlayerController.file(
-              File(video.path),
-            );
+      // XFile.path is used as a URL on Web and as a file
+      // path on Android/iOS. No dart:io import is needed.
+      final newController = VideoPlayerController.networkUrl(
+        Uri.parse(video.path),
+      );
 
       await newController.initialize();
 
@@ -1036,9 +1025,7 @@ class _CityGoServiceItemPageState
           const Duration(seconds: 60)) {
         await newController.dispose();
 
-        setState(() {
-          isVideoLoading = false;
-        });
+        setState(() => isVideoLoading = false);
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -1059,19 +1046,14 @@ class _CityGoServiceItemPageState
       });
 
       await oldController?.dispose();
-
     } catch (error) {
       if (!mounted) return;
 
-      setState(() {
-        isVideoLoading = false;
-      });
+      setState(() => isVideoLoading = false);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Could not load video. Please try again. $error',
-          ),
+          content: Text('Could not load video: $error'),
         ),
       );
     }
@@ -1091,9 +1073,7 @@ class _CityGoServiceItemPageState
       await controller.play();
     }
 
-    if (mounted) {
-      setState(() {});
-    }
+    if (mounted) setState(() {});
   }
 
   void removeVideo() {
@@ -1134,30 +1114,26 @@ class _CityGoServiceItemPageState
 
     showDialog<void>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Booking Request'),
-          content: Text(
-            'Service: ${widget.item}\n'
-            'Location: ${locationController.text}\n'
-            'Price: ${priceController.text} ETB\n'
-            'Period: ${periodController.text}\n'
-            'Date: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}\n'
-            'Operator: ${withOperator ? "With operator" : "Without operator"}\n'
-            'Video: ${selectedVideo == null ? "Not required" : "Selected"}\n\n'
-            'This is a local demo request. '
-            'Online booking and cloud video upload are not connected yet.',
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Booking Request'),
+        content: Text(
+          'Service: ${widget.item}\n'
+          'Location: ${locationController.text}\n'
+          'Price: ${priceController.text} ETB\n'
+          'Period: ${periodController.text}\n'
+          'Date: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}\n'
+          'Operator: ${withOperator ? "With operator" : "Without operator"}\n'
+          'Video: ${selectedVideo == null ? "Not required" : "Selected"}\n\n'
+          'This is a local demo request. '
+          'Cloud video upload and online booking are not connected yet.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close'),
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-              },
-              child: const Text('Close'),
-            ),
-          ],
-        );
-      },
+        ],
+      ),
     );
   }
 
@@ -1200,10 +1176,7 @@ class _CityGoServiceItemPageState
         children: [
           const Row(
             children: [
-              Icon(
-                Icons.video_library,
-                color: Colors.deepOrange,
-              ),
+              Icon(Icons.video_library, color: Colors.deepOrange),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1217,17 +1190,12 @@ class _CityGoServiceItemPageState
               ),
             ],
           ),
-
           const SizedBox(height: 8),
-
           const Text(
             'Record a video or select one from your Gallery. '
-            'The video must be no longer than 60 seconds.',
-            style: TextStyle(color: Colors.black87),
+            'The video must not exceed 60 seconds.',
           ),
-
           const SizedBox(height: 14),
-
           Row(
             children: [
               Expanded(
@@ -1251,19 +1219,14 @@ class _CityGoServiceItemPageState
               ),
             ],
           ),
-
           if (isVideoLoading) ...[
             const SizedBox(height: 15),
-            const Center(
-              child: CircularProgressIndicator(),
-            ),
+            const Center(child: CircularProgressIndicator()),
           ],
-
           if (selectedVideo != null &&
               controller != null &&
               controller.value.isInitialized) ...[
             const SizedBox(height: 15),
-
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: AspectRatio(
@@ -1271,9 +1234,6 @@ class _CityGoServiceItemPageState
                 child: VideoPlayer(controller),
               ),
             ),
-
-            const SizedBox(height: 10),
-
             Row(
               children: [
                 IconButton(
@@ -1287,12 +1247,7 @@ class _CityGoServiceItemPageState
                   ),
                 ),
                 const Expanded(
-                  child: Text(
-                    'Video preview',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: Text('Video preview'),
                 ),
                 IconButton(
                   onPressed: removeVideo,
@@ -1303,7 +1258,6 @@ class _CityGoServiceItemPageState
                 ),
               ],
             ),
-
             Text(
               'Selected: ${selectedVideo!.name}',
               maxLines: 2,
@@ -1314,11 +1268,9 @@ class _CityGoServiceItemPageState
               ),
             ),
           ],
-
           const SizedBox(height: 10),
-
           const Text(
-            'Cloud video upload is still pending backend integration.',
+            'Cloud video upload is pending backend integration.',
             style: TextStyle(
               color: Colors.deepOrange,
               fontWeight: FontWeight.w600,
@@ -1337,9 +1289,7 @@ class _CityGoServiceItemPageState
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        title: Text(widget.item),
-      ),
+      appBar: AppBar(title: Text(widget.item)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -1361,9 +1311,7 @@ class _CityGoServiceItemPageState
               ),
             ),
           ),
-
           const SizedBox(height: 18),
-
           Text(
             widget.item,
             style: const TextStyle(
@@ -1372,22 +1320,14 @@ class _CityGoServiceItemPageState
               fontWeight: FontWeight.bold,
             ),
           ),
-
           const SizedBox(height: 8),
-
           Text(
             'Service category: ${widget.service}',
-            style: const TextStyle(
-              color: Colors.black54,
-            ),
+            style: const TextStyle(color: Colors.black54),
           ),
-
           const SizedBox(height: 18),
-
           if (requiresVideo) videoSection(),
-
           const SizedBox(height: 20),
-
           const Text(
             'Booking Information',
             style: TextStyle(
@@ -1396,28 +1336,23 @@ class _CityGoServiceItemPageState
               fontWeight: FontWeight.bold,
             ),
           ),
-
           const SizedBox(height: 13),
-
           detailField(
             label: 'Work / Pickup Location',
             controller: locationController,
             icon: Icons.location_on,
           ),
-
           detailField(
             label: 'Price in ETB',
             controller: priceController,
             icon: Icons.payments,
             keyboardType: TextInputType.number,
           ),
-
           detailField(
             label: 'Rental Period',
             controller: periodController,
             icon: Icons.schedule,
           ),
-
           InkWell(
             onTap: chooseDate,
             child: Container(
@@ -1449,7 +1384,6 @@ class _CityGoServiceItemPageState
               ),
             ),
           ),
-
           if (widget.service == 'Machinery')
             Card(
               color: Colors.white,
@@ -1463,15 +1397,11 @@ class _CityGoServiceItemPageState
                 value: withOperator,
                 activeThumbColor: brightBlue,
                 onChanged: (value) {
-                  setState(() {
-                    withOperator = value;
-                  });
+                  setState(() => withOperator = value);
                 },
               ),
             ),
-
           const SizedBox(height: 12),
-
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -1481,9 +1411,7 @@ class _CityGoServiceItemPageState
               style: ElevatedButton.styleFrom(
                 backgroundColor: brightBlue,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 16,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 16),
               ),
             ),
           ),
@@ -1492,6 +1420,7 @@ class _CityGoServiceItemPageState
     );
   }
 }
+
 
 
 // ------------------------------------------------------------
