@@ -2479,3 +2479,574 @@ class _CityGoReviewsPageState
     );
   }
 }
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — SAFETY PAGE
+// ------------------------------------------------------------
+
+class CityGoSafetyPage extends StatefulWidget {
+  const CityGoSafetyPage({super.key});
+
+  @override
+  State<CityGoSafetyPage> createState() =>
+      _CityGoSafetyPageState();
+}
+
+class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
+  final TextEditingController reportController =
+      TextEditingController();
+
+  final List<String> reports = [];
+
+  @override
+  void dispose() {
+    reportController.dispose();
+    super.dispose();
+  }
+
+  void submitReport() {
+    final message = reportController.text.trim();
+
+    if (message.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('እባክዎ የችግሩን መግለጫ ያስገቡ።'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      reports.insert(0, message);
+      reportController.clear();
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('ሪፖርትዎ በዚህ ሙከራ ላይ ተመዝግቧል።'),
+      ),
+    );
+  }
+
+  Widget safetyTile({
+    required IconData icon,
+    required String title,
+    required String description,
+  }) {
+    return Card(
+      color: Colors.white,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        leading: Icon(icon, color: brightBlue, size: 30),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: navy,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        subtitle: Text(description),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: const Text('Safety & Support'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Icon(
+            Icons.shield_outlined,
+            color: brightBlue,
+            size: 65,
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Your Safety Matters',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: navy,
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          safetyTile(
+            icon: Icons.lock,
+            title: 'Phone Number Privacy',
+            description:
+                'Your real phone number must remain private. '
+                'Masked calling and messaging are planned '
+                'for accepted orders only.',
+          ),
+
+          safetyTile(
+            icon: Icons.location_on,
+            title: 'Location Privacy',
+            description:
+                'Pickup and trip location details should be '
+                'shared only according to the accepted trip rules.',
+          ),
+
+          safetyTile(
+            icon: Icons.notifications_active,
+            title: 'Trip Alerts',
+            description:
+                'Notifications for accepted, arrived, started '
+                'and completed trips are planned.',
+          ),
+
+          safetyTile(
+            icon: Icons.report_problem,
+            title: 'Report a Safety Problem',
+            description:
+                'Send a report about a safety concern or '
+                'inappropriate behaviour.',
+          ),
+
+          const SizedBox(height: 12),
+
+          const Text(
+            'Safety Report',
+            style: TextStyle(
+              color: navy,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          TextField(
+            controller: reportController,
+            maxLines: 4,
+            decoration: InputDecoration(
+              hintText: 'Describe the problem...',
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: submitReport,
+              icon: const Icon(Icons.send),
+              label: const Text('Submit Safety Report'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: brightBlue,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(15),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          const Text(
+            'SOS Emergency',
+            style: TextStyle(
+              color: coral,
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          const Text(
+            'The SOS section is currently a UI foundation. '
+            'It does not contact police, ambulance or emergency '
+            'services. Real emergency integration is pending.',
+            style: TextStyle(color: Colors.black87),
+          ),
+
+          const SizedBox(height: 20),
+
+          const Text(
+            'My Local Reports',
+            style: TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+              fontSize: 17,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          if (reports.isEmpty)
+            const Text('No reports submitted yet.')
+          else
+            ...reports.map(
+              (report) => Card(
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.description,
+                    color: brightBlue,
+                  ),
+                  title: Text(report),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — PROFILE PAGE
+// ------------------------------------------------------------
+
+class CityGoProfilePage extends StatefulWidget {
+  const CityGoProfilePage({super.key});
+
+  @override
+  State<CityGoProfilePage> createState() =>
+      _CityGoProfilePageState();
+}
+
+class _CityGoProfilePageState
+    extends State<CityGoProfilePage> {
+  final TextEditingController nameController =
+      TextEditingController();
+
+  final TextEditingController phoneController =
+      TextEditingController();
+
+  final TextEditingController emailController =
+      TextEditingController();
+
+  final TextEditingController faydaController =
+      TextEditingController();
+
+  final TextEditingController licenseController =
+      TextEditingController();
+
+  final TextEditingController vehicleController =
+      TextEditingController();
+
+  String selectedRole = 'Passenger';
+  String selectedLanguage = 'English';
+
+  bool profileSaved = false;
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    faydaController.dispose();
+    licenseController.dispose();
+    vehicleController.dispose();
+    super.dispose();
+  }
+
+  void saveProfile() {
+    if (nameController.text.trim().isEmpty ||
+        phoneController.text.trim().isEmpty ||
+        emailController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please enter your name, phone number and email.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (selectedRole == 'Driver' &&
+        licenseController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Driver licence information is required.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      profileSaved = true;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Profile saved locally in this demo.',
+        ),
+      ),
+    );
+  }
+
+  Widget profileField({
+    required String label,
+    required String hint,
+    required TextEditingController controller,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 7),
+          TextField(
+            controller: controller,
+            keyboardType: keyboardType,
+            decoration: InputDecoration(
+              hintText: hint,
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: const Text('My Profile'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const CircleAvatar(
+            radius: 43,
+            backgroundColor: navy,
+            child: Icon(
+              Icons.person,
+              size: 48,
+              color: Colors.white,
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          const Text(
+            'CITY GO ADDIS Account',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: navy,
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          const Text(
+            'Account Type',
+            style: TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          DropdownButtonFormField<String>(
+            value: selectedRole,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'Passenger',
+                child: Text('Passenger / ተሳፋሪ'),
+              ),
+              DropdownMenuItem(
+                value: 'Driver',
+                child: Text('Driver / ሹፌር'),
+              ),
+            ],
+            onChanged: (value) {
+              if (value == null) return;
+
+              setState(() {
+                selectedRole = value;
+                profileSaved = false;
+              });
+            },
+          ),
+
+          const SizedBox(height: 20),
+
+          profileField(
+            label: 'Full Name',
+            hint: 'Enter your full name',
+            controller: nameController,
+          ),
+
+          profileField(
+            label: 'Phone Number',
+            hint: 'Enter your phone number',
+            controller: phoneController,
+            keyboardType: TextInputType.phone,
+          ),
+
+          profileField(
+            label: 'Email Address',
+            hint: 'Enter your email',
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
+          ),
+
+          profileField(
+            label: 'Fayda ID',
+            hint: 'Fayda verification information',
+            controller: faydaController,
+          ),
+
+          if (selectedRole == 'Driver') ...[
+            const Divider(height: 25),
+
+            const Text(
+              'Driver Information',
+              style: TextStyle(
+                color: navy,
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            profileField(
+              label: 'Driver Licence Number',
+              hint: 'Enter your driving licence number',
+              controller: licenseController,
+            ),
+
+            profileField(
+              label: 'Vehicle Details (Optional)',
+              hint: 'Enter vehicle details if applicable',
+              controller: vehicleController,
+            ),
+
+            const Text(
+              'Driver licence information is required. '
+              'Vehicle details are optional unless required '
+              'for your vehicle or service.',
+              style: TextStyle(color: Colors.black54),
+            ),
+          ],
+
+          const Divider(height: 30),
+
+          const Text(
+            'App Language',
+            style: TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          DropdownButtonFormField<String>(
+            value: selectedLanguage,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'English',
+                child: Text('English'),
+              ),
+              DropdownMenuItem(
+                value: 'Amharic',
+                child: Text('አማርኛ'),
+              ),
+            ],
+            onChanged: (value) {
+              if (value == null) return;
+
+              setState(() {
+                selectedLanguage = value;
+              });
+            },
+          ),
+
+          const SizedBox(height: 22),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: saveProfile,
+              icon: const Icon(Icons.save),
+              label: const Text('Save Profile'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: brightBlue,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(16),
+              ),
+            ),
+          ),
+
+          if (profileSaved)
+            const Padding(
+              padding: EdgeInsets.only(top: 14),
+              child: Text(
+                'Profile information saved in this demo.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: green,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
+          const SizedBox(height: 20),
+
+          const Text(
+            'Privacy: Your phone number must not be shown '
+            'to the other party. Masked calling and messaging '
+            'after ride acceptance require backend integration.',
+            style: TextStyle(color: Colors.black54),
+          ),
+        ],
+      ),
+    );
+  }
+}
