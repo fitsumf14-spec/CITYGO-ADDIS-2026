@@ -603,6 +603,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
 // CITY GO ADDIS — SERVICE CATEGORY PAGE
 // ------------------------------------------------------------
 
+
 class CityGoServiceCategoryPage extends StatelessWidget {
   final String service;
 
@@ -705,8 +706,115 @@ class CityGoServiceCategoryPage extends StatelessWidget {
       case 'People Transport':
         return Icons.groups;
       default:
-        return Icons.car_rental;
+        return Icons.directions_car;
     }
+  }
+
+  String photoKeyword(String item) {
+    switch (item) {
+      case 'Excavator':
+        return 'excavator,construction';
+      case 'Bulldozer':
+        return 'bulldozer,construction';
+      case 'Wheel Loader':
+        return 'wheel-loader,construction';
+      case 'Grader':
+        return 'motor-grader,construction';
+      case 'Backhoe Loader':
+        return 'backhoe-loader,construction';
+      case 'Road Roller':
+        return 'road-roller,construction';
+      case 'Crane':
+        return 'construction-crane';
+      case 'Forklift':
+        return 'forklift,warehouse';
+      case 'Tractor':
+        return 'farm-tractor';
+      case 'Combine Harvester':
+        return 'combine-harvester,farm';
+      case 'Generator':
+        return 'industrial-generator';
+      case 'Air Compressor':
+        return 'industrial-air-compressor';
+      case 'Concrete Pump':
+        return 'concrete-pump,construction';
+      case 'Water Tanker':
+        return 'water-tanker-truck';
+      case 'Drilling Machine':
+        return 'drilling-machine,construction';
+      case 'Tipper / Dump Truck':
+        return 'dump-truck,construction';
+      case 'Flatbed':
+        return 'flatbed-truck';
+      case 'Trailer':
+        return 'semi-trailer-truck';
+      case 'Container Truck':
+        return 'container-truck';
+      case 'Fuel Tanker':
+        return 'fuel-tanker-truck';
+      case 'Concrete Mixer':
+        return 'concrete-mixer-truck';
+      case 'Lowbed':
+        return 'lowboy-trailer-truck';
+      case 'Refrigerated Truck':
+        return 'refrigerated-truck';
+      case 'Sedan':
+        return 'sedan-car';
+      case 'SUV':
+        return 'SUV-car';
+      case '4x4':
+        return '4x4-offroad';
+      case 'Pickup':
+        return 'pickup-truck';
+      case 'Van':
+        return 'passenger-van';
+      case 'Minibus':
+        return 'minibus';
+      case 'Small Cargo':
+        return 'small-cargo-van';
+      case 'Large Cargo':
+        return 'large-cargo-truck';
+      default:
+        return 'transport-vehicle';
+    }
+  }
+
+  Widget servicePhoto(String item) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Image.network(
+        'https://loremflickr.com/640/480/${photoKeyword(item)}',
+        width: 105,
+        height: 95,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, progress) {
+          if (progress == null) return child;
+
+          return Container(
+            width: 105,
+            height: 95,
+            color: bg,
+            alignment: Alignment.center,
+            child: const CircularProgressIndicator(
+              strokeWidth: 2,
+            ),
+          );
+        },
+        errorBuilder: (context, error, stackTrace) {
+          return Container(
+            width: 105,
+            height: 95,
+            color: bg,
+            alignment: Alignment.center,
+            child: Icon(
+              serviceIcon,
+              size: 42,
+              color: brightBlue,
+            ),
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -777,43 +885,66 @@ class CityGoServiceCategoryPage extends StatelessWidget {
           ...serviceItems.map((item) {
             return Card(
               color: Colors.white,
-              elevation: 1,
-              margin: const EdgeInsets.only(bottom: 10),
+              elevation: 2,
+              margin: const EdgeInsets.only(bottom: 12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
               ),
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: brightBlue.withValues(alpha: 0.12),
-                  child: Icon(
-                    serviceIcon,
-                    color: brightBlue,
-                  ),
-                ),
-                title: Text(
-                  item,
-                  style: const TextStyle(
-                    color: navy,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                subtitle: const Text('View details and booking options'),
-                trailing: const Icon(
-                  Icons.arrow_forward_ios,
-                  size: 17,
-                  color: navy,
-                ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
                 onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => CityGoServiceItemPage(
+                      builder: (context) =>
+                          CityGoServiceItemPage(
                         service: service,
                         item: item,
                       ),
                     ),
                   );
                 },
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Row(
+                    children: [
+                      servicePhoto(item),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item,
+                              style: const TextStyle(
+                                color: navy,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 7),
+                            const Text(
+                              'View details and booking options',
+                              style: TextStyle(
+                                color: Colors.black54,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 7),
+                            const Text(
+                              'Explore  >',
+                              style: TextStyle(
+                                color: brightBlue,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             );
           }),
@@ -822,6 +953,7 @@ class CityGoServiceCategoryPage extends StatelessWidget {
     );
   }
 }
+
 
 // ------------------------------------------------------------
 // CITY GO ADDIS — SERVICE ITEM DETAIL PAGE
