@@ -383,8 +383,61 @@ class _serviceLabel extends StatelessWidget {
 // CITY GO — INTRODUCTION
 // ============================================================
 
+
 class CityGoIntroPage extends StatelessWidget {
   const CityGoIntroPage({super.key});
+
+  void openService(BuildContext context, String? service) {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => CityGoHomeEntry(
+          initialService: service,
+        ),
+      ),
+    );
+  }
+
+  Widget serviceButton(
+    BuildContext context,
+    String title,
+    IconData icon,
+  ) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(15),
+      onTap: () => openService(context, title),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          vertical: 13,
+          horizontal: 8,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(
+            color: gold.withValues(alpha: 0.65),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: gold, size: 29),
+            const SizedBox(height: 7),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: white,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -403,97 +456,152 @@ class CityGoIntroPage extends StatelessWidget {
           ),
         ),
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(22),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                const Spacer(),
+                const SizedBox(height: 15),
+
                 Container(
-                  padding: const EdgeInsets.all(28),
+                  padding: const EdgeInsets.all(19),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(35),
-                    border: Border.all(
-                      color: gold,
-                      width: 2,
-                    ),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: gold, width: 2),
                   ),
                   child: const Icon(
-                    Icons.local_taxi,
-                    size: 100,
+                    Icons.directions_car,
+                    size: 65,
                     color: gold,
                   ),
                 ),
-                const SizedBox(height: 30),
+
+                const SizedBox(height: 18),
+
                 const Text(
                   'CITY GO ADDIS',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: white,
-                    fontSize: 36,
+                    fontSize: 30,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 2,
                   ),
                 ),
-                const SizedBox(height: 14),
+
+                const SizedBox(height: 8),
+
                 const Text(
-                  'Your trusted city transportation service.',
+                  'Your City. Your Journey.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: white,
+                    fontSize: 15,
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                const Text(
+                  'FAST  •  SAFE  •  CONVENIENT',
+                  style: TextStyle(
+                    color: gold,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                    fontSize: 12,
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                const Text(
+                  'CHOOSE YOUR SERVICE',
+                  style: TextStyle(
+                    color: white,
                     fontSize: 17,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
-                const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: gold.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: gold),
-                  ),
-                  child: const Text(
-                    'FAST  •  SAFE  •  CONVENIENT',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: gold,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
+
+                const SizedBox(height: 14),
+
+                GridView.count(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 11,
+                  mainAxisSpacing: 11,
+                  childAspectRatio: 1.65,
+                  children: [
+                    serviceButton(
+                      context,
+                      'CITY GO',
+                      Icons.directions_car,
                     ),
-                  ),
+                    serviceButton(
+                      context,
+                      'Minibus',
+                      Icons.airport_shuttle,
+                    ),
+                    serviceButton(
+                      context,
+                      'Shared Ride',
+                      Icons.people_alt,
+                    ),
+                    serviceButton(
+                      context,
+                      'People Transport',
+                      Icons.groups,
+                    ),
+                    serviceButton(
+                      context,
+                      'Light Vehicles',
+                      Icons.directions_car_filled,
+                    ),
+                    serviceButton(
+                      context,
+                      'Cargo Transport',
+                      Icons.local_shipping,
+                    ),
+                    serviceButton(
+                      context,
+                      'Machinery Rental',
+                      Icons.precision_manufacturing,
+                    ),
+                    serviceButton(
+                      context,
+                      'Heavy Truck Rental',
+                      Icons.fire_truck,
+                    ),
+                  ],
                 ),
-                const Spacer(),
+
+                const SizedBox(height: 20),
+
                 SizedBox(
                   width: double.infinity,
-                  height: 58,
+                  height: 55,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: gold,
                       foregroundColor: navy,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(17),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
-                    onPressed: () {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (_) => const CityGoHomeEntry(),
-                        ),
-                      );
-                    },
+                    onPressed: () => openService(context, null),
                     child: const Text(
-                      'EXPLORE SERVICES  →',
+                      'EXPLORE ALL SERVICES  →',
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
-                        fontSize: 16,
+                        fontSize: 15,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+
+                const SizedBox(height: 18),
+
                 const Text(
                   'ADDIS ABABA • ETHIOPIA',
                   style: TextStyle(
@@ -502,6 +610,8 @@ class CityGoIntroPage extends StatelessWidget {
                     fontSize: 11,
                   ),
                 ),
+
+                const SizedBox(height: 10),
               ],
             ),
           ),
@@ -510,6 +620,7 @@ class CityGoIntroPage extends StatelessWidget {
     );
   }
 }
+
 
 // ============================================================
 // PART 2 — CITY GO ADDIS MAIN HOME
