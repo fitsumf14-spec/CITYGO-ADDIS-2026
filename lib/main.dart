@@ -1475,32 +1475,7 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     });
   }
 
-  void completeTrip() {
-    if (rideStatus != 'Trip started') return;
-
-    setState(() {
-      rideStatus = 'Trip completed';
-      hasRideRequest = false;
-    });
-
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Trip Completed'),
-        content: const Text(
-          'Please submit your star rating and written feedback.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-            },
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
+  
 
   void cancelRide() {
     setState(() {
@@ -1509,6 +1484,118 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
       tripPin = '';
     });
   }
+Future<void> completeTrip() async {
+  if (rideStatus != 'Trip started') return;
+
+  setState(() {
+    rideStatus = 'Trip completed';
+    hasRideRequest = false;
+  });
+
+  int rating = 0;
+  final feedbackController = TextEditingController();
+
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) {
+      return StatefulBuilder(
+        builder: (context, updateDialog) {
+          return AlertDialog(
+            title: const Text('Trip Completed ⭐'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    isDriver
+                        ? 'Rate your passenger'
+                        : 'Rate your driver',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (index) {
+                      return IconButton(
+                        onPressed: () {
+                          updateDialog(() {
+                            rating = index + 1;
+                          });
+                        },
+                        icon: Icon(
+                          index < rating
+                              ? Icons.star
+                              : Icons.star_border,
+                          color: Colors.amber,
+                          size: 32,
+                        ),
+                      );
+                    }),
+                  ),
+
+                  Text('$rating / 5 Stars'),
+
+                  const SizedBox(height: 15),
+
+                  TextField(
+                    controller: feedbackController,
+                    maxLines: 4,
+                    decoration: const InputDecoration(
+                      labelText: 'Written Feedback',
+                      hintText: 'Write your review here...',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              ElevatedButton(
+                onPressed: () {
+                  if (rating == 0 ||
+                      feedbackController.text.trim().isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Please select stars and write feedback.',
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+
+                  final review = feedbackController.text.trim();
+
+                  // Local demo review submission
+                  debugPrint('Reviewer isDriver: $isDriver');
+                  debugPrint('Rating: $rating / 5');
+                  debugPrint('Review: $review');
+
+                  Navigator.pop(dialogContext);
+
+                  ScaffoldMessenger.of(this.context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Thank you for your review!'),
+                    ),
+                  );
+                },
+                child: const Text('Submit Review'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+
+  feedbackController.dispose();
+}
+
 
   Widget locationField({
     required String title,
