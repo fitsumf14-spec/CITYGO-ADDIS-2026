@@ -713,112 +713,77 @@ class CityGoServiceCategoryPage extends StatelessWidget {
     }
   }
 
-  String photoKeyword(String item) {
-    switch (item) {
-      case 'Excavator':
-        return 'excavator,construction';
-      case 'Bulldozer':
-        return 'bulldozer,construction';
-      case 'Wheel Loader':
-        return 'wheel-loader,construction';
-      case 'Grader':
-        return 'motor-grader,construction';
-      case 'Backhoe Loader':
-        return 'backhoe-loader,construction';
-      case 'Road Roller':
-        return 'road-roller,construction';
-      case 'Crane':
-        return 'construction-crane';
-      case 'Forklift':
-        return 'forklift,warehouse';
-      case 'Tractor':
-        return 'farm-tractor';
-      case 'Combine Harvester':
-        return 'combine-harvester,farm';
-      case 'Generator':
-        return 'industrial-generator';
-      case 'Air Compressor':
-        return 'industrial-air-compressor';
-      case 'Concrete Pump':
-        return 'concrete-pump,construction';
-      case 'Water Tanker':
-        return 'water-tanker-truck';
-      case 'Drilling Machine':
-        return 'drilling-machine,construction';
-      case 'Tipper / Dump Truck':
-        return 'dump-truck,construction';
-      case 'Flatbed':
-        return 'flatbed-truck';
-      case 'Trailer':
-        return 'semi-trailer-truck';
-      case 'Container Truck':
-        return 'container-truck';
-      case 'Fuel Tanker':
-        return 'fuel-tanker-truck';
-      case 'Concrete Mixer':
-        return 'concrete-mixer-truck';
-      case 'Lowbed':
-        return 'lowboy-trailer-truck';
-      case 'Refrigerated Truck':
-        return 'refrigerated-truck';
-      case 'Sedan':
-        return 'sedan-car';
-      case 'SUV':
-        return 'SUV-car';
-      case '4x4':
-        return '4x4-offroad';
-      case 'Pickup':
-        return 'pickup-truck';
-      case 'Van':
-        return 'passenger-van';
-      case 'Minibus':
-        return 'minibus';
-      case 'Small Cargo':
-        return 'small-cargo-van';
-      case 'Large Cargo':
-        return 'large-cargo-truck';
-      default:
-        return 'transport-vehicle';
-    }
-  }
+  
+String serviceImagePath(String item) {
+  const images = <String, String>{
+    // Machinery
+    'Excavator': 'assets/images/excavator.jpg',
+    'Bulldozer': 'assets/images/bulldozer.jpg',
+    'Wheel Loader': 'assets/images/Wheel Loader.jpg',
+    'Grader': 'assets/images/grader.jpg',
+    'Backhoe Loader': 'assets/images/backhoe_loader.jpg',
+    'Road Roller': 'assets/images/road_roller.jpg',
+    'Crane': 'assets/images/crane.jpg',
+    'Forklift': 'assets/images/forklift.jpg',
+    'Tractor': 'assets/images/tractor.jpg',
+    'Combine Harvester': 'assets/images/combine_harvester.jpg',
+    'Generator': 'assets/images/generator.jpg',
+    'Air Compressor': 'assets/images/air_compressor.jpg',
+    'Concrete Pump': 'assets/images/concrete_pump.jpg',
+    'Water Tanker': 'assets/images/water_tanker.jpg',
+    'Drilling Machine': 'assets/images/drilling_machine.jpg',
 
-  Widget servicePhoto(String item) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Image.network(
-        'https://loremflickr.com/640/480/${photoKeyword(item)}',
-        width: 105,
-        height: 95,
-        fit: BoxFit.cover,
-        loadingBuilder: (context, child, progress) {
-          if (progress == null) return child;
+    // Heavy Trucks
+    'Tipper / Dump Truck': 'assets/images/tipper_truck.jpg',
+    'Flatbed': 'assets/images/flatbed_truck.jpg',
+    'Trailer': 'assets/images/trailer_truck.jpg',
+    'Container Truck': 'assets/images/container_truck.jpg',
+    'Fuel Tanker': 'assets/images/fuel_tanker.jpg',
+    'Concrete Mixer': 'assets/images/concrete_mixer.jpg',
+    'Lowbed': 'assets/images/lowbed_truck.jpg',
+    'Refrigerated Truck': 'assets/images/refrigerated_truck.jpg',
 
-          return Container(
-            width: 105,
-            height: 95,
-            color: bg,
-            alignment: Alignment.center,
-            child: const CircularProgressIndicator(
-              strokeWidth: 2,
-            ),
-          );
-        },
-        errorBuilder: (context, error, stackTrace) {
-          return Container(
-            width: 105,
-            height: 95,
-            color: bg,
-            alignment: Alignment.center,
-            child: Icon(
-              serviceIcon,
-              size: 42,
-              color: brightBlue,
-            ),
-          );
-        },
-      ),
-    );
-  }
+    // Light Vehicles
+    'Sedan': 'assets/images/sedan.jpg',
+    'SUV': 'assets/images/suv.jpg',
+    '4x4': 'assets/images/4×4.jpg',
+    '4×4': 'assets/images/4×4.jpg',
+    'Pickup': 'assets/images/pickup.jpg',
+    'Van': 'assets/images/van.jpg',
+    'Minibus': 'assets/images/minibus.jpg',
+
+    // Cargo
+    'Small Cargo': 'assets/images/small_cargo.jpg',
+    'Large Cargo': 'assets/images/large_cargo.jpg',
+  };
+
+  return images[item] ?? 'assets/images/addis_modern.png';
+}
+
+Widget servicePhoto(String item) {
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(12),
+    child: Image.asset(
+      serviceImagePath(item),
+      width: 105,
+      height: 95,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        return Container(
+          width: 105,
+          height: 95,
+          color: const Color(0xFFE8EDF5),
+          child: const Icon(
+            Icons.image_not_supported,
+            size: 32,
+            color: Color(0xFF14213D),
+          ),
+        );
+      },
+    ),
+  );
+}
+
 
   @override
   Widget build(BuildContext context) {
