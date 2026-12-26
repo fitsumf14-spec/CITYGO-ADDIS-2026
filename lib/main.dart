@@ -1161,3 +1161,548 @@ class _CityGoServiceItemPageState
     );
   }
 }
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — RIDE BOOKING PAGE
+// ------------------------------------------------------------
+
+class CityGoRidePage extends StatefulWidget {
+  const CityGoRidePage({super.key});
+
+  @override
+  State<CityGoRidePage> createState() =>
+      _CityGoRidePageState();
+}
+
+class _CityGoRidePageState extends State<CityGoRidePage> {
+  bool isDriver = false;
+  bool isOnline = false;
+  bool hasRideRequest = false;
+
+  String pickup = '';
+  String destination = '';
+
+  String rideStatus = 'No active trip';
+  String tripPin = '';
+
+  final TextEditingController fareController =
+      TextEditingController(text: '200');
+
+  double get fare {
+    return double.tryParse(fareController.text) ?? 200;
+  }
+
+  double get commission => fare * 0.05;
+
+  double get driverReceives => fare - commission;
+
+  @override
+  void dispose() {
+    fareController.dispose();
+    super.dispose();
+  }
+
+  Future<void> chooseRideLocation({
+    required bool isPickup,
+  }) async {
+    final controller = TextEditingController(
+      text: isPickup ? pickup : destination,
+    );
+
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          isPickup
+              ? 'Choose Pickup Location'
+              : 'Choose Destination',
+        ),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            hintText: 'Enter location',
+            prefixIcon: Icon(Icons.location_on),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(
+              dialogContext,
+              controller.text.trim(),
+            ),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || result == null || result.isEmpty) return;
+
+    setState(() {
+      if (isPickup) {
+        pickup = result;
+      } else {
+        destination = result;
+      }
+    });
+  }
+
+  Future<void> bookAdvanceRide() async {
+    final now = DateTime.now();
+
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 4)),
+    );
+
+    if (!mounted || selected == null) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Advance booking selected: '
+          '${selected.day}/${selected.month}/${selected.year}. '
+          'Online booking backend is pending.',
+        ),
+      ),
+    );
+  }
+
+  void requestRide() {
+    if (pickup.isEmpty || destination.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please select pickup and destination.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (fare <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter a valid fare.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      hasRideRequest = true;
+      rideStatus = 'Ride requested';
+      tripPin = (1000 + Random().nextInt(9000)).toString();
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Ride request created in local demo.',
+        ),
+      ),
+    );
+  }
+
+  void acceptRide() {
+    if (!isDriver || !isOnline || !hasRideRequest) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'You must be online and have an available ride request.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      rideStatus = 'Accepted';
+    });
+  }
+
+  void markArrived() {
+    if (rideStatus != 'Accepted') return;
+
+    setState(() {
+      rideStatus = 'Driver arrived';
+    });
+  }
+
+  void startTrip() {
+    if (rideStatus != 'Driver arrived') return;
+
+    setState(() {
+      rideStatus = 'Trip started';
+    });
+  }
+
+  void completeTrip() {
+    if (rideStatus != 'Trip started') return;
+
+    setState(() {
+      rideStatus = 'Trip completed';
+      hasRideRequest = false;
+    });
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Trip Completed'),
+        content: const Text(
+          'Please submit your star rating and written feedback.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+            },
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void cancelRide() {
+    setState(() {
+      rideStatus = 'Cancelled';
+      hasRideRequest = false;
+      tripPin = '';
+    });
+  }
+
+  Widget locationField({
+    required String title,
+    required String value,
+    required VoidCallback onTap,
+    required IconData icon,
+  }) {
+    return Card(
+      color: Colors.white,
+      child: ListTile(
+        leading: Icon(icon, color: brightBlue),
+        title: Text(
+          value.isEmpty ? title : value,
+          style: const TextStyle(
+            color: navy,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+
+  Widget fareInformation() {
+    return Card(
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Fare Information',
+              style: TextStyle(
+                color: navy,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: fareController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Fare (ETB)',
+                prefixIcon: Icon(Icons.payments),
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            _rideFareRow('Total Fare', fare),
+            _rideFareRow('5% Service Commission', commission),
+            const Divider(),
+            _rideFareRow(
+              'Driver Receives',
+              driverReceives,
+              bold: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _rideFareRow(
+    String label,
+    double amount, {
+    bool bold = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: navy,
+                fontWeight:
+                    bold ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+          ),
+          Text(
+            '${amount.toStringAsFixed(2)} ETB',
+            style: TextStyle(
+              color: navy,
+              fontWeight:
+                  bold ? FontWeight.bold : FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget rideStatusCard() {
+    return Card(
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Trip Status',
+              style: TextStyle(
+                color: navy,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              rideStatus,
+              style: const TextStyle(
+                color: brightBlue,
+                fontWeight: FontWeight.bold,
+                fontSize: 17,
+              ),
+            ),
+            if (tripPin.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Trip PIN: $tripPin',
+                style: const TextStyle(
+                  color: navy,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            if (rideStatus == 'Ride requested' && isDriver)
+              ElevatedButton(
+                onPressed: acceptRide,
+                child: const Text('Accept Ride'),
+              ),
+            if (rideStatus == 'Accepted')
+              ElevatedButton(
+                onPressed: markArrived,
+                child: const Text('Mark Arrived'),
+              ),
+            if (rideStatus == 'Driver arrived')
+              ElevatedButton(
+                onPressed: startTrip,
+                child: const Text('Start Trip'),
+              ),
+            if (rideStatus == 'Trip started')
+              ElevatedButton(
+                onPressed: completeTrip,
+                child: const Text('Complete Trip'),
+              ),
+            if (hasRideRequest)
+              TextButton(
+                onPressed: cancelRide,
+                child: const Text('Cancel Ride'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: const Text('CITY GO Ride Booking'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: navy,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Row(
+              children: [
+                Icon(
+                  Icons.directions_car,
+                  color: gold,
+                  size: 38,
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'CITY GO\nRide smart. Travel safe.',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 19,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // PASSENGER / DRIVER MODE
+          Card(
+            color: Colors.white,
+            child: SwitchListTile(
+              title: Text(
+                isDriver ? 'Driver Mode' : 'Passenger Mode',
+                style: const TextStyle(
+                  color: navy,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: const Text(
+                'Switch between passenger and driver mode',
+              ),
+              value: isDriver,
+              activeThumbColor: brightBlue,
+              onChanged: (value) {
+                setState(() {
+                  isDriver = value;
+                  isOnline = false;
+                });
+              },
+            ),
+          ),
+
+          if (isDriver)
+            Card(
+              color: Colors.white,
+              child: SwitchListTile(
+                title: const Text('Driver Online'),
+                subtitle: Text(
+                  isOnline
+                      ? 'You are online'
+                      : 'You are offline',
+                ),
+                value: isOnline,
+                activeThumbColor: green,
+                onChanged: (value) {
+                  setState(() {
+                    isOnline = value;
+                  });
+                },
+              ),
+            ),
+
+          const SizedBox(height: 10),
+
+          locationField(
+            title: 'የመነሻ ቦታ ይምረጡ',
+            value: pickup,
+            icon: Icons.my_location,
+            onTap: () => chooseRideLocation(isPickup: true),
+          ),
+
+          locationField(
+            title: 'የመድረሻ ቦታ ይምረጡ',
+            value: destination,
+            icon: Icons.location_on,
+            onTap: () => chooseRideLocation(isPickup: false),
+          ),
+
+          const SizedBox(height: 12),
+
+          fareInformation(),
+
+          const SizedBox(height: 12),
+
+          if (!isDriver)
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: requestRide,
+                icon: const Icon(Icons.local_taxi),
+                label: const Text('ሲቲጎ መጥራት'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: brightBlue,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                  ),
+                ),
+              ),
+            ),
+
+          if (!isDriver)
+            OutlinedButton.icon(
+              onPressed: bookAdvanceRide,
+              icon: const Icon(Icons.calendar_month),
+              label: const Text('Advance Booking — 4 Days'),
+            ),
+
+          const SizedBox(height: 12),
+
+          rideStatusCard(),
+
+          const SizedBox(height: 20),
+
+          const Text(
+            'Safety and Privacy',
+            style: TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          const Text(
+            'Passenger and driver contact details must remain private. '
+            'Masked calling and messaging become available only after '
+            'ride acceptance and stop when the trip is completed. '
+            'This relay connection requires backend integration.',
+            style: TextStyle(
+              color: Colors.black54,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
