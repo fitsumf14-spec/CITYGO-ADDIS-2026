@@ -3495,3 +3495,200 @@ class _CityGoNotificationCenterState
     );
   }
 }
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — APP LANGUAGE FOUNDATION
+// ------------------------------------------------------------
+
+class CityGoLanguage {
+  static String currentLanguage = 'English';
+
+  static const Map<String, Map<String, String>> translations = {
+    'English': {
+      'home': 'Home',
+      'calendar': 'Calendar',
+      'history': 'History',
+      'safety': 'Safety',
+      'profile': 'Profile',
+      'choose_service': 'Choose Your Service',
+      'machinery': 'Machinery',
+      'heavy_trucks': 'Heavy Trucks',
+      'light_vehicles': 'Light Vehicles',
+      'cargo': 'Cargo',
+      'pickup': 'Choose Pickup Location',
+      'destination': 'Choose Destination',
+      'call_city_go': 'Call CITY GO',
+      'passenger': 'Passenger',
+      'driver': 'Driver',
+      'notifications': 'Notifications',
+      'review': 'Trip Review',
+      'ethiopian_new_year': 'Happy Ethiopian New Year!',
+    },
+    'Amharic': {
+      'home': 'መነሻ',
+      'calendar': 'ቀን መቁጠሪያ',
+      'history': 'ታሪክ',
+      'safety': 'ደህንነት',
+      'profile': 'መገለጫ',
+      'choose_service': 'አገልግሎት ይምረጡ',
+      'machinery': 'ማሽነሪ',
+      'heavy_trucks': 'ከባድ ትራኮች',
+      'light_vehicles': 'ቀላል ተሽከርካሪዎች',
+      'cargo': 'ካርጎ',
+      'pickup': 'የመነሻ ቦታ ይምረጡ',
+      'destination': 'የመድረሻ ቦታ ይምረጡ',
+      'call_city_go': 'ሲቲጎ መጥራት',
+      'passenger': 'ተሳፋሪ',
+      'driver': 'ሹፌር',
+      'notifications': 'ማሳወቂያዎች',
+      'review': 'የጉዞ ግምገማ',
+      'ethiopian_new_year': 'እንኳን አደረሳችሁ!',
+    },
+  };
+
+  static String text(String key) {
+    return translations[currentLanguage]?[key] ??
+        translations['English']?[key] ??
+        key;
+  }
+
+  static void changeLanguage(String language) {
+    if (translations.containsKey(language)) {
+      currentLanguage = language;
+    }
+  }
+}
+
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — LANGUAGE SETTINGS PAGE
+// ------------------------------------------------------------
+
+class CityGoLanguagePage extends StatefulWidget {
+  const CityGoLanguagePage({super.key});
+
+  @override
+  State<CityGoLanguagePage> createState() =>
+      _CityGoLanguagePageState();
+}
+
+class _CityGoLanguagePageState extends State<CityGoLanguagePage> {
+  String language = CityGoLanguage.currentLanguage;
+
+  void selectLanguage(String value) {
+    setState(() {
+      language = value;
+      CityGoLanguage.changeLanguage(value);
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          value == 'Amharic'
+              ? 'ቋንቋው ወደ አማርኛ ተቀይሯል።'
+              : 'Language changed to English.',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: const Text('Language / ቋንቋ'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Icon(
+              Icons.language,
+              color: brightBlue,
+              size: 65,
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Choose Your Language',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: navy,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 25),
+            RadioListTile<String>(
+              value: 'English',
+              groupValue: language,
+              title: const Text('English'),
+              onChanged: (value) {
+                if (value != null) selectLanguage(value);
+              },
+            ),
+            RadioListTile<String>(
+              value: 'Amharic',
+              groupValue: language,
+              title: const Text('አማርኛ'),
+              onChanged: (value) {
+                if (value != null) selectLanguage(value);
+              },
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'The language selection foundation is ready. '
+              'Connecting every screen and saving the preference '
+              'between app launches requires further integration.',
+              style: TextStyle(color: Colors.black54),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — TRIP MESSAGE FOUNDATION
+// ------------------------------------------------------------
+
+class CityGoTripMessages {
+  static String accepted(bool amharic) {
+    return amharic
+        ? 'ጉዞዎ ተቀባይነት አግኝቷል።'
+        : 'Your trip has been accepted.';
+  }
+
+  static String driverArrived(bool amharic) {
+    return amharic
+        ? 'ሹፌሩ ደርሷል።'
+        : 'Your driver has arrived.';
+  }
+
+  static String tripStarted(bool amharic) {
+    return amharic
+        ? 'ጉዞዎ ተጀምሯል።'
+        : 'Your trip has started.';
+  }
+
+  static String tripCompleted(bool amharic) {
+    return amharic
+        ? 'ጉዞዎ ተጠናቋል።'
+        : 'Your trip has been completed.';
+  }
+
+  static String destinationReached(bool amharic) {
+    return amharic
+        ? 'መድረሻዎ ደርሰዋል።'
+        : 'You have reached your destination.';
+  }
+
+  static String newYearGreeting() {
+    return 'እንኳን አደረሳችሁ!';
+  }
+}
