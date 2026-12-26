@@ -1706,3 +1706,551 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     );
   }
 }
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — ETHIOPIAN CALENDAR
+// ------------------------------------------------------------
+
+class CityGoCalendarPage extends StatefulWidget {
+  const CityGoCalendarPage({super.key});
+
+  @override
+  State<CityGoCalendarPage> createState() =>
+      _CityGoCalendarPageState();
+}
+
+class _CityGoCalendarPageState
+    extends State<CityGoCalendarPage> {
+  DateTime selectedDate = DateTime.now();
+
+  static const List<String> ethiopianMonths = [
+    'መስከረም',
+    'ጥቅምት',
+    'ኅዳር',
+    'ታኅሣሥ',
+    'ጥር',
+    'የካቲት',
+    'መጋቢት',
+    'ሚያዝያ',
+    'ግንቦት',
+    'ሰኔ',
+    'ሐምሌ',
+    'ነሐሴ',
+    'ጳጉሜ',
+  ];
+
+  static const List<String> gregorianMonths = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  bool isGregorianLeapYear(int year) {
+    return year % 400 == 0 ||
+        (year % 4 == 0 && year % 100 != 0);
+  }
+
+  DateTime ethiopianNewYear(int year) {
+    final day = isGregorianLeapYear(year + 1) ? 12 : 11;
+    return DateTime(year, 9, day);
+  }
+
+  Map<String, int> convertToEthiopian(DateTime date) {
+    final currentDate = DateTime(
+      date.year,
+      date.month,
+      date.day,
+    );
+
+    int year;
+    DateTime newYear;
+
+    final thisYearNewYear = ethiopianNewYear(date.year);
+
+    if (!currentDate.isBefore(thisYearNewYear)) {
+      year = date.year - 7;
+      newYear = thisYearNewYear;
+    } else {
+      year = date.year - 8;
+      newYear = ethiopianNewYear(date.year - 1);
+    }
+
+    final difference = currentDate.difference(newYear).inDays;
+
+    final month = difference ~/ 30 + 1;
+    final day = difference % 30 + 1;
+
+    return {
+      'year': year,
+      'month': month,
+      'day': day,
+    };
+  }
+
+  String get ethiopianDateText {
+    final result = convertToEthiopian(selectedDate);
+
+    final monthNumber = result['month']!;
+    final monthName =
+        ethiopianMonths[monthNumber.clamp(1, 13) - 1];
+
+    return '$monthName ${result['day']}, ${result['year']}';
+  }
+
+  String get gregorianDateText {
+    return '${selectedDate.day} '
+        '${gregorianMonths[selectedDate.month - 1]} '
+        '${selectedDate.year}';
+  }
+
+  Future<void> selectDate() async {
+    final result = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+
+    if (result != null) {
+      setState(() {
+        selectedDate = result;
+      });
+    }
+  }
+
+  Widget calendarDateCard({
+    required String title,
+    required String value,
+    required IconData icon,
+  }) {
+    return Card(
+      color: Colors.white,
+      child: ListTile(
+        leading: Icon(
+          icon,
+          color: brightBlue,
+          size: 29,
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: Colors.black54,
+          ),
+        ),
+        subtitle: Text(
+          value,
+          style: const TextStyle(
+            color: navy,
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget holidayTile(
+    String name,
+    String description,
+    IconData icon,
+  ) {
+    return Card(
+      color: Colors.white,
+      child: ListTile(
+        leading: Icon(icon, color: gold),
+        title: Text(
+          name,
+          style: const TextStyle(
+            color: navy,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        subtitle: Text(description),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currentEthiopianDate =
+        convertToEthiopian(DateTime.now());
+
+    final isNewYearPeriod =
+        currentEthiopianDate['month'] == 13 &&
+        currentEthiopianDate['day']! >= 4 &&
+        currentEthiopianDate['day']! <= 6;
+
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: const Text('Calendar'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [navy, brightBlue],
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'CITY GO ADDIS',
+                  style: TextStyle(
+                    color: gold,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 22,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Ethiopian Calendar',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 5),
+                Text(
+                  'የኢትዮጵያ የቀን መቁጠሪያ',
+                  style: TextStyle(
+                    color: Colors.white70,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          if (isNewYearPeriod)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: gold.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: const Text(
+                'እንኳን አደረሳችሁ! 🎉\n'
+                'መልካም አዲስ ዓመት!',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: navy,
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
+          const SizedBox(height: 12),
+
+          calendarDateCard(
+            title: 'የኢትዮጵያ ቀን',
+            value: ethiopianDateText,
+            icon: Icons.calendar_month,
+          ),
+
+          calendarDateCard(
+            title: 'Gregorian Date',
+            value: gregorianDateText,
+            icon: Icons.date_range,
+          ),
+
+          const SizedBox(height: 12),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: selectDate,
+              icon: const Icon(Icons.edit_calendar),
+              label: const Text('Choose Date / ቀን ይምረጡ'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: brightBlue,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(15),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          const Text(
+            'Ethiopian Months',
+            style: TextStyle(
+              color: navy,
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          ...ethiopianMonths.asMap().entries.map((entry) {
+            return Card(
+              color: Colors.white,
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor:
+                      brightBlue.withValues(alpha: 0.12),
+                  child: Text(
+                    '${entry.key + 1}',
+                    style: const TextStyle(
+                      color: navy,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                title: Text(
+                  entry.value,
+                  style: const TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: Text(
+                  entry.key == 12
+                      ? '5 or 6 days'
+                      : '30 days',
+                ),
+              ),
+            );
+          }),
+
+          const SizedBox(height: 22),
+
+          const Text(
+            'Important Holidays',
+            style: TextStyle(
+              color: navy,
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          holidayTile(
+            'እንቁጣጣሽ',
+            'Ethiopian New Year',
+            Icons.celebration,
+          ),
+
+          holidayTile(
+            'መስቀል',
+            'Meskel Celebration',
+            Icons.emoji_events,
+          ),
+
+          holidayTile(
+            'ገና',
+            'Ethiopian Christmas',
+            Icons.church,
+          ),
+
+          holidayTile(
+            'ጥምቀት',
+            'Timkat Celebration',
+            Icons.water_drop,
+          ),
+
+          holidayTile(
+            'ፋሲካ',
+            'Ethiopian Easter — movable date',
+            Icons.celebration,
+          ),
+
+          const SizedBox(height: 18),
+
+          const Text(
+            'Other Calendar Systems',
+            style: TextStyle(
+              color: navy,
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          Card(
+            color: Colors.white,
+            child: const ListTile(
+              leading: Icon(
+                Icons.nightlight_round,
+                color: brightBlue,
+              ),
+              title: Text('Hijri / Islamic Calendar'),
+              subtitle: Text(
+                'Lunar calendar support and moon-sighting '
+                'adjustment are pending.',
+              ),
+            ),
+          ),
+
+          const Card(
+            color: Colors.white,
+            child: ListTile(
+              leading: Icon(
+                Icons.notifications_active,
+                color: gold,
+              ),
+              title: Text('Holiday Notifications'),
+              subtitle: Text(
+                'Holiday reminders one day before and during '
+                'the holiday require notification integration.',
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          const Text(
+            'Calendar accuracy note: Ethiopian date conversion '
+            'in this UI is an initial calculation. Official '
+            'holiday datasets, Orthodox movable holidays and '
+            'Hijri moon-sighting adjustments still require '
+            'verification and integration.',
+            style: TextStyle(
+              color: Colors.black54,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — RIDE HISTORY PAGE
+// ------------------------------------------------------------
+
+class CityGoHistoryPage extends StatelessWidget {
+  const CityGoHistoryPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: const Text('Ride History'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: navy,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'CITY GO ADDIS',
+                  style: TextStyle(
+                    color: gold,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 22,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Your Trips',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 5),
+                Text(
+                  'የጉዞ ታሪክዎ',
+                  style: TextStyle(
+                    color: Colors.white70,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          Container(
+            padding: const EdgeInsets.all(25),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              children: [
+                Icon(
+                  Icons.history,
+                  size: 65,
+                  color: brightBlue,
+                ),
+                SizedBox(height: 14),
+                Text(
+                  'No Trips Yet',
+                  style: TextStyle(
+                    color: navy,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Your completed and cancelled trips '
+                  'will appear here.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.black54,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'የተጠናቀቁና የተሰረዙ ጉዞዎችዎ '
+                  'እዚህ ይታያሉ።',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.black54,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          const Card(
+            color: Colors.white,
+            child: ListTile(
+              leading: Icon(
+                Icons.info_outline,
+                color: brightBlue,
+              ),
+              title: Text('History Storage'),
+              subtitle: Text(
+                'This screen is currently a UI foundation. '
+                'Ride history storage and retrieval require '
+                'backend integration.',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
