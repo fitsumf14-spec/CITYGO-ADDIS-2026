@@ -8,7 +8,7 @@ void main() {
 }
 
 // ============================================================
-// CITY GO ADDIS — BLUE & GOLD PREMIUM DESIGN SYSTEM
+// CITY GO ADDIS — MODERN PREMIUM BLUE & GOLD DESIGN
 // ============================================================
 
 const Color navy = Color(0xFF082B70);
@@ -79,6 +79,304 @@ class CityGoAddisApp extends StatelessWidget {
   }
 }
 
+// ============================================================
+// CITY GO ADDIS — PREMIUM WELCOME SCREEN
+// ============================================================
+
+class WelcomePage extends StatelessWidget {
+  const WelcomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: navy,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFF0864E8),
+                      Color(0xFF082B70),
+                      Color(0xFF04132F),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            Positioned(
+              top: 35,
+              right: -55,
+              child: Container(
+                width: 190,
+                height: 190,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: gold.withValues(alpha: 0.08),
+                ),
+              ),
+            ),
+
+            Positioned(
+              bottom: 80,
+              left: -60,
+              child: Container(
+                width: 210,
+                height: 210,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: white.withValues(alpha: 0.05),
+                ),
+              ),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 22,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const SizedBox(height: 8),
+
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 105,
+                            height: 105,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [gold, Color(0xFFFFE477)],
+                              ),
+                              borderRadius: BorderRadius.circular(32),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: gold.withValues(alpha: 0.25),
+                                  blurRadius: 25,
+                                  spreadRadius: 2,
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.location_city_rounded,
+                              color: navy,
+                              size: 62,
+                            ),
+                          ),
+
+                          const SizedBox(height: 30),
+
+                          const Text(
+                            'WELCOME TO',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: gold,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 4,
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'CITY GO ADDIS',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: white,
+                                fontSize: 36,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.5,
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 18),
+
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 22,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: gold,
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            child: const Text(
+                              'MODERN PREMIUM 🏆',
+                              style: TextStyle(
+                                color: navy,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1,
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 22),
+
+                          const Text(
+                            'Your City.\nYour Journey.\nYour Choice.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: white,
+                              fontSize: 23,
+                              height: 1.35,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+
+                          const SizedBox(height: 28),
+
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _serviceIcon(Icons.directions_car_rounded),
+                              const SizedBox(width: 12),
+                              _serviceIcon(Icons.local_shipping_rounded),
+                              const SizedBox(width: 12),
+                              _serviceIcon(Icons.construction_rounded),
+                              const SizedBox(width: 12),
+                              _serviceIcon(Icons.fire_truck_rounded),
+                            ],
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _serviceLabel('CITY GO'),
+                              SizedBox(width: 15),
+                              _serviceLabel('CARGO'),
+                              SizedBox(width: 15),
+                              _serviceLabel('MACHINERY'),
+                              SizedBox(width: 15),
+                              _serviceLabel('TRUCKS'),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: 60,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: gold,
+                        foregroundColor: navy,
+                        elevation: 6,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (_) => const CityGoIntroPage(),
+                          ),
+                        );
+                      },
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'GET STARTED',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                          SizedBox(width: 14),
+                          Icon(Icons.arrow_forward_rounded, size: 26),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  const Text(
+                    'ADDIS ABABA • ETHIOPIA',
+                    style: TextStyle(
+                      color: white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 2,
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static Widget _serviceIcon(IconData icon) {
+    return Container(
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0864E8), navy],
+        ),
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: gold,
+          width: 2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: gold.withValues(alpha: 0.12),
+            blurRadius: 12,
+          ),
+        ],
+      ),
+      child: Icon(
+        icon,
+        color: white,
+        size: 25,
+      ),
+    );
+  }
+}
+
+class _serviceLabel extends StatelessWidget {
+  final String label;
+
+  const _serviceLabel(this.label);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label,
+      style: const TextStyle(
+        color: white,
+        fontSize: 9,
+        fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+}
 // ============================================================
 // WELCOME SCREEN
 // ============================================================
