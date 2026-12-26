@@ -927,6 +927,7 @@ Widget servicePhoto(String item) {
 // CITY GO ADDIS — SERVICE ITEM DETAIL PAGE
 // ------------------------------------------------------------
 
+
 class CityGoServiceItemPage extends StatefulWidget {
   final String service;
   final String item;
@@ -953,8 +954,13 @@ class _CityGoServiceItemPageState
   final TextEditingController periodController =
       TextEditingController();
 
-  DateTime selectedDate = DateTime.now();
+  final ImagePicker imagePicker = ImagePicker();
 
+  XFile? selectedVideo;
+  VideoPlayerController? videoController;
+
+  bool isVideoLoading = false;
+  DateTime selectedDate = DateTime.now();
   bool withOperator = true;
 
   bool get requiresVideo =>
@@ -966,6 +972,7 @@ class _CityGoServiceItemPageState
     locationController.dispose();
     priceController.dispose();
     periodController.dispose();
+    videoController?.dispose();
     super.dispose();
   }
 
@@ -979,11 +986,125 @@ class _CityGoServiceItemPageState
       ),
     );
 
-    if (date != null) {
+    if (date != null && mounted) {
       setState(() {
         selectedDate = date;
       });
     }
+  }
+
+  Future<void> chooseVideo(ImageSource source) async {
+    if (isVideoLoading) return;
+
+    setState(() {
+      isVideoLoading = true;
+    });
+
+    try {
+      final XFile? video = await imagePicker.pickVideo(
+        source: source,
+        maxDuration: const Duration(seconds: 60),
+      );
+
+      if (video == null) {
+        if (mounted) {
+          setState(() {
+            isVideoLoading = false;
+          });
+        }
+        return;
+      }
+
+      // Web uses the browser video URL.
+      // Android/iOS uses the local video file.
+      final VideoPlayerController newController = kIsWeb
+          ? VideoPlayerController.networkUrl(
+              Uri.parse(video.path),
+            )
+          : VideoPlayerController.file(
+              File(video.path),
+            );
+
+      await newController.initialize();
+
+      if (!mounted) {
+        await newController.dispose();
+        return;
+      }
+
+      if (newController.value.duration >
+          const Duration(seconds: 60)) {
+        await newController.dispose();
+
+        setState(() {
+          isVideoLoading = false;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Video must not be longer than 1 minute.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      final oldController = videoController;
+
+      setState(() {
+        selectedVideo = video;
+        videoController = newController;
+        isVideoLoading = false;
+      });
+
+      await oldController?.dispose();
+
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        isVideoLoading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Could not load video. Please try again. $error',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> toggleVideoPlayback() async {
+    final controller = videoController;
+
+    if (controller == null ||
+        !controller.value.isInitialized) {
+      return;
+    }
+
+    if (controller.value.isPlaying) {
+      await controller.pause();
+    } else {
+      await controller.play();
+    }
+
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void removeVideo() {
+    final oldController = videoController;
+
+    setState(() {
+      selectedVideo = null;
+      videoController = null;
+    });
+
+    oldController?.dispose();
   }
 
   void submitBooking() {
@@ -1000,6 +1121,17 @@ class _CityGoServiceItemPageState
       return;
     }
 
+    if (requiresVideo && selectedVideo == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please record or select a video of up to 1 minute.',
+          ),
+        ),
+      );
+      return;
+    }
+
     showDialog<void>(
       context: context,
       builder: (dialogContext) {
@@ -1010,8 +1142,11 @@ class _CityGoServiceItemPageState
             'Location: ${locationController.text}\n'
             'Price: ${priceController.text} ETB\n'
             'Period: ${periodController.text}\n'
-            'Operator: ${withOperator ? "With operator" : "Without operator"}\n\n'
-            'This is a local demo request. Online booking is not connected yet.',
+            'Date: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}\n'
+            'Operator: ${withOperator ? "With operator" : "Without operator"}\n'
+            'Video: ${selectedVideo == null ? "Not required" : "Selected"}\n\n'
+            'This is a local demo request. '
+            'Online booking and cloud video upload are not connected yet.',
           ),
           actions: [
             TextButton(
@@ -1046,6 +1181,151 @@ class _CityGoServiceItemPageState
             borderRadius: BorderRadius.circular(13),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget videoSection() {
+    final controller = videoController;
+
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.orange.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.orange),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.video_library,
+                color: Colors.deepOrange,
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '1-Minute Video Required',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: navy,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 8),
+
+          const Text(
+            'Record a video or select one from your Gallery. '
+            'The video must be no longer than 60 seconds.',
+            style: TextStyle(color: Colors.black87),
+          ),
+
+          const SizedBox(height: 14),
+
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: isVideoLoading
+                      ? null
+                      : () => chooseVideo(ImageSource.camera),
+                  icon: const Icon(Icons.videocam),
+                  label: const Text('Record'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: isVideoLoading
+                      ? null
+                      : () => chooseVideo(ImageSource.gallery),
+                  icon: const Icon(Icons.video_library),
+                  label: const Text('Gallery'),
+                ),
+              ),
+            ],
+          ),
+
+          if (isVideoLoading) ...[
+            const SizedBox(height: 15),
+            const Center(
+              child: CircularProgressIndicator(),
+            ),
+          ],
+
+          if (selectedVideo != null &&
+              controller != null &&
+              controller.value.isInitialized) ...[
+            const SizedBox(height: 15),
+
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: AspectRatio(
+                aspectRatio: controller.value.aspectRatio,
+                child: VideoPlayer(controller),
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            Row(
+              children: [
+                IconButton(
+                  onPressed: toggleVideoPlayback,
+                  icon: Icon(
+                    controller.value.isPlaying
+                        ? Icons.pause_circle
+                        : Icons.play_circle,
+                    size: 34,
+                    color: brightBlue,
+                  ),
+                ),
+                const Expanded(
+                  child: Text(
+                    'Video preview',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: removeVideo,
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.red,
+                  ),
+                ),
+              ],
+            ),
+
+            Text(
+              'Selected: ${selectedVideo!.name}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12,
+                color: Colors.black54,
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 10),
+
+          const Text(
+            'Cloud video upload is still pending backend integration.',
+            style: TextStyle(
+              color: Colors.deepOrange,
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1104,56 +1384,7 @@ class _CityGoServiceItemPageState
 
           const SizedBox(height: 18),
 
-          // VIDEO REQUIREMENT FOR MACHINERY AND HEAVY TRUCKS
-          if (requiresVideo)
-            Container(
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: Colors.orange.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: Colors.orange,
-                ),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.video_library,
-                        color: Colors.deepOrange,
-                      ),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          '1-Minute Video Required',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: navy,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Machinery and Heavy Truck listings must provide a video of up to one minute before booking.',
-                    style: TextStyle(
-                      color: Colors.black87,
-                    ),
-                  ),
-                  SizedBox(height: 5),
-                  Text(
-                    'Video upload and playback integration is still pending.',
-                    style: TextStyle(
-                      color: Colors.deepOrange,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          if (requiresVideo) videoSection(),
 
           const SizedBox(height: 20),
 
@@ -1261,6 +1492,7 @@ class _CityGoServiceItemPageState
     );
   }
 }
+
 
 // ------------------------------------------------------------
 // CITY GO ADDIS — RIDE BOOKING PAGE
