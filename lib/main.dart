@@ -598,3 +598,566 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     );
   }
 }
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — SERVICE CATEGORY PAGE
+// ------------------------------------------------------------
+
+class CityGoServiceCategoryPage extends StatelessWidget {
+  final String service;
+
+  const CityGoServiceCategoryPage({
+    super.key,
+    required this.service,
+  });
+
+  List<String> get serviceItems {
+    switch (service) {
+      case 'Machinery':
+        return [
+          'Excavator',
+          'Bulldozer',
+          'Wheel Loader',
+          'Grader',
+          'Backhoe Loader',
+          'Road Roller',
+          'Crane',
+          'Forklift',
+          'Tractor',
+          'Combine Harvester',
+          'Generator',
+          'Air Compressor',
+          'Concrete Pump',
+          'Water Tanker',
+          'Drilling Machine',
+        ];
+
+      case 'Heavy Trucks':
+        return [
+          'Tipper / Dump Truck',
+          'Flatbed',
+          'Trailer',
+          'Container Truck',
+          'Fuel Tanker',
+          'Concrete Mixer',
+          'Lowbed',
+          'Refrigerated Truck',
+        ];
+
+      case 'Light Vehicles':
+        return [
+          'Sedan',
+          'SUV',
+          '4x4',
+          'Pickup',
+          'Van',
+          'Minibus',
+        ];
+
+      case 'Cargo':
+        return [
+          'Small Cargo',
+          'Large Cargo',
+        ];
+
+      case 'Minibus':
+        return [
+          'Minibus Transport',
+          'Private Minibus',
+          'Group Minibus',
+        ];
+
+      case 'Shared Ride':
+        return [
+          'Shared City Ride',
+          'Shared Long Distance Ride',
+        ];
+
+      case 'People Transport':
+        return [
+          'Group Transport',
+          'Staff Transport',
+          'Event Transport',
+        ];
+
+      default:
+        return [
+          'City Ride',
+          'Advance Booking',
+        ];
+    }
+  }
+
+  IconData get serviceIcon {
+    switch (service) {
+      case 'Machinery':
+        return Icons.construction;
+      case 'Heavy Trucks':
+        return Icons.local_shipping;
+      case 'Light Vehicles':
+        return Icons.directions_car;
+      case 'Cargo':
+        return Icons.inventory_2;
+      case 'Minibus':
+        return Icons.directions_bus;
+      case 'Shared Ride':
+        return Icons.people;
+      case 'People Transport':
+        return Icons.groups;
+      default:
+        return Icons.car_rental;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: Text(service),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: navy,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  serviceIcon,
+                  color: gold,
+                  size: 42,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        service,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 21,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      const Text(
+                        'Choose the service you need',
+                        style: TextStyle(
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          const Text(
+            'Available Categories',
+            style: TextStyle(
+              color: navy,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          ...serviceItems.map((item) {
+            return Card(
+              color: Colors.white,
+              elevation: 1,
+              margin: const EdgeInsets.only(bottom: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: brightBlue.withValues(alpha: 0.12),
+                  child: Icon(
+                    serviceIcon,
+                    color: brightBlue,
+                  ),
+                ),
+                title: Text(
+                  item,
+                  style: const TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: const Text('View details and booking options'),
+                trailing: const Icon(
+                  Icons.arrow_forward_ios,
+                  size: 17,
+                  color: navy,
+                ),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => CityGoServiceItemPage(
+                        service: service,
+                        item: item,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — SERVICE ITEM DETAIL PAGE
+// ------------------------------------------------------------
+
+class CityGoServiceItemPage extends StatefulWidget {
+  final String service;
+  final String item;
+
+  const CityGoServiceItemPage({
+    super.key,
+    required this.service,
+    required this.item,
+  });
+
+  @override
+  State<CityGoServiceItemPage> createState() =>
+      _CityGoServiceItemPageState();
+}
+
+class _CityGoServiceItemPageState
+    extends State<CityGoServiceItemPage> {
+  final TextEditingController locationController =
+      TextEditingController();
+
+  final TextEditingController priceController =
+      TextEditingController();
+
+  final TextEditingController periodController =
+      TextEditingController();
+
+  DateTime selectedDate = DateTime.now();
+
+  bool withOperator = true;
+
+  bool get requiresVideo =>
+      widget.service == 'Machinery' ||
+      widget.service == 'Heavy Trucks';
+
+  @override
+  void dispose() {
+    locationController.dispose();
+    priceController.dispose();
+    periodController.dispose();
+    super.dispose();
+  }
+
+  Future<void> chooseDate() async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(
+        const Duration(days: 120),
+      ),
+    );
+
+    if (date != null) {
+      setState(() {
+        selectedDate = date;
+      });
+    }
+  }
+
+  void submitBooking() {
+    if (locationController.text.trim().isEmpty ||
+        priceController.text.trim().isEmpty ||
+        periodController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please enter location, price and rental period.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Booking Request'),
+          content: Text(
+            'Service: ${widget.item}\n'
+            'Location: ${locationController.text}\n'
+            'Price: ${priceController.text} ETB\n'
+            'Period: ${periodController.text}\n'
+            'Operator: ${withOperator ? "With operator" : "Without operator"}\n\n'
+            'This is a local demo request. Online booking is not connected yet.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget detailField({
+    required String label,
+    required TextEditingController controller,
+    required IconData icon,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 13),
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon),
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(13),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dateText =
+        '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}';
+
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: Text(widget.item),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            height: 175,
+            decoration: BoxDecoration(
+              color: navy,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Center(
+              child: Icon(
+                widget.service == 'Machinery'
+                    ? Icons.construction
+                    : widget.service == 'Heavy Trucks'
+                        ? Icons.local_shipping
+                        : Icons.directions_car,
+                color: gold,
+                size: 75,
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          Text(
+            widget.item,
+            style: const TextStyle(
+              color: navy,
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          Text(
+            'Service category: ${widget.service}',
+            style: const TextStyle(
+              color: Colors.black54,
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          // VIDEO REQUIREMENT FOR MACHINERY AND HEAVY TRUCKS
+          if (requiresVideo)
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: Colors.orange.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: Colors.orange,
+                ),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.video_library,
+                        color: Colors.deepOrange,
+                      ),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '1-Minute Video Required',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: navy,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Machinery and Heavy Truck listings must provide a video of up to one minute before booking.',
+                    style: TextStyle(
+                      color: Colors.black87,
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    'Video upload and playback integration is still pending.',
+                    style: TextStyle(
+                      color: Colors.deepOrange,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          const SizedBox(height: 20),
+
+          const Text(
+            'Booking Information',
+            style: TextStyle(
+              color: navy,
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 13),
+
+          detailField(
+            label: 'Work / Pickup Location',
+            controller: locationController,
+            icon: Icons.location_on,
+          ),
+
+          detailField(
+            label: 'Price in ETB',
+            controller: priceController,
+            icon: Icons.payments,
+            keyboardType: TextInputType.number,
+          ),
+
+          detailField(
+            label: 'Rental Period',
+            controller: periodController,
+            icon: Icons.schedule,
+          ),
+
+          InkWell(
+            onTap: chooseDate,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              margin: const EdgeInsets.only(bottom: 15),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: Colors.black12),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.calendar_month,
+                    color: brightBlue,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Booking Date: $dateText',
+                      style: const TextStyle(
+                        color: navy,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const Icon(Icons.edit_calendar),
+                ],
+              ),
+            ),
+          ),
+
+          if (widget.service == 'Machinery')
+            Card(
+              color: Colors.white,
+              child: SwitchListTile(
+                title: const Text('Operator Included'),
+                subtitle: Text(
+                  withOperator
+                      ? 'With operator'
+                      : 'Without operator',
+                ),
+                value: withOperator,
+                activeThumbColor: brightBlue,
+                onChanged: (value) {
+                  setState(() {
+                    withOperator = value;
+                  });
+                },
+              ),
+            ),
+
+          const SizedBox(height: 12),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: submitBooking,
+              icon: const Icon(Icons.calendar_month),
+              label: const Text('Request Booking'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: brightBlue,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
