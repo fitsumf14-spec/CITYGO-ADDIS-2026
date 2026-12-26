@@ -2541,3 +2541,259 @@ class _CityGoReviewsPageState extends State<CityGoReviewsPage> {
     );
   }
 }
+
+class CityGoContactPage extends StatefulWidget {
+  final String otherPartyName;
+  final bool rideAccepted;
+  final bool rideCompleted;
+
+  const CityGoContactPage({
+    super.key,
+    required this.otherPartyName,
+    required this.rideAccepted,
+    required this.rideCompleted,
+  });
+
+  @override
+  State<CityGoContactPage> createState() =>
+      _CityGoContactPageState();
+}
+
+class _CityGoContactPageState extends State<CityGoContactPage> {
+  final TextEditingController messageController =
+      TextEditingController();
+
+  final List<String> messages = [];
+
+  bool get contactEnabled =>
+      widget.rideAccepted && !widget.rideCompleted;
+
+  void sendMessage() {
+    final message = messageController.text.trim();
+
+    if (!contactEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'ጉዞው ካልተቀበለ ወይም ከተጠናቀቀ በኋላ መልዕክት መላክ አይቻልም።',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (message.isEmpty) return;
+
+    setState(() {
+      messages.add(message);
+      messageController.clear();
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'መልዕክቱ በDemo ውስጥ ተመዝግቧል። Backend ገና አልተገናኘም።',
+        ),
+      ),
+    );
+  }
+
+  void showCallNotice() {
+    if (!contactEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ጥሪ የሚፈቀደው ጉዞው ከተቀበለ በኋላ ብቻ ነው።'),
+        ),
+      );
+      return;
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('CITY GO ደህንነቱ የተጠበቀ ጥሪ'),
+        content: const Text(
+          'የተሳፋሪውና የሹፌሩ እውነተኛ ስልክ ቁጥር አይታይም። '
+          'የተጠበቀ ጥሪ ለማድረግ የስልክ Relay Backend መገናኘት ያስፈልጋል።',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('ገባኝ'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    messageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+        title: const Text('CITY GO • ግንኙነት'),
+      ),
+      body: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              children: [
+                CircleAvatar(
+                  radius: 30,
+                  backgroundColor: brightBlue.withValues(alpha: 0.12),
+                  child: Icon(
+                    Icons.person,
+                    size: 34,
+                    color: brightBlue,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  widget.otherPartyName,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: navy,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'የግል ስልክ ቁጥሮች አይታዩም',
+                  style: TextStyle(color: green),
+                ),
+                const SizedBox(height: 12),
+                if (!widget.rideAccepted)
+                  const Text(
+                    'ጉዞው እስኪቀበል ድረስ ግንኙነት ዝግ ነው።',
+                    textAlign: TextAlign.center,
+                  )
+                else if (widget.rideCompleted)
+                  const Text(
+                    'ጉዞው ተጠናቋል፤ ግንኙነት ተዘግቷል።',
+                    textAlign: TextAlign.center,
+                  )
+                else
+                  const Text(
+                    'ጉዞው ተቀብሏል፤ ግንኙነት ክፍት ነው።',
+                    textAlign: TextAlign.center,
+                  ),
+              ],
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed:
+                        contactEnabled ? showCallNotice : null,
+                    icon: const Icon(Icons.call),
+                    label: const Text('ደውል'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: green,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.all(14),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: contactEnabled
+                        ? () {
+                            FocusScope.of(context).requestFocus(
+                              FocusNode(),
+                            );
+                          }
+                        : null,
+                    icon: const Icon(Icons.message),
+                    label: const Text('መልዕክት'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: brightBlue,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.all(14),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: messages.length,
+              itemBuilder: (context, index) {
+                return Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: brightBlue.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(messages[index]),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: messageController,
+                      enabled: contactEnabled,
+                      decoration: InputDecoration(
+                        hintText: 'መልዕክት ይጻፉ...',
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    onPressed:
+                        contactEnabled ? sendMessage : null,
+                    icon: const Icon(
+                      Icons.send,
+                      color: brightBlue,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
