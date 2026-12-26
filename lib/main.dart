@@ -1,7 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:math';
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — APP COLORS
+// ------------------------------------------------------------
 
 const Color navy = Color(0xFF082B70);
 const Color blue = Color(0xFF063B91);
@@ -12,10 +15,18 @@ const Color coral = Color(0xFFE92732);
 const Color bg = Color(0xFFF2F4F8);
 const Color green = Color(0xFF159447);
 
+// ------------------------------------------------------------
+// MAIN
+// ------------------------------------------------------------
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const CityGoAddisApp());
 }
+
+// ------------------------------------------------------------
+// APP ROOT
+// ------------------------------------------------------------
 
 class CityGoAddisApp extends StatelessWidget {
   const CityGoAddisApp({super.key});
@@ -23,25 +34,26 @@ class CityGoAddisApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       title: 'CITY GO ADDIS',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: bg,
         colorScheme: ColorScheme.fromSeed(
           seedColor: navy,
           primary: navy,
-          secondary: gold,
+          secondary: brightBlue,
+          surface: Colors.white,
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: navy,
           foregroundColor: Colors.white,
           elevation: 0,
+          centerTitle: false,
         ),
       ),
 
-      // በቀጥታ ወደ ዋናው Home ይከፈታል።
-      // Welcome Page እና GET STARTED አይኖሩም።
+      // Direct Home launch — no separate Welcome page.
       home: const CityGoHomeEntry(),
     );
   }
