@@ -2797,3 +2797,534 @@ class _CityGoContactPageState extends State<CityGoContactPage> {
     );
   }
 }
+
+class CityGoIntercityPage extends StatefulWidget {
+  const CityGoIntercityPage({super.key});
+
+  @override
+  State<CityGoIntercityPage> createState() =>
+      _CityGoIntercityPageState();
+}
+
+class _CityGoIntercityPageState
+    extends State<CityGoIntercityPage> {
+  final TextEditingController pickupController =
+      TextEditingController(text: 'Addis Ababa');
+
+  final TextEditingController destinationController =
+      TextEditingController();
+
+  final TextEditingController passengerController =
+      TextEditingController(text: '1');
+
+  final TextEditingController fareController =
+      TextEditingController(text: '2000');
+
+  DateTime selectedDate = DateTime.now();
+  String selectedVehicle = 'Sedan';
+  bool returnTrip = false;
+
+  final List<String> vehicles = [
+    'Sedan',
+    'SUV',
+    '4x4',
+    'Minibus',
+    'Van',
+    'Large Vehicle',
+  ];
+
+  double get fare {
+    return double.tryParse(fareController.text) ?? 0;
+  }
+
+  double get commission => fare * 0.05;
+
+  double get driverReceives => fare - commission;
+
+  Future<void> chooseDate() async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(
+        const Duration(days: 120),
+      ),
+    );
+
+    if (picked != null) {
+      setState(() {
+        selectedDate = picked;
+      });
+    }
+  }
+
+  void submitRequest() {
+    final pickup = pickupController.text.trim();
+    final destination = destinationController.text.trim();
+    final passengers =
+        int.tryParse(passengerController.text.trim()) ?? 0;
+
+    if (pickup.isEmpty ||
+        destination.isEmpty ||
+        passengers < 1 ||
+        fare <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'እባክዎ የመነሻ፣ መድረሻ፣ ተሳፋሪ ብዛትና ታሪፍ ያስገቡ።',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (pickup.toLowerCase() == destination.toLowerCase()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('መነሻና መድረሻ ተመሳሳይ መሆን የለባቸውም።'),
+        ),
+      );
+      return;
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('CITY GO INTERCITY'),
+        content: Text(
+          'የጉዞ ጥያቄዎ በDemo ውስጥ ተዘጋጅቷል።\n\n'
+          'መነሻ፦ $pickup\n'
+          'መድረሻ፦ $destination\n'
+          'ተሽከርካሪ፦ $selectedVehicle\n'
+          'ተሳፋሪዎች፦ $passengers\n'
+          'ቀን፦ ${selectedDate.year}-${selectedDate.month}-${selectedDate.day}\n'
+          'የመመለሻ ጉዞ፦ ${returnTrip ? "አዎ" : "አይ"}\n\n'
+          'ታሪፍ፦ ${fare.toStringAsFixed(2)} ETB\n'
+          '5% ኮሚሽን፦ ${commission.toStringAsFixed(2)} ETB\n'
+          'ለሹፌር፦ ${driverReceives.toStringAsFixed(2)} ETB\n\n'
+          'እውነተኛ ትዕዛዝ ለመላክ Backend መገናኘት ያስፈልጋል።',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('ዝጋ'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget field(
+    String label,
+    TextEditingController controller, {
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        decoration: InputDecoration(
+          labelText: label,
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    pickupController.dispose();
+    destinationController.dispose();
+    passengerController.dispose();
+    fareController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+        title: const Text('CITY GO • INTERCITY'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [navy, brightBlue],
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.route,
+                  color: gold,
+                  size: 38,
+                ),
+                SizedBox(height: 12),
+                Text(
+                  'ከከተማ ወደ ከተማ',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'የረጅም ርቀት ጉዞዎን በCITY GO ያቅዱ።',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          field('የመነሻ ከተማ', pickupController),
+          field('የመድረሻ ከተማ', destinationController),
+
+          DropdownButtonFormField<String>(
+            value: selectedVehicle,
+            decoration: InputDecoration(
+              labelText: 'የተሽከርካሪ አይነት',
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            items: vehicles.map((vehicle) {
+              return DropdownMenuItem(
+                value: vehicle,
+                child: Text(vehicle),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                setState(() {
+                  selectedVehicle = value;
+                });
+              }
+            },
+          ),
+
+          const SizedBox(height: 14),
+
+          field(
+            'የተሳፋሪ ብዛት',
+            passengerController,
+            keyboardType: TextInputType.number,
+          ),
+
+          field(
+            'የጉዞ ታሪፍ (ETB)',
+            fareController,
+            keyboardType: const TextInputType.numberWithOptions(
+              decimal: true,
+            ),
+          ),
+
+          Card(
+            child: ListTile(
+              leading: const Icon(
+                Icons.calendar_month,
+                color: brightBlue,
+              ),
+              title: const Text('የጉዞ ቀን'),
+              subtitle: Text(
+                '${selectedDate.year}-${selectedDate.month}-${selectedDate.day}',
+              ),
+              trailing: const Icon(Icons.edit_calendar),
+              onTap: chooseDate,
+            ),
+          ),
+
+          SwitchListTile(
+            value: returnTrip,
+            activeThumbColor: brightBlue,
+            title: const Text('የመመለሻ ጉዞ እፈልጋለሁ'),
+            onChanged: (value) {
+              setState(() {
+                returnTrip = value;
+              });
+            },
+          ),
+
+          const SizedBox(height: 12),
+
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  _rideFareRow('የጉዞ ታሪፍ', fare),
+                  _rideFareRow('5% ኮሚሽን', commission),
+                  const Divider(),
+                  _rideFareRow(
+                    'ለሹፌር የሚደርሰው',
+                    driverReceives,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          SizedBox(
+            height: 54,
+            child: ElevatedButton.icon(
+              onPressed: submitRequest,
+              icon: const Icon(Icons.send),
+              label: const Text(
+                'የINTERCITY ጉዞ ጠይቅ',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: navy,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
+      ),
+    );
+  }
+}
+
+// ==========================================
+// PART 6 — CITY GO ADDIS LANGUAGE SYSTEM
+// Amharic / English
+// ==========================================
+
+class CityGoLanguage {
+  static final ValueNotifier<bool> isEnglish =
+      ValueNotifier<bool>(false);
+
+  static String text(String amharic, String english) {
+    return isEnglish.value ? english : amharic;
+  }
+}
+
+// Bilingual text widget.
+// Existing screens can use this widget for translated labels.
+class CityGoBilingualText extends StatelessWidget {
+  final String amharic;
+  final String english;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final int? maxLines;
+
+  const CityGoBilingualText({
+    super.key,
+    required this.amharic,
+    required this.english,
+    this.style,
+    this.textAlign,
+    this.maxLines,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: CityGoLanguage.isEnglish,
+      builder: (context, isEnglish, child) {
+        return Text(
+          isEnglish ? english : amharic,
+          style: style,
+          textAlign: textAlign,
+          maxLines: maxLines,
+          overflow: maxLines == null
+              ? TextOverflow.visible
+              : TextOverflow.ellipsis,
+        );
+      },
+    );
+  }
+}
+
+// Language selection page.
+class CityGoLanguagePage extends StatelessWidget {
+  const CityGoLanguagePage({super.key});
+
+  void selectLanguage(BuildContext context, bool english) {
+    CityGoLanguage.isEnglish.value = english;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          english
+              ? 'English selected. Some existing screens still need translation.'
+              : 'አማርኛ ተመርጧል። አንዳንድ ገጾች ትርጉም ይፈልጋሉ።',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: CityGoLanguage.isEnglish,
+      builder: (context, isEnglish, child) {
+        return Scaffold(
+          backgroundColor: bg,
+          appBar: AppBar(
+            backgroundColor: navy,
+            foregroundColor: Colors.white,
+            title: Text(
+              isEnglish
+                  ? 'Language Settings'
+                  : 'የቋንቋ ምርጫ',
+            ),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(18),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [navy, brightBlue],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.language,
+                      color: gold,
+                      size: 48,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      isEnglish
+                          ? 'Choose your language'
+                          : 'ቋንቋዎን ይምረጡ',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 21,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      isEnglish
+                          ? 'CITY GO ADDIS'
+                          : 'ሲቲ ጎ አዲስ',
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 22),
+
+              Card(
+                color: Colors.white,
+                child: ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFFFF1D0),
+                    child: Text(
+                      'አማ',
+                      style: TextStyle(
+                        color: navy,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  title: const Text(
+                    'አማርኛ',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: const Text('Amharic'),
+                  trailing: isEnglish
+                      ? const Icon(Icons.circle_outlined)
+                      : const Icon(
+                          Icons.check_circle,
+                          color: green,
+                        ),
+                  onTap: () => selectLanguage(context, false),
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              Card(
+                color: Colors.white,
+                child: ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFE5EEFF),
+                    child: Text(
+                      'EN',
+                      style: TextStyle(
+                        color: navy,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  title: const Text(
+                    'English',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: const Text('English language'),
+                  trailing: isEnglish
+                      ? const Icon(
+                          Icons.check_circle,
+                          color: green,
+                        )
+                      : const Icon(Icons.circle_outlined),
+                  onTap: () => selectLanguage(context, true),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              Container(
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: gold.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  isEnglish
+                      ? 'Language preference currently applies to screens using the bilingual text component. Full app translation and saved preferences are still pending.'
+                      : 'የቋንቋ ምርጫው ይህንን የትርጉም ክፍል ለሚጠቀሙ ገጾች ይሠራል። የመተግበሪያው ሙሉ ትርጉምና ምርጫውን በስልክ ማስቀመጥ ገና ይቀራሉ።',
+                  style: const TextStyle(
+                    color: navy,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
