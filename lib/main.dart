@@ -1556,19 +1556,28 @@ class _CityGoServiceItemPageState
     extends State<CityGoServiceItemPage> {
   final TextEditingController locationController =
       TextEditingController();
+
   final TextEditingController priceController =
       TextEditingController();
+
   final TextEditingController periodController =
       TextEditingController();
 
   final ImagePicker imagePicker = ImagePicker();
 
+  final List<XFile> selectedPhotos = [];
+
   XFile? selectedVideo;
-  VideoPlayerController? videoController;
 
   bool isVideoLoading = false;
+  bool isPhotoLoading = false;
+  bool listingSubmitted = false;
+
   DateTime selectedDate = DateTime.now();
+
   bool withOperator = true;
+
+  static const int listingFee = 1000;
 
   bool get requiresVideo =>
       widget.service == 'Machinery' ||
@@ -1579,7 +1588,6 @@ class _CityGoServiceItemPageState
     locationController.dispose();
     priceController.dispose();
     periodController.dispose();
-    videoController?.dispose();
     super.dispose();
   }
 
@@ -1594,14 +1602,63 @@ class _CityGoServiceItemPageState
     );
 
     if (date != null && mounted) {
-      setState(() => selectedDate = date);
+      setState(() {
+        selectedDate = date;
+      });
+    }
+  }
+
+  Future<void> choosePhotos() async {
+    if (listingSubmitted || isPhotoLoading) return;
+
+    setState(() {
+      isPhotoLoading = true;
+    });
+
+    try {
+      final photos = await imagePicker.pickMultiImage();
+
+      if (!mounted) return;
+
+      if (photos.isNotEmpty) {
+        setState(() {
+          selectedPhotos.addAll(photos);
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'ፎቶዎች ተመርጠዋል። '
+              'ከክፍያ በፊት Preview አይታይም።',
+            ),
+          ),
+        );
+      }
+
+      setState(() {
+        isPhotoLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        isPhotoLoading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ፎቶዎችን መምረጥ አልተቻለም።'),
+        ),
+      );
     }
   }
 
   Future<void> chooseVideo(ImageSource source) async {
-    if (isVideoLoading) return;
+    if (isVideoLoading || listingSubmitted) return;
 
-    setState(() => isVideoLoading = true);
+    setState(() {
+      isVideoLoading = true;
+    });
 
     try {
       final XFile? video = await imagePicker.pickVideo(
@@ -1609,90 +1666,142 @@ class _CityGoServiceItemPageState
         maxDuration: const Duration(seconds: 60),
       );
 
+      if (!mounted) return;
+
       if (video == null) {
-        if (mounted) {
-          setState(() => isVideoLoading = false);
-        }
+        setState(() {
+          isVideoLoading = false;
+        });
         return;
       }
-
-      // XFile.path is used as a URL on Web and as a file
-      // path on Android/iOS. No dart:io import is needed.
-      final newController = VideoPlayerController.networkUrl(
-        Uri.parse(video.path),
-      );
-
-      await newController.initialize();
-
-      if (!mounted) {
-        await newController.dispose();
-        return;
-      }
-
-      if (newController.value.duration >
-          const Duration(seconds: 60)) {
-        await newController.dispose();
-
-        setState(() => isVideoLoading = false);
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Video must not be longer than 1 minute.',
-            ),
-          ),
-        );
-        return;
-      }
-
-      final oldController = videoController;
 
       setState(() {
         selectedVideo = video;
-        videoController = newController;
         isVideoLoading = false;
       });
 
-      await oldController?.dispose();
-    } catch (error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'ቪዲዮው ተመርጧል። '
+            'ከክፍያ በፊት Preview አይታይም።',
+          ),
+        ),
+      );
+    } catch (e) {
       if (!mounted) return;
 
-      setState(() => isVideoLoading = false);
+      setState(() {
+        isVideoLoading = false;
+      });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not load video: $error'),
+        const SnackBar(
+          content: Text('ቪዲዮውን መምረጥ አልተቻለም።'),
         ),
       );
     }
   }
 
-  Future<void> toggleVideoPlayback() async {
-    final controller = videoController;
+  void removeSelectedMedia() {
+    if (listingSubmitted) return;
 
-    if (controller == null ||
-        !controller.value.isInitialized) {
+    setState(() {
+      selectedPhotos.clear();
+      selectedVideo = null;
+    });
+  }
+
+  void submitListingForPayment() {
+    if (selectedPhotos.isEmpty || selectedVideo == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'ፎቶዎችንና እስከ 1 ደቂቃ ቪዲዮ ይምረጡ።',
+          ),
+        ),
+      );
       return;
     }
 
-    if (controller.value.isPlaying) {
-      await controller.pause();
-    } else {
-      await controller.play();
+    if (locationController.text.trim().isEmpty ||
+        priceController.text.trim().isEmpty ||
+        periodController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'ቦታ፣ ዋጋና የኪራይ ጊዜ ያስገቡ።',
+          ),
+        ),
+      );
+      return;
     }
 
-    if (mounted) setState(() {});
-  }
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.lock, color: navy),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'የማስታወቂያ ክፍያ',
+                style: TextStyle(
+                  color: navy,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: const Text(
+          'ፎቶዎችዎና ቪዲዮዎ ተመርጠዋል።\n\n'
+          'ከ1,000 ETB ክፍያ በፊት '
+          'እርስዎም ሆኑ ሌሎች ሰዎች '
+          'ፎቶዎቹንና ቪዲዮውን ማየት አይችሉም።\n\n'
+          'ክፍያው ከተረጋገጠ በኋላ ብቻ '
+          'ሚዲያዎቹ ይከፈታሉ።\n\n'
+          '1,000 ETB የማስታወቂያ ክፍያ ነው። '
+          'ከ5% ኮሚሽን የተለየ ነው።',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+            },
+            child: const Text('ተመለስ'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
 
-  void removeVideo() {
-    final oldController = videoController;
-
-    setState(() {
-      selectedVideo = null;
-      videoController = null;
-    });
-
-    oldController?.dispose();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'የክፍያ ስርዓት Backend ጋር '
+                    'መገናኘት ይፈልጋል። '
+                    'እስካሁን ክፍያ አልተፈጸመም።',
+                  ),
+                  duration: Duration(seconds: 5),
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: gold,
+              foregroundColor: navy,
+            ),
+            child: const Text(
+              '1,000 ETB ክፍያ',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void submitBooking() {
@@ -1709,14 +1818,8 @@ class _CityGoServiceItemPageState
       return;
     }
 
-    if (requiresVideo && selectedVideo == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Please record or select a video of up to 1 minute.',
-          ),
-        ),
-      );
+    if (requiresVideo) {
+      submitListingForPayment();
       return;
     }
 
@@ -1730,10 +1833,9 @@ class _CityGoServiceItemPageState
           'Price: ${priceController.text} ETB\n'
           'Period: ${periodController.text}\n'
           'Date: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}\n'
-          'Operator: ${withOperator ? "With operator" : "Without operator"}\n'
-          'Video: ${selectedVideo == null ? "Not required" : "Selected"}\n\n'
+          'Operator: ${withOperator ? "With operator" : "Without operator"}\n\n'
           'This is a local demo request. '
-          'Cloud video upload and online booking are not connected yet.',
+          'Online booking is not connected yet.',
         ),
         actions: [
           TextButton(
@@ -1769,9 +1871,7 @@ class _CityGoServiceItemPageState
     );
   }
 
-  Widget videoSection() {
-    final controller = videoController;
-
+  Widget mediaUploadSection() {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
@@ -1784,11 +1884,14 @@ class _CityGoServiceItemPageState
         children: [
           const Row(
             children: [
-              Icon(Icons.video_library, color: Colors.deepOrange),
+              Icon(
+                Icons.lock,
+                color: Colors.deepOrange,
+              ),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '1-Minute Video Required',
+                  'Private Media Upload',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: navy,
@@ -1798,90 +1901,130 @@ class _CityGoServiceItemPageState
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           const Text(
-            'Record a video or select one from your Gallery. '
-            'The video must not exceed 60 seconds.',
+            'ፎቶዎችንና እስከ 1 ደቂቃ ቪዲዮ ይጫኑ።\n\n'
+            'ከ1,000 ETB ክፍያ በፊት '
+            'ሚዲያዎቹ አይታዩም። '
+            'ከክፍያ ማረጋገጫ በኋላ ብቻ '
+            'ለባለቤቱና ለደንበኞች ይከፈታሉ።',
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 15),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: isPhotoLoading || listingSubmitted
+                  ? null
+                  : choosePhotos,
+              icon: const Icon(Icons.add_photo_alternate),
+              label: const Text('Upload Photos'),
+            ),
+          ),
+          if (isPhotoLoading)
+            const Center(
+              child: CircularProgressIndicator(),
+            ),
+          if (selectedPhotos.isNotEmpty)
+            ListTile(
+              leading: const Icon(
+                Icons.lock,
+                color: Colors.orange,
+              ),
+              title: Text(
+                '${selectedPhotos.length} Photos Selected',
+              ),
+              subtitle: const Text(
+                'Preview Locked — Payment Required',
+              ),
+            ),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: isVideoLoading
+                  onPressed: isVideoLoading || listingSubmitted
                       ? null
                       : () => chooseVideo(ImageSource.camera),
                   icon: const Icon(Icons.videocam),
-                  label: const Text('Record'),
+                  label: const Text('Record Video'),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: isVideoLoading
+                  onPressed: isVideoLoading || listingSubmitted
                       ? null
                       : () => chooseVideo(ImageSource.gallery),
                   icon: const Icon(Icons.video_library),
-                  label: const Text('Gallery'),
+                  label: const Text('Choose Video'),
                 ),
               ),
             ],
           ),
-          if (isVideoLoading) ...[
-            const SizedBox(height: 15),
-            const Center(child: CircularProgressIndicator()),
-          ],
-          if (selectedVideo != null &&
-              controller != null &&
-              controller.value.isInitialized) ...[
-            const SizedBox(height: 15),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: AspectRatio(
-                aspectRatio: controller.value.aspectRatio,
-                child: VideoPlayer(controller),
+          if (isVideoLoading)
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Center(
+                child: CircularProgressIndicator(),
               ),
             ),
-            Row(
-              children: [
-                IconButton(
-                  onPressed: toggleVideoPlayback,
-                  icon: Icon(
-                    controller.value.isPlaying
-                        ? Icons.pause_circle
-                        : Icons.play_circle,
-                    size: 34,
-                    color: brightBlue,
-                  ),
+          if (selectedVideo != null)
+            ListTile(
+              leading: const Icon(
+                Icons.lock,
+                color: Colors.orange,
+              ),
+              title: const Text('Video Selected'),
+              subtitle: const Text(
+                'Preview Locked — Payment Required',
+              ),
+              trailing: IconButton(
+                onPressed: listingSubmitted
+                    ? null
+                    : () {
+                        setState(() {
+                          selectedVideo = null;
+                        });
+                      },
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.red,
                 ),
-                const Expanded(
-                  child: Text('Video preview'),
-                ),
-                IconButton(
-                  onPressed: removeVideo,
-                  icon: const Icon(
-                    Icons.delete_outline,
-                    color: Colors.red,
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              'Selected: ${selectedVideo!.name}',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.black54,
               ),
             ),
-          ],
-          const SizedBox(height: 10),
+          if (selectedPhotos.isNotEmpty || selectedVideo != null)
+            TextButton.icon(
+              onPressed: listingSubmitted
+                  ? null
+                  : removeSelectedMedia,
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Clear Selected Media'),
+            ),
+          const SizedBox(height: 12),
+          const Divider(),
+          const Row(
+            children: [
+              Icon(
+                Icons.lock_outline,
+                color: Colors.deepOrange,
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Listing Fee: 1,000 ETB per machine/truck advertisement',
+                  style: TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
           const Text(
-            'Cloud video upload is pending backend integration.',
+            'This fee is separate from the 5% service commission.',
             style: TextStyle(
-              color: Colors.deepOrange,
-              fontWeight: FontWeight.w600,
+              color: Colors.black54,
               fontSize: 12,
             ),
           ),
@@ -1889,6 +2032,172 @@ class _CityGoServiceItemPageState
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    final dateText =
+        '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}';
+
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: Text(widget.item),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            height: 175,
+            decoration: BoxDecoration(
+              color: navy,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Center(
+              child: Icon(
+                widget.service == 'Machinery'
+                    ? Icons.construction
+                    : widget.service == 'Heavy Trucks'
+                        ? Icons.local_shipping
+                        : Icons.directions_car,
+                color: gold,
+                size: 75,
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            widget.item,
+            style: const TextStyle(
+              color: navy,
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Service category: ${widget.service}',
+            style: const TextStyle(
+              color: Colors.black54,
+            ),
+          ),
+          const SizedBox(height: 18),
+          if (requiresVideo) mediaUploadSection(),
+          const SizedBox(height: 20),
+          const Text(
+            'Booking Information',
+            style: TextStyle(
+              color: navy,
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 13),
+          detailField(
+            label: 'Work / Pickup Location',
+            controller: locationController,
+            icon: Icons.location_on,
+          ),
+          detailField(
+            label: 'Price in ETB',
+            controller: priceController,
+            icon: Icons.payments,
+            keyboardType: TextInputType.number,
+          ),
+          detailField(
+            label: 'Rental Period',
+            controller: periodController,
+            icon: Icons.schedule,
+          ),
+          InkWell(
+            onTap: chooseDate,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              margin: const EdgeInsets.only(bottom: 15),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(
+                  color: Colors.black12,
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.calendar_month,
+                    color: brightBlue,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Booking Date: $dateText',
+                      style: const TextStyle(
+                        color: navy,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const Icon(Icons.edit_calendar),
+                ],
+              ),
+            ),
+          ),
+          if (widget.service == 'Machinery')
+            Card(
+              color: Colors.white,
+              child: SwitchListTile(
+                title: const Text('Operator Included'),
+                subtitle: Text(
+                  withOperator
+                      ? 'With operator'
+                      : 'Without operator',
+                ),
+                value: withOperator,
+                activeThumbColor: brightBlue,
+                onChanged: (value) {
+                  setState(() {
+                    withOperator = value;
+                  });
+                },
+              ),
+            ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: submitBooking,
+              icon: Icon(
+                requiresListingFee
+                    ? Icons.lock
+                    : Icons.calendar_month,
+              ),
+              label: Text(
+                requiresListingFee
+                    ? 'Submit Listing & Fee'
+                    : 'Request Booking',
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: brightBlue,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            'Demo UI only. Secure media storage, verified payment, '
+            'and public media unlocking require backend integration.',
+            style: TextStyle(
+              color: Colors.deepOrange,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
   @override
   Widget build(BuildContext context) {
