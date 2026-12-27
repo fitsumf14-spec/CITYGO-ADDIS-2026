@@ -591,217 +591,281 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
       ),
     );
   }
+Widget moreServicesSection() {
+  return Padding(
+    padding: const EdgeInsets.fromLTRB(12, 20, 12, 20),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'More Services',
+          style: TextStyle(
+            color: navy,
+            fontSize: 19,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        const SizedBox(height: 8),
 
-  Widget serviceSection() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 10,
-            ),
-            decoration: BoxDecoration(
-              color: navy,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Column(
-              children: [
-                Text(
-                  'Choose Your Service',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                  ),
+        // MORE SERVICES LIST
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(17),
+          ),
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(
+                  Icons.directions_bus,
+                  color: brightBlue,
                 ),
-                SizedBox(height: 3),
-                Text(
-                  'የሚፈልጉትን አገልግሎት ይምረጡ',
-                  textAlign: TextAlign.center,
+                title: const Text(
+                  'Minibus',
                   style: TextStyle(
-                    color: gold,
-                    fontSize: 13,
+                    color: navy,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.48,
-            children: [
-              homeServiceCard(
-                title: 'Machinery',
-                subtitle: 'ማሽነሪ • Explore',
-                icon: Icons.construction,
-                color: coral,
-                onTap: () => openService('Machinery'),
+                subtitle: const Text('የሚኒባስ አገልግሎት'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openService('Minibus'),
               ),
-              homeServiceCard(
-                title: 'Heavy Trucks',
-                subtitle: 'ከባድ ትራክ • Explore',
-                icon: Icons.local_shipping,
-                color: navy,
-                onTap: () => openService('Heavy Trucks'),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(
+                  Icons.people,
+                  color: brightBlue,
+                ),
+                title: const Text(
+                  'Shared Ride',
+                  style: TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: const Text('የጋራ ጉዞ'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openService('Shared Ride'),
               ),
-              homeServiceCard(
-                title: 'Cargo',
-                subtitle: 'ካርጎ • Explore',
-                icon: Icons.inventory_2,
-                color: green,
-                onTap: () => openService('Cargo'),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(
+                  Icons.groups,
+                  color: brightBlue,
+                ),
+                title: const Text(
+                  'People Transport',
+                  style: TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: const Text('የሰዎች ማጓጓዣ'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openService('People Transport'),
               ),
-              homeServiceCard(
-                title: 'Light Vehicles',
-                subtitle: 'ቀላል ተሽከርካሪ • Explore',
-                icon: Icons.directions_car,
-                color: brightBlue,
-                onTap: () => openService('Light Vehicles'),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(
+                  Icons.route,
+                  color: brightBlue,
+                ),
+                title: const Text(
+                  'Intercity',
+                  style: TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: const Text('ከከተማ ወደ ከተማ ጉዞ'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openPage(const CityGoIntercityPage()),
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
+        ),
 
-  Widget moreServicesSection() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 20, 12, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'More Services',
-            style: TextStyle(
-              color: navy,
-              fontSize: 19,
-              fontWeight: FontWeight.w900,
-            ),
+        const SizedBox(height: 22),
+
+        // MODERN VEHICLES PHOTO SHOWCASE
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: navy,
+            borderRadius: BorderRadius.circular(20),
           ),
-          const SizedBox(height: 8),
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(17),
-            ),
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(
-                    Icons.directions_bus,
-                    color: brightBlue,
-                  ),
-                  title: const Text(
-                    'Minibus',
-                    style: TextStyle(
-                      color: navy,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  subtitle: const Text('የሚኒባስ አገልግሎት'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => openService('Minibus'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'CITY GO • Modern Vehicles',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(
-                    Icons.people,
-                    color: brightBlue,
-                  ),
-                  title: const Text(
-                    'Shared Ride',
-                    style: TextStyle(
-                      color: navy,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  subtitle: const Text('የጋራ ጉዞ'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => openService('Shared Ride'),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(
-                    Icons.groups,
-                    color: brightBlue,
-                  ),
-                  title: const Text(
-                    'People Transport',
-                    style: TextStyle(
-                      color: navy,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  subtitle: const Text('የሰዎች ማጓጓዣ'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => openService('People Transport'),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(
-                    Icons.route,
-                    color: brightBlue,
-                  ),
-                  title: const Text(
-                    'Intercity',
-                    style: TextStyle(
-                      color: navy,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  subtitle: const Text('ከከተማ ወደ ከተማ ጉዞ'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => openPage(const CityGoIntercityPage()),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 15),
-            decoration: BoxDecoration(
-              color: navy,
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: const Text(
-              'CITY GO ADDIS  |  Ride smart. Travel safe.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
               ),
+              const SizedBox(height: 5),
+              const Text(
+                'Your city. Your journey.',
+                style: TextStyle(
+                  color: gold,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              SizedBox(
+                height: 125,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    vehiclePhotoCard(
+                      'assets/images/sedan.jpg',
+                      'Modern Sedan',
+                    ),
+                    vehiclePhotoCard(
+                      'assets/images/suv.jpg',
+                      'Premium SUV',
+                    ),
+                    vehiclePhotoCard(
+                      'assets/images/pickup.jpg',
+                      'Pickup',
+                    ),
+                    vehiclePhotoCard(
+                      'assets/images/van.jpg',
+                      'Modern Van',
+                    ),
+                    vehiclePhotoCard(
+                      'assets/images/minibus.jpg',
+                      'Minibus',
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 16),
+
+        // PREMIUM FOOTER
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(
+            vertical: 18,
+            horizontal: 12,
+          ),
+          decoration: BoxDecoration(
+            color: navy,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: gold,
+              width: 1.2,
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget homePage() {
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: [
-        homeHero(),
-        const SizedBox(height: 16),
-        rideBookingCard(),
-        serviceSection(),
-        moreServicesSection(),
+          child: const Column(
+            children: [
+              Icon(
+                Icons.directions_car,
+                color: gold,
+                size: 30,
+              ),
+              SizedBox(height: 6),
+              Text(
+                'CITY GO ADDIS',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              SizedBox(height: 5),
+              Text(
+                'Ride smart. Travel safe.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: gold,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 5),
+              Text(
+                'ADDIS ABABA • ETHIOPIA',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 10,
+                  letterSpacing: 1,
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
-    );
-  }
+    ),
+  );
+}
+
+// VEHICLE PHOTO CARD
+Widget vehiclePhotoCard(String imagePath, String title) {
+  return Container(
+    width: 145,
+    margin: const EdgeInsets.only(right: 10),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      children: [
+        Expanded(
+          child: Image.asset(
+            imagePath,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                color: Colors.blueGrey.shade100,
+                child: const Center(
+                  child: Icon(
+                    Icons.directions_car,
+                    color: navy,
+                    size: 45,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(
+            vertical: 7,
+            horizontal: 4,
+          ),
+          color: Colors.white,
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: navy,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+  
 
   Widget currentPage() {
     switch (selectedTab) {
