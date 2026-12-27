@@ -67,6 +67,7 @@ class CityGoAddisApp extends StatelessWidget {
 // ------------------------------------------------------------
 
 
+
 class CityGoHomeEntry extends StatefulWidget {
   const CityGoHomeEntry({super.key});
 
@@ -208,186 +209,135 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     );
   }
 
+  // HOME HEADER - NO BACKGROUND PHOTO
   Widget homeHero() {
     return Container(
-      height: 285,
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 22),
       decoration: BoxDecoration(
         color: navy,
         borderRadius: BorderRadius.circular(25),
         boxShadow: [
           BoxShadow(
-            color: navy.withValues(alpha: 0.20),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+            color: navy.withValues(alpha: 0.18),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
-      child: Stack(
-        fit: StackFit.expand,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Image.asset(
-            'assets/images/addis_modern.png',
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              return Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [navy, brightBlue],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+          Row(
+            children: [
+              Container(
+                height: 49,
+                width: 49,
+                decoration: BoxDecoration(
+                  color: gold,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: const Icon(
+                  Icons.directions_car,
+                  color: navy,
+                  size: 30,
+                ),
+              ),
+              const SizedBox(width: 11),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'CITY GO',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    Text(
+                      'ADDIS',
+                      style: TextStyle(
+                        color: gold,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white24),
+                ),
+                child: const Text(
+                  'አማርኛ | EN',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
                   ),
                 ),
-                child: const Center(
-                  child: Icon(
-                    Icons.location_city,
-                    color: Colors.white24,
-                    size: 110,
-                  ),
-                ),
-              );
-            },
+              ),
+            ],
           ),
+          const SizedBox(height: 25),
           Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 7,
+            ),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  navy.withValues(alpha: 0.94),
-                  navy.withValues(alpha: 0.72),
-                  navy.withValues(alpha: 0.12),
-                ],
+              color: gold,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: const Text(
+              'ADDIS ABABA • ETHIOPIA',
+              style: TextStyle(
+                color: navy,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1,
               ),
             ),
           ),
-          Positioned(
-            top: 16,
-            left: 17,
-            right: 17,
-            child: Row(
-              children: [
-                Container(
-                  height: 49,
-                  width: 49,
-                  decoration: BoxDecoration(
-                    color: gold,
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: const Icon(
-                    Icons.directions_car,
-                    color: navy,
-                    size: 30,
-                  ),
-                ),
-                const SizedBox(width: 11),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'CITY GO',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                      Text(
-                        'ADDIS',
-                        style: TextStyle(
-                          color: gold,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 2,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 9,
-                  ),
-                  decoration: BoxDecoration(
-                    color: navy.withValues(alpha: 0.85),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: Colors.white24,
-                    ),
-                  ),
-                  child: const Text(
-                    'አማርኛ | EN',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
+          const SizedBox(height: 15),
+          const Text(
+            'ሰላም! ወደ',
+            style: TextStyle(
+              color: gold,
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
             ),
           ),
-          Positioned(
-            left: 20,
-            bottom: 24,
-            right: 16,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: navy,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: const Text(
-                    'ADDIS ABABA • ETHIOPIA',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 13),
-                const Text(
-                  'ሰላም! ወደ',
-                  style: TextStyle(
-                    color: gold,
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                const Text(
-                  'CITY GO ADDIS',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 29,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                const Text(
-                  'Your city. Your journey.',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              ],
+          const SizedBox(height: 3),
+          const Text(
+            'CITY GO ADDIS',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 29,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: 5),
+          const Text(
+            'Your city. Your journey.',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              fontStyle: FontStyle.italic,
             ),
           ),
         ],
@@ -670,7 +620,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                 ),
                 SizedBox(height: 3),
                 Text(
-                  'የሚፈልጉትን አገልግሎት ይምረጡ።',
+                  'የሚፈልጉትን አገልግሎት ይምረጡ',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: gold,
@@ -1015,6 +965,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     );
   }
 }
+
 
 
 // ------------------------------------------------------------
