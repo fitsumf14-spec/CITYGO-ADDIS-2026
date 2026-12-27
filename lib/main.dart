@@ -2024,31 +2024,110 @@ class CityGoRidePage extends StatefulWidget {
 }
 
 class _CityGoRidePageState extends State<CityGoRidePage> {
+  static const String _pendingKey = 'citygo_pending_reviews';
+  static const String _savedReviewsKey = 'citygo_saved_reviews';
+
   bool isDriver = false;
   bool isOnline = false;
   bool hasRideRequest = false;
+  bool _reviewDialogOpen = false;
 
   String pickup = '';
   String destination = '';
-
   String rideStatus = 'No active trip';
   String tripPin = '';
+  String tripId = '';
+
+  List<Map<String, dynamic>> _pendingReviews = [];
 
   final TextEditingController fareController =
       TextEditingController(text: '200');
 
-  double get fare {
-    return double.tryParse(fareController.text) ?? 200;
-  }
+  double get fare =>
+      double.tryParse(fareController.text) ?? 200;
 
   double get commission => fare * 0.05;
 
   double get driverReceives => fare - commission;
 
   @override
+  void initState() {
+    super.initState();
+    _loadPendingReviews();
+  }
+
+  @override
   void dispose() {
     fareController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadPendingReviews() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_pendingKey);
+
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw) as List;
+        _pendingReviews = decoded
+            .map((item) => Map<String, dynamic>.from(item as Map))
+            .toList();
+      } catch (_) {
+        _pendingReviews = [];
+      }
+    }
+
+    if (!mounted || _pendingReviews.isEmpty) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _showNextPendingReview();
+    });
+  }
+
+  Future<void> _savePendingReviews() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _pendingKey,
+      jsonEncode(_pendingReviews),
+    );
+  }
+
+  Future<void> _saveSubmittedReview(
+    Map<String, dynamic> review,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final raw = prefs.getString(_savedReviewsKey);
+    List<Map<String, dynamic>> saved = [];
+
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        saved = (jsonDecode(raw) as List)
+            .map((item) => Map<String, dynamic>.from(item as Map))
+            .toList();
+      } catch (_) {
+        saved = [];
+      }
+    }
+
+    final uniqueKey =
+        '${review['tripId']}_${review['reviewerRole']}';
+
+    final alreadySubmitted = saved.any(
+      (item) =>
+          '${item['tripId']}_${item['reviewerRole']}' == uniqueKey,
+    );
+
+    if (alreadySubmitted) {
+      throw Exception('Review already submitted.');
+    }
+
+    saved.add(review);
+
+    await prefs.setString(
+      _savedReviewsKey,
+      jsonEncode(saved),
+    );
   }
 
   Future<void> chooseRideLocation({
@@ -2088,6 +2167,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
         ],
       ),
     );
+
+    controller.dispose();
 
     if (!mounted || result == null || result.isEmpty) return;
 
@@ -2148,6 +2229,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
       hasRideRequest = true;
       rideStatus = 'Ride requested';
       tripPin = (1000 + Random().nextInt(9000)).toString();
+      tripId =
+          '${DateTime.now().microsecondsSinceEpoch}_$tripPin';
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -2192,127 +2275,233 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     });
   }
 
-  
-
   void cancelRide() {
     setState(() {
       rideStatus = 'Cancelled';
       hasRideRequest = false;
       tripPin = '';
+      tripId = '';
     });
   }
-Future<void> completeTrip() async {
-  if (rideStatus != 'Trip started') return;
 
-  setState(() {
-    rideStatus = 'Trip completed';
-    hasRideRequest = false;
-  });
+  Future<void> completeTrip() async {
+    if (rideStatus != 'Trip started') return;
 
-  int rating = 0;
-  final feedbackController = TextEditingController();
+    final currentTripId = tripId.isNotEmpty
+        ? tripId
+        : '${DateTime.now().microsecondsSinceEpoch}_$tripPin';
 
-  await showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (dialogContext) {
-      return StatefulBuilder(
-        builder: (context, updateDialog) {
-          return AlertDialog(
-            title: const Text('Trip Completed ⭐'),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    isDriver
-                        ? 'Rate your passenger'
-                        : 'Rate your driver',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 17,
-                    ),
-                  ),
-                  const SizedBox(height: 15),
+    final pendingReview = <String, dynamic>{
+      'tripId': currentTripId,
+      'reviewerRole': isDriver ? 'driver' : 'passenger',
+      'reviewerLabel': isDriver ? 'Driver' : 'Passenger',
+      'targetLabel': isDriver ? 'Passenger' : 'Driver',
+      'createdAt': DateTime.now().toIso8601String(),
+    };
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(5, (index) {
-                      return IconButton(
-                        onPressed: () {
-                          updateDialog(() {
-                            rating = index + 1;
-                          });
-                        },
-                        icon: Icon(
-                          index < rating
-                              ? Icons.star
-                              : Icons.star_border,
-                          color: Colors.amber,
-                          size: 32,
+    setState(() {
+      rideStatus = 'Trip completed';
+      hasRideRequest = false;
+    });
+
+    // Save pending review before opening the dialog.
+    _pendingReviews.removeWhere(
+      (item) =>
+          item['tripId'] == currentTripId &&
+          item['reviewerRole'] == pendingReview['reviewerRole'],
+    );
+
+    _pendingReviews.add(pendingReview);
+    await _savePendingReviews();
+
+    if (!mounted) return;
+    await _showNextPendingReview();
+  }
+
+  Future<void> _showNextPendingReview() async {
+    if (!mounted ||
+        _reviewDialogOpen ||
+        _pendingReviews.isEmpty) {
+      return;
+    }
+
+    _reviewDialogOpen = true;
+
+    final pending = _pendingReviews.first;
+    int rating = 0;
+    bool saving = false;
+
+    final feedbackController = TextEditingController();
+
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          return PopScope(
+            canPop: false,
+            child: StatefulBuilder(
+              builder: (context, updateDialog) {
+                return AlertDialog(
+                  title: const Text('Trip Completed ⭐'),
+                  content: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Rate your ${pending['targetLabel']}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 17,
+                          ),
                         ),
-                      );
-                    }),
-                  ),
-
-                  Text('$rating / 5 Stars'),
-
-                  const SizedBox(height: 15),
-
-                  TextField(
-                    controller: feedbackController,
-                    maxLines: 4,
-                    decoration: const InputDecoration(
-                      labelText: 'Written Feedback',
-                      hintText: 'Write your review here...',
-                      border: OutlineInputBorder(),
+                        const SizedBox(height: 15),
+                        Row(
+                          mainAxisAlignment:
+                              MainAxisAlignment.center,
+                          children: List.generate(5, (index) {
+                            return IconButton(
+                              onPressed: saving
+                                  ? null
+                                  : () {
+                                      updateDialog(() {
+                                        rating = index + 1;
+                                      });
+                                    },
+                              icon: Icon(
+                                index < rating
+                                    ? Icons.star
+                                    : Icons.star_border,
+                                color: Colors.amber,
+                                size: 32,
+                              ),
+                            );
+                          }),
+                        ),
+                        Text('$rating / 5 Stars'),
+                        const SizedBox(height: 15),
+                        TextField(
+                          controller: feedbackController,
+                          maxLines: 4,
+                          enabled: !saving,
+                          decoration: const InputDecoration(
+                            labelText: 'Written Feedback *',
+                            hintText: 'Write your review here...',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Both the star rating and written comment '
+                          'are required. Submitted reviews cannot be changed.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.black54,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                  actions: [
+                    ElevatedButton(
+                      onPressed: saving
+                          ? null
+                          : () async {
+                              final comment =
+                                  feedbackController.text.trim();
+
+                              if (rating == 0 || comment.isEmpty) {
+                                ScaffoldMessenger.of(context)
+                                    .showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Please select stars and write feedback.',
+                                    ),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              updateDialog(() {
+                                saving = true;
+                              });
+
+                              final review =
+                                  <String, dynamic>{
+                                ...pending,
+                                'rating': rating,
+                                'comment': comment,
+                                'submittedAt':
+                                    DateTime.now().toIso8601String(),
+                              };
+
+                              try {
+                                await _saveSubmittedReview(review);
+
+                                _pendingReviews.removeWhere(
+                                  (item) =>
+                                      item['tripId'] ==
+                                          pending['tripId'] &&
+                                      item['reviewerRole'] ==
+                                          pending['reviewerRole'],
+                                );
+
+                                await _savePendingReviews();
+
+                                if (!mounted) return;
+
+                                Navigator.pop(dialogContext);
+
+                                ScaffoldMessenger.of(this.context)
+                                    .showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Thank you! Your review has been saved.',
+                                    ),
+                                  ),
+                                );
+                              } catch (error) {
+                                updateDialog(() {
+                                  saving = false;
+                                });
+
+                                ScaffoldMessenger.of(context)
+                                    .showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'This review may already have been submitted. '
+                                      'Please check your saved reviews.',
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                      child: saving
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Text('Submit Review'),
+                    ),
+                  ],
+                );
+              },
             ),
-            actions: [
-              ElevatedButton(
-                onPressed: () {
-                  if (rating == 0 ||
-                      feedbackController.text.trim().isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Please select stars and write feedback.',
-                        ),
-                      ),
-                    );
-                    return;
-                  }
-
-                  final review = feedbackController.text.trim();
-
-                  // Local demo review submission
-                  debugPrint('Reviewer isDriver: $isDriver');
-                  debugPrint('Rating: $rating / 5');
-                  debugPrint('Review: $review');
-
-                  Navigator.pop(dialogContext);
-
-                  ScaffoldMessenger.of(this.context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Thank you for your review!'),
-                    ),
-                  );
-                },
-                child: const Text('Submit Review'),
-              ),
-            ],
           );
         },
       );
-    },
-  );
+    } finally {
+      feedbackController.dispose();
+      _reviewDialogOpen = false;
+    }
 
-  feedbackController.dispose();
-}
-
+    if (mounted && _pendingReviews.isNotEmpty) {
+      await _showNextPendingReview();
+    }
+  }
 
   Widget locationField({
     required String title,
@@ -2516,10 +2705,7 @@ Future<void> completeTrip() async {
               ],
             ),
           ),
-
           const SizedBox(height: 16),
-
-          // PASSENGER / DRIVER MODE
           Card(
             color: Colors.white,
             child: SwitchListTile(
@@ -2543,16 +2729,13 @@ Future<void> completeTrip() async {
               },
             ),
           ),
-
           if (isDriver)
             Card(
               color: Colors.white,
               child: SwitchListTile(
                 title: const Text('Driver Online'),
                 subtitle: Text(
-                  isOnline
-                      ? 'You are online'
-                      : 'You are offline',
+                  isOnline ? 'You are online' : 'You are offline',
                 ),
                 value: isOnline,
                 activeThumbColor: green,
@@ -2563,29 +2746,22 @@ Future<void> completeTrip() async {
                 },
               ),
             ),
-
           const SizedBox(height: 10),
-
           locationField(
             title: 'የመነሻ ቦታ ይምረጡ',
             value: pickup,
             icon: Icons.my_location,
             onTap: () => chooseRideLocation(isPickup: true),
           ),
-
           locationField(
             title: 'የመድረሻ ቦታ ይምረጡ',
             value: destination,
             icon: Icons.location_on,
             onTap: () => chooseRideLocation(isPickup: false),
           ),
-
           const SizedBox(height: 12),
-
           fareInformation(),
-
           const SizedBox(height: 12),
-
           if (!isDriver)
             SizedBox(
               width: double.infinity,
@@ -2602,20 +2778,15 @@ Future<void> completeTrip() async {
                 ),
               ),
             ),
-
           if (!isDriver)
             OutlinedButton.icon(
               onPressed: bookAdvanceRide,
               icon: const Icon(Icons.calendar_month),
               label: const Text('Advance Booking — 4 Days'),
             ),
-
           const SizedBox(height: 12),
-
           rideStatusCard(),
-
           const SizedBox(height: 20),
-
           const Text(
             'Safety and Privacy',
             style: TextStyle(
@@ -2624,9 +2795,7 @@ Future<void> completeTrip() async {
               fontSize: 18,
             ),
           ),
-
           const SizedBox(height: 8),
-
           const Text(
             'Passenger and driver contact details must remain private. '
             'Masked calling and messaging become available only after '
