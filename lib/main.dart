@@ -649,6 +649,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
  // CITY GO ADDIS — SERVICE CATEGORY PAGE
  // ------------------------------------------------------------
 
+
 class CityGoServiceCategoryPage extends StatelessWidget {
   final String service;
 
@@ -661,30 +662,63 @@ class CityGoServiceCategoryPage extends StatelessWidget {
     switch (service) {
       case 'Machinery':
         return [
-          'Excavator', 'Bulldozer', 'Wheel Loader', 'Grader',
-          'Backhoe Loader', 'Road Roller', 'Crane', 'Forklift',
-          'Tractor', 'Combine Harvester', 'Generator',
-          'Air Compressor', 'Concrete Pump', 'Water Tanker',
+          'Excavator',
+          'Bulldozer',
+          'Wheel Loader',
+          'Grader',
+          'Backhoe Loader',
+          'Road Roller',
+          'Crane',
+          'Forklift',
+          'Tractor',
+          'Combine Harvester',
+          'Generator',
+          'Air Compressor',
+          'Concrete Pump',
+          'Water Tanker',
           'Drilling Machine',
         ];
+
       case 'Heavy Trucks':
         return [
-          'Tipper / Dump Truck', 'Flatbed', 'Trailer',
-          'Container Truck', 'Fuel Tanker', 'Concrete Mixer',
-          'Lowbed', 'Refrigerated Truck',
+          'Tipper / Dump Truck',
+          'Flatbed',
+          'Trailer',
+          'Container Truck',
+          'Fuel Tanker',
+          'Concrete Mixer',
+          'Lowbed',
+          'Refrigerated Truck',
         ];
+
       case 'Light Vehicles':
-        return ['Sedan', 'SUV', '4x4', 'Pickup', 'Van', 'Minibus'];
+        return [
+          'Sedan', 'SUV', '4x4', 'Pickup', 'Van', 'Minibus',
+        ];
+
       case 'Cargo':
         return ['Small Cargo', 'Large Cargo'];
+
       case 'Minibus':
         return [
-          'Minibus Transport', 'Private Minibus', 'Group Minibus',
+          'Minibus Transport',
+          'Private Minibus',
+          'Group Minibus',
         ];
+
       case 'Shared Ride':
-        return ['Shared City Ride', 'Shared Long Distance Ride'];
+        return [
+          'Shared City Ride',
+          'Shared Long Distance Ride',
+        ];
+
       case 'People Transport':
-        return ['Group Transport', 'Staff Transport', 'Event Transport'];
+        return [
+          'Group Transport',
+          'Staff Transport',
+          'Event Transport',
+        ];
+
       default:
         return ['City Ride', 'Advance Booking'];
     }
@@ -711,65 +745,140 @@ class CityGoServiceCategoryPage extends StatelessWidget {
     }
   }
 
-  String serviceImagePath(String item) {
-    const images = <String, String>{
-      'Excavator': 'assets/images/excavator.jpg',
-      'Bulldozer': 'assets/images/bulldozer.jpg',
-      'Wheel Loader': 'assets/images/Wheel Loader.jpg',
-      'Grader': 'assets/images/grader.jpg',
-      'Backhoe Loader': 'assets/images/backhoe_loader.jpg',
-      'Road Roller': 'assets/images/road_roller.jpg',
-      'Crane': 'assets/images/crane.jpg',
-      'Forklift': 'assets/images/forklift.jpg',
-      'Tractor': 'assets/images/tractor.jpg',
-      'Combine Harvester': 'assets/images/combine_harvester.jpg',
-      'Generator': 'assets/images/generator.jpg',
-      'Air Compressor': 'assets/images/air_compressor.jpg',
-      'Concrete Pump': 'assets/images/concrete_pump.jpg',
-      'Water Tanker': 'assets/images/water_tanker.jpg',
-      'Drilling Machine': 'assets/images/drilling_machine.jpg',
-      'Tipper / Dump Truck': 'assets/images/tipper_truck.jpg',
-      'Flatbed': 'assets/images/flatbed_truck.jpg',
-      'Trailer': 'assets/images/trailer_truck.jpg',
-      'Container Truck': 'assets/images/container_truck.jpg',
-      'Fuel Tanker': 'assets/images/fuel_tanker.jpg',
-      'Concrete Mixer': 'assets/images/concrete_mixer.jpg',
-      'Lowbed': 'assets/images/lowbed_truck.jpg',
-      'Refrigerated Truck': 'assets/images/refrigerated_truck.jpg',
-      'Sedan': 'assets/images/sedan.jpg',
-      'SUV': 'assets/images/suv.jpg',
-      '4x4': 'assets/images/4x4.jpg',
-      '4×4': 'assets/images/4x4.jpg',
-      'Pickup': 'assets/images/pickup.jpg',
-      'Van': 'assets/images/van.jpg',
-      'Minibus': 'assets/images/minibus.jpg',
-      'Small Cargo': 'assets/images/small_cargo.jpg',
-      'Large Cargo': 'assets/images/large_cargo.jpg',
-    };
-
-    return images[item] ?? 'assets/images/addis_modern.png';
+  String get serviceEnglishSubtitle {
+    switch (service) {
+      case 'Machinery':
+        return 'CITY GO ADDIS Machinery Rental Service';
+      case 'Heavy Trucks':
+        return 'CITY GO ADDIS Heavy Truck Rental Service';
+      default:
+        return 'CITY GO ADDIS $service Service';
+    }
   }
 
-  Widget servicePhoto(String item) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Image.asset(
-        serviceImagePath(item),
-        width: 105,
-        height: 95,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return Container(
-            width: 105,
-            height: 95,
-            color: const Color(0xFFE8EDF5),
-            child: const Icon(
-              Icons.image_not_supported,
-              size: 32,
-              color: Color(0xFF14213D),
-            ),
-          );
-        },
+  String get serviceAmharicSubtitle {
+    switch (service) {
+      case 'Machinery':
+        return 'ማሽነሪ ኪራይ';
+      case 'Heavy Trucks':
+        return 'የከባድ መኪና ኪራይ';
+      case 'Light Vehicles':
+        return 'ቀላል ተሽከርካሪዎች';
+      case 'Cargo':
+        return 'የጭነት አገልግሎት';
+      case 'Minibus':
+        return 'የሚኒባስ አገልግሎት';
+      case 'Shared Ride':
+        return 'የጋራ ጉዞ';
+      case 'People Transport':
+        return 'የሰዎች መጓጓዣ';
+      default:
+        return 'የCITY GO ADDIS አገልግሎት';
+    }
+  }
+
+  String get selectionPrompt {
+    switch (service) {
+      case 'Machinery':
+        return 'የሚፈልጉትን የማሽነሪ አይነት ይምረጡ፡';
+      case 'Heavy Trucks':
+        return 'የሚፈልጉትን የትራክ አይነት ይምረጡ፡';
+      default:
+        return 'የሚፈልጉትን አገልግሎት ይምረጡ፡';
+    }
+  }
+
+  void openItem(BuildContext context, String item) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CityGoServiceItemPage(
+          service: service,
+          item: item,
+        ),
+      ),
+    );
+  }
+
+  Widget serviceItemCard(BuildContext context, String item) {
+    return Card(
+      color: Colors.white,
+      elevation: 2,
+      margin: const EdgeInsets.only(bottom: 11),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(
+          color: Color(0xFFDCE5F2),
+          width: 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => openItem(context, item),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 15,
+            vertical: 15,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 43,
+                height: 43,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF3C4),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(
+                  serviceIcon,
+                  color: navy,
+                  size: 25,
+                ),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Text(
+                  item,
+                  style: const TextStyle(
+                    color: navy,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 13,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: gold,
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Book Now',
+                      style: TextStyle(
+                        color: navy,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(width: 5),
+                    Icon(
+                      Icons.arrow_forward,
+                      color: navy,
+                      size: 17,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -779,125 +888,152 @@ class CityGoServiceCategoryPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
-        title: Text(service),
+        title: Text(
+          service,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         backgroundColor: navy,
         foregroundColor: Colors.white,
+        elevation: 0,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(15, 15, 15, 20),
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: navy,
+              gradient: const LinearGradient(
+                colors: [
+                  navy,
+                  blue,
+                ],
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+              ),
               borderRadius: BorderRadius.circular(18),
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(serviceIcon, color: gold, size: 42),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
+                Row(
+                  children: [
+                    Container(
+                      width: 53,
+                      height: 53,
+                      decoration: BoxDecoration(
+                        color: gold,
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: Icon(
+                        serviceIcon,
+                        color: navy,
+                        size: 31,
+                      ),
+                    ),
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Text(
                         service,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 21,
+                          fontSize: 23,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 5),
-                      const Text(
-                        'Choose the service you need',
-                        style: TextStyle(color: Colors.white70),
-                      ),
-                    ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 17),
+                Text(
+                  serviceEnglishSubtitle,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: gold,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    serviceAmharicSubtitle,
+                    style: const TextStyle(
+                      color: navy,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          const Text(
-            'Available Categories',
-            style: TextStyle(
+
+          const SizedBox(height: 22),
+
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 13,
+            ),
+            decoration: BoxDecoration(
               color: navy,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+              borderRadius: BorderRadius.circular(25),
+            ),
+            child: Text(
+              selectionPrompt,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
+
+          const SizedBox(height: 16),
+
+          ...serviceItems.map(
+            (item) => serviceItemCard(context, item),
+          ),
+
           const SizedBox(height: 12),
-          ...serviceItems.map((item) {
-            return Card(
-              color: Colors.white,
-              elevation: 2,
-              margin: const EdgeInsets.only(bottom: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CityGoServiceItemPage(
-                        service: service,
-                        item: item,
-                      ),
-                    ),
-                  );
-                },
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Row(
-                    children: [
-                      servicePhoto(item),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item,
-                              style: const TextStyle(
-                                color: navy,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 7),
-                            const Text(
-                              'View details and booking options',
-                              style: TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
-                              ),
-                            ),
-                            const SizedBox(height: 7),
-                            const Text(
-                              'Explore  >',
-                              style: TextStyle(
-                                color: brightBlue,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 13,
+            ),
+            decoration: BoxDecoration(
+              color: navy,
+              borderRadius: BorderRadius.circular(25),
+            ),
+            child: const Center(
+              child: Text(
+                'CITY GO ADDIS  |  Ride smart. Travel safe.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-            );
-          }),
+            ),
+          ),
         ],
       ),
     );
   }
 }
+
 
 // ------------------------------------------------------------
 // CITY GO ADDIS — SERVICE ITEM DETAIL PAGE
