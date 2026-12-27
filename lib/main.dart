@@ -607,54 +607,135 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
 // ------------------------------------------------------------
 
 
-String serviceImagePath(String item) {
-  const images = <String, String>{
-    // Machinery
-    'Excavator': 'assets/images/excavator.jpg',
-    'Bulldozer': 'assets/images/bulldozer.jpg',
-    'Wheel Loader': 'assets/images/Wheel Loader.jpg',
-    'Grader': 'assets/images/grader.jpg',
-    'Backhoe Loader': 'assets/images/backhoe_loader.jpg',
-    'Road Roller': 'assets/images/road_roller.jpg',
-    'Crane': 'assets/images/crane.jpg',
-    'Forklift': 'assets/images/forklift.jpg',
-    'Tractor': 'assets/images/tractor.jpg',
-    'Combine Harvester': 'assets/images/combine_harvester.jpg',
-    'Generator': 'assets/images/generator.jpg',
-    'Air Compressor': 'assets/images/air_compressor.jpg',
-    'Concrete Pump': 'assets/images/concrete_pump.jpg',
-    'Water Tanker': 'assets/images/water_tanker.jpg',
-    'Drilling Machine': 'assets/images/drilling_machine.jpg',
 
-    // Heavy Trucks
-    'Tipper / Dump Truck': 'assets/images/tipper_truck.jpg',
-    'Flatbed': 'assets/images/flatbed_truck.jpg',
-    'Trailer': 'assets/images/trailer_truck.jpg',
-    'Container Truck': 'assets/images/container_truck.jpg',
-    'Fuel Tanker': 'assets/images/fuel_tanker.jpg',
-    'Concrete Mixer': 'assets/images/concrete_mixer.jpg',
-    'Lowbed': 'assets/images/lowbed_truck.jpg',
-    'Refrigerated Truck': 'assets/images/refrigerated_truck.jpg',
+ // ------------------------------------------------------------
+ // CITY GO ADDIS — SERVICE CATEGORY PAGE
+ // ------------------------------------------------------------
 
-    // Light Vehicles
-    'Sedan': 'assets/images/sedan.jpg',
-    'SUV': 'assets/images/suv.jpg',
-    '4x4': 'assets/images/4x4.jpg',
-    '4×4': 'assets/images/4x4.jpg',
-    'Pickup': 'assets/images/pickup.jpg',
-    'Van': 'assets/images/van.jpg',
-    'Minibus': 'assets/images/minibus.jpg',
+class CityGoServiceCategoryPage extends StatelessWidget {
+  final String service;
 
-    // Cargo
-    'Small Cargo': 'assets/images/small_cargo.jpg',
-    'Large Cargo': 'assets/images/large_cargo.jpg',
-  };
+  const CityGoServiceCategoryPage({
+    super.key,
+    required this.service,
+  });
 
-  return images[item] ?? 'assets/images/addis_modern.png';
-}
+  List<String> get serviceItems {
+    switch (service) {
+      case 'Machinery':
+        return [
+          'Excavator', 'Bulldozer', 'Wheel Loader', 'Grader',
+          'Backhoe Loader', 'Road Roller', 'Crane', 'Forklift',
+          'Tractor', 'Combine Harvester', 'Generator',
+          'Air Compressor', 'Concrete Pump', 'Water Tanker',
+          'Drilling Machine',
+        ];
+      case 'Heavy Trucks':
+        return [
+          'Tipper / Dump Truck', 'Flatbed', 'Trailer',
+          'Container Truck', 'Fuel Tanker', 'Concrete Mixer',
+          'Lowbed', 'Refrigerated Truck',
+        ];
+      case 'Light Vehicles':
+        return ['Sedan', 'SUV', '4x4', 'Pickup', 'Van', 'Minibus'];
+      case 'Cargo':
+        return ['Small Cargo', 'Large Cargo'];
+      case 'Minibus':
+        return [
+          'Minibus Transport', 'Private Minibus', 'Group Minibus',
+        ];
+      case 'Shared Ride':
+        return ['Shared City Ride', 'Shared Long Distance Ride'];
+      case 'People Transport':
+        return ['Group Transport', 'Staff Transport', 'Event Transport'];
+      default:
+        return ['City Ride', 'Advance Booking'];
+    }
+  }
 
+  IconData get serviceIcon {
+    switch (service) {
+      case 'Machinery':
+        return Icons.construction;
+      case 'Heavy Trucks':
+        return Icons.local_shipping;
+      case 'Light Vehicles':
+        return Icons.directions_car;
+      case 'Cargo':
+        return Icons.inventory_2;
+      case 'Minibus':
+        return Icons.directions_bus;
+      case 'Shared Ride':
+        return Icons.people;
+      case 'People Transport':
+        return Icons.groups;
+      default:
+        return Icons.directions_car;
+    }
+  }
 
+  String serviceImagePath(String item) {
+    const images = <String, String>{
+      'Excavator': 'assets/images/excavator.jpg',
+      'Bulldozer': 'assets/images/bulldozer.jpg',
+      'Wheel Loader': 'assets/images/Wheel Loader.jpg',
+      'Grader': 'assets/images/grader.jpg',
+      'Backhoe Loader': 'assets/images/backhoe_loader.jpg',
+      'Road Roller': 'assets/images/road_roller.jpg',
+      'Crane': 'assets/images/crane.jpg',
+      'Forklift': 'assets/images/forklift.jpg',
+      'Tractor': 'assets/images/tractor.jpg',
+      'Combine Harvester': 'assets/images/combine_harvester.jpg',
+      'Generator': 'assets/images/generator.jpg',
+      'Air Compressor': 'assets/images/air_compressor.jpg',
+      'Concrete Pump': 'assets/images/concrete_pump.jpg',
+      'Water Tanker': 'assets/images/water_tanker.jpg',
+      'Drilling Machine': 'assets/images/drilling_machine.jpg',
+      'Tipper / Dump Truck': 'assets/images/tipper_truck.jpg',
+      'Flatbed': 'assets/images/flatbed_truck.jpg',
+      'Trailer': 'assets/images/trailer_truck.jpg',
+      'Container Truck': 'assets/images/container_truck.jpg',
+      'Fuel Tanker': 'assets/images/fuel_tanker.jpg',
+      'Concrete Mixer': 'assets/images/concrete_mixer.jpg',
+      'Lowbed': 'assets/images/lowbed_truck.jpg',
+      'Refrigerated Truck': 'assets/images/refrigerated_truck.jpg',
+      'Sedan': 'assets/images/sedan.jpg',
+      'SUV': 'assets/images/suv.jpg',
+      '4x4': 'assets/images/4x4.jpg',
+      '4×4': 'assets/images/4x4.jpg',
+      'Pickup': 'assets/images/pickup.jpg',
+      'Van': 'assets/images/van.jpg',
+      'Minibus': 'assets/images/minibus.jpg',
+      'Small Cargo': 'assets/images/small_cargo.jpg',
+      'Large Cargo': 'assets/images/large_cargo.jpg',
+    };
 
+    return images[item] ?? 'assets/images/addis_modern.png';
+  }
+
+  Widget servicePhoto(String item) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Image.asset(
+        serviceImagePath(item),
+        width: 105,
+        height: 95,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return Container(
+            width: 105,
+            height: 95,
+            color: const Color(0xFFE8EDF5),
+            child: const Icon(
+              Icons.image_not_supported,
+              size: 32,
+              color: Color(0xFF14213D),
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -676,11 +757,7 @@ String serviceImagePath(String item) {
             ),
             child: Row(
               children: [
-                Icon(
-                  serviceIcon,
-                  color: gold,
-                  size: 42,
-                ),
+                Icon(serviceIcon, color: gold, size: 42),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -697,9 +774,7 @@ String serviceImagePath(String item) {
                       const SizedBox(height: 5),
                       const Text(
                         'Choose the service you need',
-                        style: TextStyle(
-                          color: Colors.white70,
-                        ),
+                        style: TextStyle(color: Colors.white70),
                       ),
                     ],
                   ),
@@ -707,9 +782,7 @@ String serviceImagePath(String item) {
               ],
             ),
           ),
-
           const SizedBox(height: 20),
-
           const Text(
             'Available Categories',
             style: TextStyle(
@@ -718,9 +791,7 @@ String serviceImagePath(String item) {
               fontWeight: FontWeight.bold,
             ),
           ),
-
           const SizedBox(height: 12),
-
           ...serviceItems.map((item) {
             return Card(
               color: Colors.white,
@@ -735,8 +806,7 @@ String serviceImagePath(String item) {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                          CityGoServiceItemPage(
+                      builder: (context) => CityGoServiceItemPage(
                         service: service,
                         item: item,
                       ),
@@ -751,8 +821,7 @@ String serviceImagePath(String item) {
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               item,
@@ -792,6 +861,10 @@ String serviceImagePath(String item) {
     );
   }
 }
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — SERVICE ITEM DETAIL PAGE
+// ------------------------------------------------------------
 
 
 // ------------------------------------------------------------
