@@ -190,77 +190,114 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
   }
 
   Widget homeServiceCard({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return Card(
-      elevation: 2,
-      color: Colors.white,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 25,
-                backgroundColor: color.withValues(alpha: 0.12),
-                child: Icon(
-                  icon,
-                  color: color,
-                  size: 28,
-                ),
+  required String title,
+  required String subtitle,
+  required IconData icon,
+  required Color color,
+  required VoidCallback onTap,
+}) {
+  String imagePath;
+
+  final serviceName = title.toLowerCase();
+
+  if (serviceName.contains('machinery')) {
+    imagePath = 'assets/images/excavator.jpg';
+  } else if (serviceName.contains('heavy')) {
+    imagePath = 'assets/images/tipper_truck.jpg';
+  } else if (serviceName.contains('light')) {
+    imagePath = 'assets/images/sedan.jpg';
+  } else if (serviceName.contains('cargo')) {
+    imagePath = 'assets/images/large_cargo.jpg';
+  } else {
+    imagePath = '';
+  }
+
+  return Card(
+    elevation: 3,
+    color: Colors.white,
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: SizedBox(
+                height: 85,
+                width: double.infinity,
+                child: imagePath.isNotEmpty
+                    ? Image.asset(
+                        imagePath,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            color: color.withValues(alpha: 0.12),
+                            child: Icon(
+                              icon,
+                              color: color,
+                              size: 38,
+                            ),
+                          );
+                        },
+                      )
+                    : Container(
+                        color: color.withValues(alpha: 0.12),
+                        child: Icon(
+                          icon,
+                          color: color,
+                          size: 38,
+                        ),
+                      ),
               ),
-              const Spacer(),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: navy,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+            ),
+            const Spacer(),
+            Text(
+              title,
+              style: const TextStyle(
+                color: navy,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  color: Colors.black54,
-                  fontSize: 12,
-                ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: const TextStyle(
+                color: Colors.black54,
+                fontSize: 12,
               ),
-              const SizedBox(height: 8),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text(
-                    'Explore',
-                    style: TextStyle(
-                      color: brightBlue,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(width: 4),
-                  Icon(
-                    Icons.arrow_forward,
+            ),
+            const SizedBox(height: 8),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Text(
+                  'Explore',
+                  style: TextStyle(
                     color: brightBlue,
-                    size: 17,
+                    fontWeight: FontWeight.bold,
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+                SizedBox(width: 4),
+                Icon(
+                  Icons.arrow_forward,
+                  color: brightBlue,
+                  size: 17,
+                ),
+              ],
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget homePage() {
     return ListView(
