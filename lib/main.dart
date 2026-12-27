@@ -650,6 +650,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
  // ------------------------------------------------------------
 
 
+
 class CityGoServiceCategoryPage extends StatelessWidget {
   final String service;
 
@@ -692,9 +693,7 @@ class CityGoServiceCategoryPage extends StatelessWidget {
         ];
 
       case 'Light Vehicles':
-        return [
-          'Sedan', 'SUV', '4x4', 'Pickup', 'Van', 'Minibus',
-        ];
+        return ['Sedan', 'SUV', '4x4', 'Pickup', 'Van', 'Minibus'];
 
       case 'Cargo':
         return ['Small Cargo', 'Large Cargo'];
@@ -780,12 +779,67 @@ class CityGoServiceCategoryPage extends StatelessWidget {
   String get selectionPrompt {
     switch (service) {
       case 'Machinery':
-        return 'የሚፈልጉትን የማሽነሪ አይነት ይምረጡ፡';
+        return 'የሚፈልጉትን የማሽን አይነት ይምረጡ፡';
       case 'Heavy Trucks':
         return 'የሚፈልጉትን የትራክ አይነት ይምረጡ፡';
       default:
         return 'የሚፈልጉትን አገልግሎት ይምረጡ፡';
     }
+  }
+
+  String get serviceHeroImage {
+    switch (service) {
+      case 'Machinery':
+        return 'assets/images/excavator.jpg';
+      case 'Heavy Trucks':
+        return 'assets/images/tipper_truck.jpg';
+      case 'Light Vehicles':
+        return 'assets/images/sedan.jpg';
+      case 'Cargo':
+        return 'assets/images/large_cargo.jpg';
+      case 'Minibus':
+        return 'assets/images/minibus.jpg';
+      default:
+        return 'assets/images/addis_modern.png';
+    }
+  }
+
+  String serviceImagePath(String item) {
+    const images = <String, String>{
+      'Excavator': 'assets/images/excavator.jpg',
+      'Bulldozer': 'assets/images/bulldozer.jpg',
+      'Wheel Loader': 'assets/images/Wheel Loader.jpg',
+      'Grader': 'assets/images/grader.jpg',
+      'Backhoe Loader': 'assets/images/backhoe_loader.jpg',
+      'Road Roller': 'assets/images/road_roller.jpg',
+      'Crane': 'assets/images/crane.jpg',
+      'Forklift': 'assets/images/forklift.jpg',
+      'Tractor': 'assets/images/tractor.jpg',
+      'Combine Harvester': 'assets/images/combine_harvester.jpg',
+      'Generator': 'assets/images/generator.jpg',
+      'Air Compressor': 'assets/images/air_compressor.jpg',
+      'Concrete Pump': 'assets/images/concrete_pump.jpg',
+      'Water Tanker': 'assets/images/water_tanker.jpg',
+      'Drilling Machine': 'assets/images/drilling_machine.jpg',
+      'Tipper / Dump Truck': 'assets/images/tipper_truck.jpg',
+      'Flatbed': 'assets/images/flatbed_truck.jpg',
+      'Trailer': 'assets/images/trailer_truck.jpg',
+      'Container Truck': 'assets/images/container_truck.jpg',
+      'Fuel Tanker': 'assets/images/fuel_tanker.jpg',
+      'Concrete Mixer': 'assets/images/concrete_mixer.jpg',
+      'Lowbed': 'assets/images/lowbed_truck.jpg',
+      'Refrigerated Truck': 'assets/images/refrigerated_truck.jpg',
+      'Sedan': 'assets/images/sedan.jpg',
+      'SUV': 'assets/images/suv.jpg',
+      '4x4': 'assets/images/4x4.jpg',
+      'Pickup': 'assets/images/pickup.jpg',
+      'Van': 'assets/images/van.jpg',
+      'Minibus': 'assets/images/minibus.jpg',
+      'Small Cargo': 'assets/images/small_cargo.jpg',
+      'Large Cargo': 'assets/images/large_cargo.jpg',
+    };
+
+    return images[item] ?? 'assets/images/addis_modern.png';
   }
 
   void openItem(BuildContext context, String item) {
@@ -800,42 +854,138 @@ class CityGoServiceCategoryPage extends StatelessWidget {
     );
   }
 
+  Widget serviceHero() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: SizedBox(
+        height: 245,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              serviceHeroImage,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  color: navy,
+                  child: Icon(
+                    serviceIcon,
+                    color: gold,
+                    size: 85,
+                  ),
+                );
+              },
+            ),
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    navy.withValues(alpha: 0.96),
+                  ],
+                  stops: const [0.20, 1.0],
+                ),
+              ),
+            ),
+            Positioned(
+              left: 18,
+              right: 18,
+              bottom: 13,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    service,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 29,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    serviceEnglishSubtitle,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: gold,
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: Text(
+                      serviceAmharicSubtitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: navy,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget serviceItemCard(BuildContext context, String item) {
     return Card(
       color: Colors.white,
-      elevation: 2,
-      margin: const EdgeInsets.only(bottom: 11),
+      elevation: 1,
+      margin: const EdgeInsets.only(bottom: 9),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(15),
         side: const BorderSide(
           color: Color(0xFFDCE5F2),
-          width: 1,
+          width: 1.2,
         ),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(15),
         onTap: () => openItem(context, item),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 15,
-            vertical: 15,
-          ),
+          padding: const EdgeInsets.all(9),
           child: Row(
             children: [
-              Container(
-                width: 43,
-                height: 43,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF3C4),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(
-                  serviceIcon,
-                  color: navy,
-                  size: 25,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(11),
+                child: SizedBox(
+                  width: 105,
+                  height: 70,
+                  child: Image.asset(
+                    serviceImagePath(item),
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        color: const Color(0xFFEAF0FA),
+                        child: Icon(
+                          serviceIcon,
+                          color: navy,
+                          size: 34,
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
-              const SizedBox(width: 13),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   item,
@@ -846,15 +996,15 @@ class CityGoServiceCategoryPage extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 13,
-                  vertical: 10,
+                  horizontal: 12,
+                  vertical: 12,
                 ),
                 decoration: BoxDecoration(
                   color: gold,
-                  borderRadius: BorderRadius.circular(25),
+                  borderRadius: BorderRadius.circular(28),
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
@@ -864,14 +1014,14 @@ class CityGoServiceCategoryPage extends StatelessWidget {
                       style: TextStyle(
                         color: navy,
                         fontSize: 13,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
-                    SizedBox(width: 5),
+                    SizedBox(width: 4),
                     Icon(
                       Icons.arrow_forward,
                       color: navy,
-                      size: 17,
+                      size: 16,
                     ),
                   ],
                 ),
@@ -901,88 +1051,14 @@ class CityGoServiceCategoryPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(15, 15, 15, 20),
         children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [
-                  navy,
-                  blue,
-                ],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 53,
-                      height: 53,
-                      decoration: BoxDecoration(
-                        color: gold,
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: Icon(
-                        serviceIcon,
-                        color: navy,
-                        size: 31,
-                      ),
-                    ),
-                    const SizedBox(width: 13),
-                    Expanded(
-                      child: Text(
-                        service,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 23,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 17),
-                Text(
-                  serviceEnglishSubtitle,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 15,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: gold,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    serviceAmharicSubtitle,
-                    style: const TextStyle(
-                      color: navy,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          serviceHero(),
 
-          const SizedBox(height: 22),
+          const SizedBox(height: 17),
 
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 12,
-              vertical: 13,
+              vertical: 14,
             ),
             decoration: BoxDecoration(
               color: navy,
@@ -999,7 +1075,7 @@ class CityGoServiceCategoryPage extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
           ...serviceItems.map(
             (item) => serviceItemCard(context, item),
@@ -1010,7 +1086,7 @@ class CityGoServiceCategoryPage extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 12,
-              vertical: 13,
+              vertical: 14,
             ),
             decoration: BoxDecoration(
               color: navy,
@@ -1033,6 +1109,7 @@ class CityGoServiceCategoryPage extends StatelessWidget {
     );
   }
 }
+
 
 
 // ------------------------------------------------------------
