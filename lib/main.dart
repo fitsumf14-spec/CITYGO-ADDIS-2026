@@ -928,18 +928,72 @@ Widget vehiclePhotoCard(String imagePath, String title) {
       ),
     );
   }
-  Widget homePage() {
-    // እዚህ የhomePage ሙሉ ኮድ
+    Widget homePage() {
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        homeHero(),
+        const SizedBox(height: 16),
+        rideBookingCard(),
+
+        const Padding(
+          padding: EdgeInsets.fromLTRB(14, 22, 14, 10),
+          child: Text(
+            'Choose Your Service',
+            style: TextStyle(
+              color: navy,
+              fontSize: 21,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
+
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 1.05,
+            children: [
+              homeServiceCard(
+                title: 'Machinery',
+                subtitle: 'Machinery Rental',
+                icon: Icons.agriculture,
+                color: Colors.blue,
+                onTap: () => openService('Machinery'),
+              ),
+              homeServiceCard(
+                title: 'Heavy Trucks',
+                subtitle: 'Heavy Truck Rental',
+                icon: Icons.local_shipping,
+                color: navy,
+                onTap: () => openService('Heavy Trucks'),
+              ),
+              homeServiceCard(
+                title: 'Cargo',
+                subtitle: 'Cargo Transport',
+                icon: Icons.inventory_2,
+                color: Colors.deepOrange,
+                onTap: () => openService('Cargo'),
+              ),
+              homeServiceCard(
+                title: 'Light Vehicles',
+                subtitle: 'Vehicle Services',
+                icon: Icons.directions_car,
+                color: Colors.green,
+                onTap: () => openService('Light Vehicles'),
+              ),
+            ],
+          ),
+        ),
+
+        moreServicesSection(),
+      ],
+    );
   }
-
-  Widget currentPage() {
-    // የአሁኑን ኮድ እንዳለ ተወው
-  }
-
-  Widget bottomNavItem({
-    // የአሁኑን ኮድ እንዳለ ተወው
-  })
-
   Widget bottomNavigation() {
     return Container(
       decoration: const BoxDecoration(
@@ -947,90 +1001,44 @@ Widget vehiclePhotoCard(String imagePath, String title) {
         border: Border(
           top: BorderSide(
             color: gold,
-            width: 2,
+            width: 1.2,
           ),
         ),
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 5,
-            vertical: 4,
-          ),
-          child: Row(
-            children: [
-              bottomNavItem(
-                icon: selectedTab == 0
-                    ? Icons.home
-                    : Icons.home_outlined,
-                label: 'Home',
-                index: 0,
-              ),
-              bottomNavItem(
-                icon: selectedTab == 1
-                    ? Icons.calendar_month
-                    : Icons.calendar_month_outlined,
-                label: 'Calendar',
-                index: 1,
-              ),
-              bottomNavItem(
-                icon: Icons.history,
-                label: 'History',
-                index: 2,
-              ),
-              bottomNavItem(
-                icon: selectedTab == 3
-                    ? Icons.shield
-                    : Icons.shield_outlined,
-                label: 'Safety',
-                index: 3,
-              ),
-              bottomNavItem(
-                icon: selectedTab == 4
-                    ? Icons.person
-                    : Icons.person_outline,
-                label: 'Profile',
-                index: 4,
-              ),
-              const SizedBox(width: 4),
-              InkWell(
-                onTap: openRideBooking,
-                borderRadius: BorderRadius.circular(13),
-                child: Container(
-                  width: 49,
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  decoration: BoxDecoration(
-                    color: gold,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: const Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '600',
-                        style: TextStyle(
-                          color: navy,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      Icon(
-                        Icons.call,
-                        color: navy,
-                        size: 19,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+        child: Row(
+          children: [
+            bottomNavItem(
+              icon: Icons.home,
+              label: 'Home',
+              index: 0,
+            ),
+            bottomNavItem(
+              icon: Icons.calendar_month,
+              label: 'Calendar',
+              index: 1,
+            ),
+            bottomNavItem(
+              icon: Icons.history,
+              label: 'History',
+              index: 2,
+            ),
+            bottomNavItem(
+              icon: Icons.shield,
+              label: 'Safety',
+              index: 3,
+            ),
+            bottomNavItem(
+              icon: Icons.person,
+              label: 'Profile',
+              index: 4,
+            ),
+          ],
         ),
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
