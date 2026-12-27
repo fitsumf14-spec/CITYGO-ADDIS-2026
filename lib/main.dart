@@ -928,6 +928,17 @@ Widget vehiclePhotoCard(String imagePath, String title) {
       ),
     );
   }
+  Widget homePage() {
+    // እዚህ የhomePage ሙሉ ኮድ
+  }
+
+  Widget currentPage() {
+    // የአሁኑን ኮድ እንዳለ ተወው
+  }
+
+  Widget bottomNavItem({
+    // የአሁኑን ኮድ እንዳለ ተወው
+  })
 
   Widget bottomNavigation() {
     return Container(
