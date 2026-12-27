@@ -607,113 +607,6 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
 // ------------------------------------------------------------
 
 
-class CityGoServiceCategoryPage extends StatelessWidget {
-  final String service;
-
-  const CityGoServiceCategoryPage({
-    super.key,
-    required this.service,
-  });
-
-  List<String> get serviceItems {
-    switch (service) {
-      case 'Machinery':
-        return [
-          'Excavator',
-          'Bulldozer',
-          'Wheel Loader',
-          'Grader',
-          'Backhoe Loader',
-          'Road Roller',
-          'Crane',
-          'Forklift',
-          'Tractor',
-          'Combine Harvester',
-          'Generator',
-          'Air Compressor',
-          'Concrete Pump',
-          'Water Tanker',
-          'Drilling Machine',
-        ];
-
-      case 'Heavy Trucks':
-        return [
-          'Tipper / Dump Truck',
-          'Flatbed',
-          'Trailer',
-          'Container Truck',
-          'Fuel Tanker',
-          'Concrete Mixer',
-          'Lowbed',
-          'Refrigerated Truck',
-        ];
-
-      case 'Light Vehicles':
-        return [
-          'Sedan',
-          'SUV',
-          '4x4',
-          'Pickup',
-          'Van',
-          'Minibus',
-        ];
-
-      case 'Cargo':
-        return [
-          'Small Cargo',
-          'Large Cargo',
-        ];
-
-      case 'Minibus':
-        return [
-          'Minibus Transport',
-          'Private Minibus',
-          'Group Minibus',
-        ];
-
-      case 'Shared Ride':
-        return [
-          'Shared City Ride',
-          'Shared Long Distance Ride',
-        ];
-
-      case 'People Transport':
-        return [
-          'Group Transport',
-          'Staff Transport',
-          'Event Transport',
-        ];
-
-      default:
-        return [
-          'City Ride',
-          'Advance Booking',
-        ];
-    }
-  }
-
-  IconData get serviceIcon {
-    switch (service) {
-      case 'Machinery':
-        return Icons.construction;
-      case 'Heavy Trucks':
-        return Icons.local_shipping;
-      case 'Light Vehicles':
-        return Icons.directions_car;
-      case 'Cargo':
-        return Icons.inventory_2;
-      case 'Minibus':
-        return Icons.directions_bus;
-      case 'Shared Ride':
-        return Icons.people;
-      case 'People Transport':
-        return Icons.groups;
-      default:
-        return Icons.directions_car;
-    }
-  }
-
-  
 String serviceImagePath(String item) {
   const images = <String, String>{
     // Machinery
@@ -746,8 +639,8 @@ String serviceImagePath(String item) {
     // Light Vehicles
     'Sedan': 'assets/images/sedan.jpg',
     'SUV': 'assets/images/suv.jpg',
-    '4x4': 'assets/images/4×4.jpg',
-    '4×4': 'assets/images/4×4.jpg',
+    '4x4': 'assets/images/4x4.jpg',
+    '4×4': 'assets/images/4x4.jpg',
     'Pickup': 'assets/images/pickup.jpg',
     'Van': 'assets/images/van.jpg',
     'Minibus': 'assets/images/minibus.jpg',
@@ -760,29 +653,7 @@ String serviceImagePath(String item) {
   return images[item] ?? 'assets/images/addis_modern.png';
 }
 
-Widget servicePhoto(String item) {
-  return ClipRRect(
-    borderRadius: BorderRadius.circular(12),
-    child: Image.asset(
-      serviceImagePath(item),
-      width: 105,
-      height: 95,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) {
-        return Container(
-          width: 105,
-          height: 95,
-          color: const Color(0xFFE8EDF5),
-          child: const Icon(
-            Icons.image_not_supported,
-            size: 32,
-            color: Color(0xFF14213D),
-          ),
-        );
-      },
-    ),
-  );
-}
+
 
 
   @override
