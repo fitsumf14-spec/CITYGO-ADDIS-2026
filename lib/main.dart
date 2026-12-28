@@ -2244,13 +2244,11 @@ class _CityGoServiceItemPageState
 // ------------------------------------------------------------
 // CITY GO ADDIS — RIDE BOOKING PAGE
 // ------------------------------------------------------------
-
 class CityGoRidePage extends StatefulWidget {
   const CityGoRidePage({super.key});
 
   @override
-  State<CityGoRidePage> createState() =>
-      _CityGoRidePageState();
+  State<CityGoRidePage> createState() => _CityGoRidePageState();
 }
 
 class _CityGoRidePageState extends State<CityGoRidePage> {
@@ -2267,26 +2265,6 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
   String rideStatus = 'No active trip';
   String tripPin = '';
   String tripId = '';
-
-
-Future<void> _saveCurrentRide() async {
-  if (tripId.isEmpty) return;
-
-  final ride = <String, dynamic>{
-    'tripId': tripId,
-    'pickup': pickup,
-    'destination': destination,
-    'fare': fare,
-    'commission': commission,
-    'driverReceives': driverReceives,
-    'tripPin': tripPin,
-    'rideStatus': rideStatus,
-    'role': isDriver ? 'Driver' : 'Passenger',
-    'createdAt': DateTime.now().toIso8601String(),
-  };
-
-  await CityGoRideHistoryStore.saveRide(ride);
-}
 
   List<Map<String, dynamic>> _pendingReviews = [];
 
@@ -2310,6 +2288,25 @@ Future<void> _saveCurrentRide() async {
   void dispose() {
     fareController.dispose();
     super.dispose();
+  }
+
+  Future<void> _saveCurrentRide() async {
+    if (tripId.isEmpty) return;
+
+    final ride = <String, dynamic>{
+      'tripId': tripId,
+      'pickup': pickup,
+      'destination': destination,
+      'fare': fare,
+      'commission': commission,
+      'driverReceives': driverReceives,
+      'tripPin': tripPin,
+      'rideStatus': rideStatus,
+      'role': isDriver ? 'Driver' : 'Passenger',
+      'createdAt': DateTime.now().toIso8601String(),
+    };
+
+    await CityGoRideHistoryStore.saveRide(ride);
   }
 
   Future<void> _loadPendingReviews() async {
@@ -2475,7 +2472,7 @@ Future<void> _saveCurrentRide() async {
       return;
     }
 
-       setState(() {
+    setState(() {
       hasRideRequest = true;
       rideStatus = 'Ride requested';
       tripPin = (1000 + Random().nextInt(9000)).toString();
@@ -2492,6 +2489,7 @@ Future<void> _saveCurrentRide() async {
         ),
       ),
     );
+  }
 
   void acceptRide() {
     if (!isDriver || !isOnline || !hasRideRequest) {
@@ -2505,7 +2503,7 @@ Future<void> _saveCurrentRide() async {
       return;
     }
 
-        setState(() {
+    setState(() {
       rideStatus = 'Accepted';
     });
 
@@ -2518,29 +2516,28 @@ Future<void> _saveCurrentRide() async {
     setState(() {
       rideStatus = 'Driver arrived';
     });
-    
-   _saveCurrentRide();
+
+    _saveCurrentRide();
   }
-  
 
   void startTrip() {
-  if (rideStatus != 'Driver arrived') return;
+    if (rideStatus != 'Driver arrived') return;
 
-  setState(() {
-    rideStatus = 'Trip started';
-  });
+    setState(() {
+      rideStatus = 'Trip started';
+    });
 
-  _saveCurrentRide();
-}
+    _saveCurrentRide();
+  }
 
   void cancelRide() {
-  setState(() {
-    rideStatus = 'Cancelled';
-    hasRideRequest = false;
-  });
+    setState(() {
+      rideStatus = 'Cancelled';
+      hasRideRequest = false;
+    });
 
-  _saveCurrentRide();
-}
+    _saveCurrentRide();
+  }
 
   Future<void> completeTrip() async {
     if (rideStatus != 'Trip started') return;
@@ -2558,13 +2555,12 @@ Future<void> _saveCurrentRide() async {
     };
 
     setState(() {
-  rideStatus = 'Trip completed';
-  hasRideRequest = false;
-});
+      rideStatus = 'Trip completed';
+      hasRideRequest = false;
+    });
 
-await _saveCurrentRide();
+    await _saveCurrentRide();
 
-    // Save pending review before opening the dialog.
     _pendingReviews.removeWhere(
       (item) =>
           item['tripId'] == currentTripId &&
@@ -2617,8 +2613,7 @@ await _saveCurrentRide();
                         ),
                         const SizedBox(height: 15),
                         Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(5, (index) {
                             return IconButton(
                               onPressed: saving
@@ -2686,8 +2681,7 @@ await _saveCurrentRide();
                                 saving = true;
                               });
 
-                              final review =
-                                  <String, dynamic>{
+                              final review = <String, dynamic>{
                                 ...pending,
                                 'rating': rating,
                                 'comment': comment,
@@ -2897,11 +2891,6 @@ await _saveCurrentRide();
               ),
             ],
             const SizedBox(height: 12),
-            if (rideStatus == 'Ride requested' && isDriver)
-              ElevatedButton(
-                onPressed: acceptRide,
-                child: const Text('Accept Ride'),
-              ),
             if (rideStatus == 'Accepted')
               ElevatedButton(
                 onPressed: markArrived,
@@ -2917,7 +2906,9 @@ await _saveCurrentRide();
                 onPressed: completeTrip,
                 child: const Text('Complete Trip'),
               ),
-            if (hasRideRequest)
+            if (hasRideRequest &&
+                rideStatus != 'Trip completed' &&
+                rideStatus != 'Cancelled')
               TextButton(
                 onPressed: cancelRide,
                 child: const Text('Cancel Ride'),
@@ -2925,6 +2916,174 @@ await _saveCurrentRide();
           ],
         ),
       ),
+    );
+  }
+
+  Widget driverRequestsPage() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          color: Colors.white,
+          child: SwitchListTile(
+            title: const Text(
+              'Driver Online',
+              style: TextStyle(
+                color: navy,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            subtitle: Text(
+              isOnline ? 'You are online' : 'You are offline',
+            ),
+            value: isOnline,
+            activeThumbColor: green,
+            onChanged: (value) {
+              setState(() {
+                isOnline = value;
+              });
+            },
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              children: [
+                Icon(
+                  isOnline
+                      ? Icons.radar
+                      : Icons.pause_circle_outline,
+                  size: 48,
+                  color: isOnline ? green : Colors.grey,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  isOnline
+                      ? 'You are ready to receive ride requests'
+                      : 'You are currently offline',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 17,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Incoming passenger requests will appear here '
+                  'after the shared ride-request backend is connected.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.black54,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Divider(),
+                const SizedBox(height: 8),
+                const Text(
+                  'No shared ride requests are available yet.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'This screen does not receive requests from another '
+                  'phone until Firebase/Backend integration is completed.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.deepOrange,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (hasRideRequest && rideStatus == 'Ride requested')
+          Card(
+            color: Colors.white,
+            child: Padding(
+              padding: const EdgeInsets.all(15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Local Demo Request',
+                    style: TextStyle(
+                      color: navy,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text('Pickup: $pickup'),
+                  Text('Destination: $destination'),
+                  Text('Fare: ${fare.toStringAsFixed(2)} ETB'),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: isOnline ? acceptRide : null,
+                    child: const Text('Accept Local Demo Request'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (rideStatus == 'Accepted' ||
+            rideStatus == 'Driver arrived' ||
+            rideStatus == 'Trip started')
+          rideStatusCard(),
+      ],
+    );
+  }
+
+  Widget passengerBookingPage() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        locationField(
+          title: 'የመነሻ ቦታ ይምረጡ',
+          value: pickup,
+          icon: Icons.my_location,
+          onTap: () => chooseRideLocation(isPickup: true),
+        ),
+        locationField(
+          title: 'የመድረሻ ቦታ ይምረጡ',
+          value: destination,
+          icon: Icons.location_on,
+          onTap: () => chooseRideLocation(isPickup: false),
+        ),
+        const SizedBox(height: 12),
+        fareInformation(),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: requestRide,
+            icon: const Icon(Icons.local_taxi),
+            label: const Text('ሲቲጎ መጥራት'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: brightBlue,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+            ),
+          ),
+        ),
+        OutlinedButton.icon(
+          onPressed: bookAdvanceRide,
+          icon: const Icon(Icons.calendar_month),
+          label: const Text('Advance Booking — 4 Days'),
+        ),
+        const SizedBox(height: 12),
+        rideStatusCard(),
+      ],
     );
   }
 
@@ -2989,63 +3148,11 @@ await _saveCurrentRide();
               },
             ),
           ),
-          if (isDriver)
-            Card(
-              color: Colors.white,
-              child: SwitchListTile(
-                title: const Text('Driver Online'),
-                subtitle: Text(
-                  isOnline ? 'You are online' : 'You are offline',
-                ),
-                value: isOnline,
-                activeThumbColor: green,
-                onChanged: (value) {
-                  setState(() {
-                    isOnline = value;
-                  });
-                },
-              ),
-            ),
           const SizedBox(height: 10),
-          locationField(
-            title: 'የመነሻ ቦታ ይምረጡ',
-            value: pickup,
-            icon: Icons.my_location,
-            onTap: () => chooseRideLocation(isPickup: true),
-          ),
-          locationField(
-            title: 'የመድረሻ ቦታ ይምረጡ',
-            value: destination,
-            icon: Icons.location_on,
-            onTap: () => chooseRideLocation(isPickup: false),
-          ),
-          const SizedBox(height: 12),
-          fareInformation(),
-          const SizedBox(height: 12),
-          if (!isDriver)
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: requestRide,
-                icon: const Icon(Icons.local_taxi),
-                label: const Text('ሲቲጎ መጥራት'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: brightBlue,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 16,
-                  ),
-                ),
-              ),
-            ),
-          if (!isDriver)
-            OutlinedButton.icon(
-              onPressed: bookAdvanceRide,
-              icon: const Icon(Icons.calendar_month),
-              label: const Text('Advance Booking — 4 Days'),
-            ),
-          const SizedBox(height: 12),
-          rideStatusCard(),
+          if (isDriver)
+            driverRequestsPage()
+          else
+            passengerBookingPage(),
           const SizedBox(height: 20),
           const Text(
             'Safety and Privacy',
