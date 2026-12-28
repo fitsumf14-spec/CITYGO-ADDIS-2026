@@ -1537,6 +1537,7 @@ class CityGoServiceCategoryPage extends StatelessWidget {
 
 
 
+
 class CityGoServiceItemPage extends StatefulWidget {
   final String service;
   final String item;
@@ -1764,10 +1765,13 @@ class _CityGoServiceItemPageState
               runSpacing: 8,
               children: [
                 ElevatedButton.icon(
-                  onPressed: isPhotoLoading ? null : choosePhotos,
+                  onPressed:
+                      isPhotoLoading ? null : choosePhotos,
                   icon: const Icon(Icons.photo_library),
                   label: Text(
-                    isPhotoLoading ? 'Loading...' : 'Choose Photos',
+                    isPhotoLoading
+                        ? 'Loading...'
+                        : 'Choose Photos',
                   ),
                 ),
                 ElevatedButton.icon(
@@ -1915,155 +1919,6 @@ class _CityGoServiceItemPageState
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(title: Text(widget.item)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            height: 175,
-            decoration: BoxDecoration(
-              color: navy,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Center(
-              child: Icon(
-                widget.service == 'Machinery'
-                    ? Icons.construction
-                    : widget.service == 'Heavy Trucks'
-                        ? Icons.local_shipping
-                        : Icons.directions_car,
-                color: gold,
-                size: 75,
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            widget.item,
-            style: const TextStyle(
-              color: navy,
-              fontSize: 23,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Service category: ${widget.service}',
-            style: const TextStyle(color: Colors.black54),
-          ),
-          const SizedBox(height: 18),
-          if (requiresVideo) videoSection(),
-          const SizedBox(height: 20),
-          const Text(
-            'Booking Information',
-            style: TextStyle(
-              color: navy,
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 13),
-          detailField(
-            label: 'Work / Pickup Location',
-            controller: locationController,
-            icon: Icons.location_on,
-          ),
-          detailField(
-            label: 'Price in ETB',
-            controller: priceController,
-            icon: Icons.payments,
-            keyboardType: TextInputType.number,
-          ),
-          detailField(
-            label: 'Rental Period',
-            controller: periodController,
-            icon: Icons.schedule,
-          ),
-          InkWell(
-            onTap: chooseDate,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              margin: const EdgeInsets.only(bottom: 15),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(13),
-                border: Border.all(color: Colors.black12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.calendar_month, color: brightBlue),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Booking Date: $dateText',
-                      style: const TextStyle(
-                        color: navy,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const Icon(Icons.edit_calendar),
-                ],
-              ),
-            ),
-          ),
-          if (widget.service == 'Machinery')
-            Card(
-              color: Colors.white,
-              child: SwitchListTile(
-                title: const Text('Operator Included'),
-                subtitle: Text(
-                  withOperator ? 'With operator' : 'Without operator',
-                ),
-                value: withOperator,
-                activeThumbColor: brightBlue,
-                onChanged: (value) {
-                  setState(() => withOperator = value);
-                },
-              ),
-            ),
-          if (requiresListingFee) ...[
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: submitListingForPayment,
-                icon: const Icon(Icons.publish),
-                label: const Text('Post Listing — 1,000 ETB'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: gold,
-                  foregroundColor: navy,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-              ),
-          ],
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: submitBooking,
-              icon: const Icon(Icons.calendar_month),
-              label: const Text('Request Booking'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: brightBlue,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-  @override
-  Widget build(BuildContext context) {
-    final dateText =
-        '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}';
-
-    return Scaffold(
-      backgroundColor: bg,
       appBar: AppBar(
         title: Text(widget.item),
       ),
@@ -2105,7 +1960,9 @@ class _CityGoServiceItemPageState
             ),
           ),
           const SizedBox(height: 18),
-          if (requiresVideo) mediaUploadSection(),
+
+          if (requiresVideo) videoSection(),
+
           const SizedBox(height: 20),
           const Text(
             'Booking Information',
@@ -2116,6 +1973,7 @@ class _CityGoServiceItemPageState
             ),
           ),
           const SizedBox(height: 13),
+
           detailField(
             label: 'Work / Pickup Location',
             controller: locationController,
@@ -2132,6 +1990,7 @@ class _CityGoServiceItemPageState
             controller: periodController,
             icon: Icons.schedule,
           ),
+
           InkWell(
             onTap: chooseDate,
             child: Container(
@@ -2165,6 +2024,7 @@ class _CityGoServiceItemPageState
               ),
             ),
           ),
+
           if (widget.service == 'Machinery')
             Card(
               color: Colors.white,
@@ -2184,21 +2044,36 @@ class _CityGoServiceItemPageState
                 },
               ),
             ),
+
+          // Machinery እና Heavy Trucks የ1,000 ETB Listing Fee
+          if (requiresListingFee) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: submitListingForPayment,
+                icon: const Icon(Icons.publish),
+                label: const Text(
+                  'Post Listing — 1,000 ETB',
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: gold,
+                  foregroundColor: navy,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                  ),
+                ),
+              ),
+            ),
+          ],
+
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: submitBooking,
-              icon: Icon(
-                requiresListingFee
-                    ? Icons.lock
-                    : Icons.calendar_month,
-              ),
-              label: Text(
-                requiresListingFee
-                    ? 'Submit Listing & Fee'
-                    : 'Request Booking',
-              ),
+              icon: const Icon(Icons.calendar_month),
+              label: const Text('Request Booking'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: brightBlue,
                 foregroundColor: Colors.white,
@@ -2208,6 +2083,7 @@ class _CityGoServiceItemPageState
               ),
             ),
           ),
+
           const SizedBox(height: 20),
           const Text(
             'Demo UI only. Secure media storage, verified payment, '
@@ -2222,6 +2098,7 @@ class _CityGoServiceItemPageState
     );
   }
 }
+
 
   @override
   Widget build(BuildContext context) {
