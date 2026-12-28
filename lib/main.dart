@@ -4004,7 +4004,46 @@ class CityGoHistoryPage extends StatefulWidget {
   State<CityGoHistoryPage> createState() =>
       _CityGoHistoryPageState();
 }
+class CityGoRideHistoryStore {
+  static const String _key = 'citygo_ride_history';
 
+  static Future<void> saveRide(
+    Map<String, dynamic> ride,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_key);
+
+    List<Map<String, dynamic>> rides = [];
+
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        rides = (jsonDecode(raw) as List)
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+      } catch (_) {
+        rides = [];
+      }
+    }
+
+    rides.insert(0, Map<String, dynamic>.from(ride));
+    await prefs.setString(_key, jsonEncode(rides));
+  }
+
+  static Future<List<Map<String, dynamic>>> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_key);
+
+    if (raw == null || raw.isEmpty) return [];
+
+    try {
+      return (jsonDecode(raw) as List)
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+}
 class _CityGoHistoryPageState extends State<CityGoHistoryPage> {
   late Future<List<Map<String, dynamic>>> ridesFuture;
 
