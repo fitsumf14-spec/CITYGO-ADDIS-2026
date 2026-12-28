@@ -26,6 +26,68 @@ const Color green = Color(0xFF159447);
 // ------------------------------------------------------------
 // MAIN
 // ------------------------------------------------------------
+// CITY GO ADDIS FIREBASE SERVICES
+
+class CityGoFirebase {
+  static final FirebaseAuth auth = FirebaseAuth.instance;
+  static final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  static User? get currentUser => auth.currentUser;
+
+  // Anonymous sign-in for initial testing
+  static Future<UserCredential> signInAnonymously() async {
+    return await auth.signInAnonymously();
+  }
+
+  // Create a ride request
+  static Future<String> createRide({
+    required String pickup,
+    required String destination,
+    required double fare,
+  }) async {
+    final user = auth.currentUser;
+
+    if (user == null) {
+      throw Exception('User is not signed in');
+    }
+
+    final ride = await db.collection('rides').add({
+      'passengerUid': user.uid,
+      'pickup': pickup,
+      'destination': destination,
+      'fare': fare,
+      'commission': fare * 0.05,
+      'driverReceives': fare * 0.95,
+      'status': 'requested',
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+
+    return ride.id;
+  }
+
+  // Listen to ride status updates
+  static Stream<DocumentSnapshot<Map<String, dynamic>>> watchRide(
+    String rideId,
+  ) {
+    return db.collection('rides').doc(rideId).snapshots();
+  }
+
+  // Driver accepts a ride
+  static Future<void> acceptRide(String rideId) async {
+    final user = auth.currentUser;
+
+    if (user == null) {
+      throw Exception('Driver is not signed in');
+    }
+
+    await db.collection('rides').doc(rideId).update({
+      'driverUid': user.uid,
+      'status': 'accepted',
+      'acceptedAt': FieldValue.serverTimestamp(),
+    });
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -2486,48 +2548,60 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
 
   // ---------------- PASSENGER REQUEST ----------------
 
-  void requestRide() {
-    if (isDriver) return;
+  Future<void> requestRide() async {
+  if (isDriver) return;
 
-    if (pickup.isEmpty || destination.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Please select pickup and destination.',
-          ),
-        ),
-      );
-      return;
+  if (pickup.isEmpty || destination.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Please select pickup and destination.'),
+      ),
+    );
+    return;
+  }
+
+  if (fare <= 0) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Enter a valid fare.')),
+    );
+    return;
+  }
+
+  try {
+    if (CityGoFirebase.auth.currentUser == null) {
+      await CityGoFirebase.signInAnonymously();
     }
 
-    if (fare <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter a valid fare.'),
-        ),
-      );
-      return;
-    }
+    final newRideId = await CityGoFirebase.createRide(
+      pickup: pickup,
+      destination: destination,
+      fare: fare,
+    );
+
+    if (!mounted) return;
 
     setState(() {
       hasRideRequest = true;
       rideStatus = 'Ride requested';
       tripPin = (1000 + Random().nextInt(9000)).toString();
-      tripId =
-          '${DateTime.now().microsecondsSinceEpoch}_$tripPin';
+      tripId = newRideId;
     });
 
-    _saveCurrentRide();
+    await _saveCurrentRide();
+
+    if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Ride request created in local demo. '
-          'Shared requests require backend integration.',
-        ),
-      ),
+      SnackBar(content: Text('Ride sent to Firebase. ID: $tripId')),
+    );
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Ride request failed: $e')),
     );
   }
+}
 
   // ---------------- DRIVER SEARCH ----------------
 
