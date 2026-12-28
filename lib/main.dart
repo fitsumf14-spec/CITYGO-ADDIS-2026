@@ -2259,17 +2259,26 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
   bool isOnline = false;
   bool hasRideRequest = false;
   bool _reviewDialogOpen = false;
+  bool _searchedRequests = false;
 
   String pickup = '';
   String destination = '';
   String rideStatus = 'No active trip';
   String tripPin = '';
   String tripId = '';
-
-  List<Map<String, dynamic>> _pendingReviews = [];
+  String _requestSearchMessage = '';
 
   final TextEditingController fareController =
       TextEditingController(text: '200');
+
+  // Driver search fields
+  final TextEditingController driverPickupSearchController =
+      TextEditingController();
+
+  final TextEditingController driverDestinationSearchController =
+      TextEditingController();
+
+  List<Map<String, dynamic>> _pendingReviews = [];
 
   double get fare =>
       double.tryParse(fareController.text) ?? 200;
@@ -2287,8 +2296,12 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
   @override
   void dispose() {
     fareController.dispose();
+    driverPickupSearchController.dispose();
+    driverDestinationSearchController.dispose();
     super.dispose();
   }
+
+  // ---------------- RIDE HISTORY ----------------
 
   Future<void> _saveCurrentRide() async {
     if (tripId.isEmpty) return;
@@ -2308,6 +2321,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
 
     await CityGoRideHistoryStore.saveRide(ride);
   }
+
+  // ---------------- REVIEW STORAGE ----------------
 
   Future<void> _loadPendingReviews() async {
     final prefs = await SharedPreferences.getInstance();
@@ -2377,6 +2392,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     );
   }
 
+  // ---------------- LOCATION SELECTION ----------------
+
   Future<void> chooseRideLocation({
     required bool isPickup,
   }) async {
@@ -2428,6 +2445,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     });
   }
 
+  // ---------------- ADVANCE BOOKING ----------------
+
   Future<void> bookAdvanceRide() async {
     final now = DateTime.now();
 
@@ -2451,7 +2470,11 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     );
   }
 
+  // ---------------- PASSENGER REQUEST ----------------
+
   void requestRide() {
+    if (isDriver) return;
+
     if (pickup.isEmpty || destination.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -2485,18 +2508,95 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
-          'Ride request created in local demo.',
+          'Ride request created in local demo. '
+          'Shared requests require backend integration.',
         ),
       ),
     );
   }
+
+  // ---------------- DRIVER SEARCH ----------------
+
+  void searchPassengerRequests() {
+    if (!isDriver) return;
+
+    if (!isOnline) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please turn Driver Online on before searching.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final searchPickup =
+        driverPickupSearchController.text.trim();
+
+    final searchDestination =
+        driverDestinationSearchController.text.trim();
+
+    if (searchPickup.isEmpty && searchDestination.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Enter a pickup or destination to search.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _searchedRequests = true;
+      _requestSearchMessage =
+          'Search criteria saved. Passenger requests from other '
+          'phones will appear after Firebase/Backend integration.';
+    });
+  }
+
+  void searchNearbyRequests() {
+    if (!isDriver) return;
+
+    if (!isOnline) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please turn Driver Online on before searching.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _searchedRequests = true;
+      _requestSearchMessage =
+          'Nearby request search requires GPS and shared '
+          'Firebase/Backend integration. No live requests are '
+          'being received yet.';
+    });
+  }
+
+  void clearDriverSearch() {
+    driverPickupSearchController.clear();
+    driverDestinationSearchController.clear();
+
+    setState(() {
+      _searchedRequests = false;
+      _requestSearchMessage = '';
+    });
+  }
+
+  // ---------------- RIDE STATUS ACTIONS ----------------
 
   void acceptRide() {
     if (!isDriver || !isOnline || !hasRideRequest) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'You must be online and have an available ride request.',
+            'You must be online and have an available local demo request.',
           ),
         ),
       );
@@ -2539,6 +2639,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     _saveCurrentRide();
   }
 
+  // ---------------- COMPLETE TRIP ----------------
+
   Future<void> completeTrip() async {
     if (rideStatus != 'Trip started') return;
 
@@ -2574,6 +2676,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     await _showNextPendingReview();
   }
 
+  // ---------------- MANDATORY REVIEW DIALOG ----------------
+
   Future<void> _showNextPendingReview() async {
     if (!mounted ||
         _reviewDialogOpen ||
@@ -2597,7 +2701,7 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
           return PopScope(
             canPop: false,
             child: StatefulBuilder(
-              builder: (context, updateDialog) {
+              builder: (dialogContext, updateDialog) {
                 return AlertDialog(
                   title: const Text('Trip Completed ⭐'),
                   content: SingleChildScrollView(
@@ -2666,7 +2770,7 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
                                   feedbackController.text.trim();
 
                               if (rating == 0 || comment.isEmpty) {
-                                ScaffoldMessenger.of(context)
+                                ScaffoldMessenger.of(dialogContext)
                                     .showSnackBar(
                                   const SnackBar(
                                     content: Text(
@@ -2714,12 +2818,12 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
                                     ),
                                   ),
                                 );
-                              } catch (error) {
+                              } catch (_) {
                                 updateDialog(() {
                                   saving = false;
                                 });
 
-                                ScaffoldMessenger.of(context)
+                                ScaffoldMessenger.of(dialogContext)
                                     .showSnackBar(
                                   const SnackBar(
                                     content: Text(
@@ -2757,6 +2861,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     }
   }
 
+  // ---------------- LOCATION FIELD ----------------
+
   Widget locationField({
     required String title,
     required String value,
@@ -2779,6 +2885,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
       ),
     );
   }
+
+  // ---------------- FARE INFORMATION ----------------
 
   Widget fareInformation() {
     return Card(
@@ -2854,6 +2962,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     );
   }
 
+  // ---------------- TRIP STATUS CARD ----------------
+
   Widget rideStatusCard() {
     return Card(
       color: Colors.white,
@@ -2919,10 +3029,13 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     );
   }
 
+  // ---------------- DRIVER SEARCH PAGE ----------------
+
   Widget driverRequestsPage() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Driver online/offline
         Card(
           color: Colors.white,
           child: SwitchListTile(
@@ -2941,25 +3054,147 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
             onChanged: (value) {
               setState(() {
                 isOnline = value;
+                _searchedRequests = false;
+                _requestSearchMessage = '';
               });
             },
           ),
         ),
+
         const SizedBox(height: 12),
+
+        // Search passenger requests
         Card(
           color: Colors.white,
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Find Passenger Requests',
+                  style: TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 19,
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                TextField(
+                  controller: driverPickupSearchController,
+                  decoration: const InputDecoration(
+                    labelText: 'Search by Pickup Location',
+                    hintText: 'Example: Shiromeda',
+                    prefixIcon: Icon(Icons.my_location),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                TextField(
+                  controller: driverDestinationSearchController,
+                  decoration: const InputDecoration(
+                    labelText: 'Search by Destination',
+                    hintText: 'Example: Akaki',
+                    prefixIcon: Icon(Icons.location_on),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: searchPassengerRequests,
+                    icon: const Icon(Icons.search),
+                    label: const Text('Search Requests'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: brightBlue,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 15,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                OutlinedButton.icon(
+                  onPressed: searchNearbyRequests,
+                  icon: const Icon(Icons.radar),
+                  label: const Text('Nearby Requests'),
+                ),
+
+                TextButton.icon(
+                  onPressed: clearDriverSearch,
+                  icon: const Icon(Icons.clear),
+                  label: const Text('Clear Search'),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        // Search result / backend status
+        if (_searchedRequests)
+          Card(
+            color: Colors.white,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.info_outline,
+                    color: Colors.deepOrange,
+                    size: 36,
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Shared Requests Not Connected Yet',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: navy,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _requestSearchMessage,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.black54,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+        const SizedBox(height: 12),
+
+        // Nearby / incoming request status
+        Card(
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
             child: Column(
               children: [
                 Icon(
                   isOnline
                       ? Icons.radar
                       : Icons.pause_circle_outline,
-                  size: 48,
+                  size: 46,
                   color: isOnline ? green : Colors.grey,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 Text(
                   isOnline
                       ? 'You are ready to receive ride requests'
@@ -2968,22 +3203,20 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
                   style: const TextStyle(
                     color: navy,
                     fontWeight: FontWeight.bold,
-                    fontSize: 17,
+                    fontSize: 16,
                   ),
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Incoming passenger requests will appear here '
-                  'after the shared ride-request backend is connected.',
+                  'Incoming passenger requests from other phones '
+                  'will appear here after Firebase/Backend integration.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.black54,
                     height: 1.5,
                   ),
                 ),
-                const SizedBox(height: 14),
-                const Divider(),
-                const SizedBox(height: 8),
+                const Divider(height: 24),
                 const Text(
                   'No shared ride requests are available yet.',
                   textAlign: TextAlign.center,
@@ -2992,21 +3225,14 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'This screen does not receive requests from another '
-                  'phone until Firebase/Backend integration is completed.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.deepOrange,
-                    fontSize: 12,
-                  ),
-                ),
               ],
             ),
           ),
         ),
+
         const SizedBox(height: 12),
+
+        // Same-phone local demo only
         if (hasRideRequest && rideStatus == 'Ride requested')
           Card(
             color: Colors.white,
@@ -3027,6 +3253,15 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
                   Text('Pickup: $pickup'),
                   Text('Destination: $destination'),
                   Text('Fare: ${fare.toStringAsFixed(2)} ETB'),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'This is a same-device demo request, not a request '
+                    'received from another phone.',
+                    style: TextStyle(
+                      color: Colors.deepOrange,
+                      fontSize: 12,
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   ElevatedButton(
                     onPressed: isOnline ? acceptRide : null,
@@ -3036,6 +3271,7 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
               ),
             ),
           ),
+
         if (rideStatus == 'Accepted' ||
             rideStatus == 'Driver arrived' ||
             rideStatus == 'Trip started')
@@ -3043,6 +3279,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
       ],
     );
   }
+
+  // ---------------- PASSENGER BOOKING PAGE ----------------
 
   Widget passengerBookingPage() {
     return Column(
@@ -3054,15 +3292,20 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
           icon: Icons.my_location,
           onTap: () => chooseRideLocation(isPickup: true),
         ),
+
         locationField(
           title: 'የመድረሻ ቦታ ይምረጡ',
           value: destination,
           icon: Icons.location_on,
           onTap: () => chooseRideLocation(isPickup: false),
         ),
+
         const SizedBox(height: 12),
+
         fareInformation(),
+
         const SizedBox(height: 12),
+
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
@@ -3076,16 +3319,21 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
             ),
           ),
         ),
+
         OutlinedButton.icon(
           onPressed: bookAdvanceRide,
           icon: const Icon(Icons.calendar_month),
           label: const Text('Advance Booking — 4 Days'),
         ),
+
         const SizedBox(height: 12),
+
         rideStatusCard(),
       ],
     );
   }
+
+  // ---------------- MAIN SCREEN ----------------
 
   @override
   Widget build(BuildContext context) {
@@ -3124,7 +3372,9 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
               ],
             ),
           ),
+
           const SizedBox(height: 16),
+
           Card(
             color: Colors.white,
             child: SwitchListTile(
@@ -3144,16 +3394,22 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
                 setState(() {
                   isDriver = value;
                   isOnline = false;
+                  _searchedRequests = false;
+                  _requestSearchMessage = '';
                 });
               },
             ),
           ),
+
           const SizedBox(height: 10),
+
           if (isDriver)
             driverRequestsPage()
           else
             passengerBookingPage(),
+
           const SizedBox(height: 20),
+
           const Text(
             'Safety and Privacy',
             style: TextStyle(
@@ -3162,7 +3418,9 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
               fontSize: 18,
             ),
           ),
+
           const SizedBox(height: 8),
+
           const Text(
             'Passenger and driver contact details must remain private. '
             'Masked calling and messaging become available only after '
