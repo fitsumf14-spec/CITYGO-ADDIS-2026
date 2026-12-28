@@ -101,6 +101,13 @@ authDomain: 'city-go-addis-new.firebaseapp.com',
 storageBucket: 'city-go-addis-new.firebasestorage.app',
     ),
   );
+  try {
+    if (FirebaseAuth.instance.currentUser == null) {
+      await FirebaseAuth.instance.signInAnonymously();
+    }
+  } catch (e) {
+    debugPrint('Firebase sign-in error: $e');
+  }
 
   runApp(const CityGoAddisApp());
 }
