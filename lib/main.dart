@@ -25,9 +25,21 @@ const Color green = Color(0xFF159447);
 // ------------------------------------------------------------
 // MAIN
 // ------------------------------------------------------------
-
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: const FirebaseOptions(
+      apiKey: 'AIzaSyA6mqTtfJdkywh6dDtaCwEFYaV6wvQdeY4',
+      appId: '1:712963456401:web:3c92da973cd5fac4ddae30',
+      messagingSenderId: '712963456401',
+      projectId: 'city-go-addis-new',
+      authDomain: 'city-go-addis-new.firebaseapp.com',
+      storageBucket: 'city-go-addis-new.firebasestorage.app',
+      measurementId: 'G-K1EWV0H027',
+    ),
+  );
+
   runApp(const CityGoAddisApp());
 }
 
