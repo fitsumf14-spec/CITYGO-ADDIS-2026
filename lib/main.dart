@@ -3501,8 +3501,23 @@ class _CityGoCalendarPageState
 // CITY GO ADDIS — RIDE HISTORY PAGE
 // ------------------------------------------------------------
 
-class CityGoHistoryPage extends StatelessWidget {
+
+class CityGoHistoryPage extends StatefulWidget {
   const CityGoHistoryPage({super.key});
+
+  @override
+  State<CityGoHistoryPage> createState() =>
+      _CityGoHistoryPageState();
+}
+
+class _CityGoHistoryPageState extends State<CityGoHistoryPage> {
+  late Future<List<Map<String, dynamic>>> ridesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    ridesFuture = CityGoRideHistoryStore.load();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -3543,9 +3558,7 @@ class CityGoHistoryPage extends StatelessWidget {
                 SizedBox(height: 5),
                 Text(
                   'የጉዞ ታሪክዎ',
-                  style: TextStyle(
-                    color: Colors.white70,
-                  ),
+                  style: TextStyle(color: Colors.white70),
                 ),
               ],
             ),
@@ -3553,51 +3566,172 @@ class CityGoHistoryPage extends StatelessWidget {
 
           const SizedBox(height: 20),
 
-          Container(
-            padding: const EdgeInsets.all(25),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Column(
-              children: [
-                Icon(
-                  Icons.history,
-                  size: 65,
-                  color: brightBlue,
-                ),
-                SizedBox(height: 14),
-                Text(
-                  'No Trips Yet',
-                  style: TextStyle(
-                    color: navy,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+          FutureBuilder<List<Map<String, dynamic>>>(
+            future: ridesFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState ==
+                  ConnectionState.waiting) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
+
+              if (snapshot.hasError) {
+                return const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text(
+                      'Unable to load ride history.',
+                    ),
                   ),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Your completed and cancelled trips '
-                  'will appear here.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.black54,
+                );
+              }
+
+              final rides = snapshot.data ?? [];
+
+              if (rides.isEmpty) {
+                return Container(
+                  padding: const EdgeInsets.all(25),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
                   ),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'የተጠናቀቁና የተሰረዙ ጉዞዎችዎ '
-                  'እዚህ ይታያሉ።',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.black54,
+                  child: const Column(
+                    children: [
+                      Icon(
+                        Icons.history,
+                        size: 65,
+                        color: brightBlue,
+                      ),
+                      SizedBox(height: 14),
+                      Text(
+                        'No Trips Yet',
+                        style: TextStyle(
+                          color: navy,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Your completed and cancelled trips '
+                        'will appear here.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.black54),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'የተጠናቀቁና የተሰረዙ ጉዞዎችዎ '
+                        'እዚህ ይታያሉ።',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.black54),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
+                );
+              }
+
+              return Column(
+                children: rides.map((ride) {
+                  final status =
+                      ride['rideStatus']?.toString() ?? 'Unknown';
+                  final pickup =
+                      ride['pickup']?.toString() ?? 'Not specified';
+                  final destination =
+                      ride['destination']?.toString() ??
+                          'Not specified';
+                  final role =
+                      ride['role']?.toString() ?? '';
+                  final tripId =
+                      ride['tripId']?.toString() ?? '';
+                  final createdAt =
+                      ride['createdAt']?.toString() ?? '';
+
+                  final fare =
+                      ride['fare']?.toString() ?? '0';
+                  final commission =
+                      ride['commission']?.toString() ?? '0';
+                  final driverReceives =
+                      ride['driverReceives']?.toString() ?? '0';
+
+                  DateTime? tripDate =
+                      DateTime.tryParse(createdAt);
+
+                  return Card(
+                    color: Colors.white,
+                    margin: const EdgeInsets.only(bottom: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.directions_car,
+                                color: brightBlue,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  status,
+                                  style: const TextStyle(
+                                    color: navy,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                role,
+                                style: const TextStyle(
+                                  color: Colors.black54,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Divider(height: 22),
+                          Text('Pickup: $pickup'),
+                          const SizedBox(height: 8),
+                          Text('Destination: $destination'),
+                          const SizedBox(height: 12),
+                          Text('Fare: $fare ETB'),
+                          Text('5% Commission: $commission ETB'),
+                          Text('Driver Receives: $driverReceives ETB'),
+                          if (tripDate != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              'Date: ${tripDate.toLocal()}',
+                              style: const TextStyle(
+                                color: Colors.black54,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                          if (tripId.isNotEmpty) ...[
+                            const SizedBox(height: 5),
+                            Text(
+                              'Trip ID: $tripId',
+                              style: const TextStyle(
+                                color: Colors.black54,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              );
+            },
           ),
 
-          const SizedBox(height: 18),
+          const SizedBox(height: 10),
 
           const Card(
             color: Colors.white,
@@ -3608,8 +3742,8 @@ class CityGoHistoryPage extends StatelessWidget {
               ),
               title: Text('History Storage'),
               subtitle: Text(
-                'This screen is currently a UI foundation. '
-                'Ride history storage and retrieval require '
+                'Ride history is currently stored locally '
+                'on this device. Shared cloud history requires '
                 'backend integration.',
               ),
             ),
@@ -3619,6 +3753,7 @@ class CityGoHistoryPage extends StatelessWidget {
     );
   }
 }
+
 
  // ------------------------------------------------------------
  // CITY GO ADDIS — PASSENGER AND DRIVER REVIEWS
