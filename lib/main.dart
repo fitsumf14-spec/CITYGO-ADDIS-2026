@@ -2505,9 +2505,11 @@ Future<void> _saveCurrentRide() async {
       return;
     }
 
-    setState(() {
+        setState(() {
       rideStatus = 'Accepted';
     });
+
+    _saveCurrentRide();
   }
 
   void markArrived() {
@@ -2516,24 +2518,29 @@ Future<void> _saveCurrentRide() async {
     setState(() {
       rideStatus = 'Driver arrived';
     });
+    
+   _saveCurrentRide();
   }
+  
 
   void startTrip() {
-    if (rideStatus != 'Driver arrived') return;
+  if (rideStatus != 'Driver arrived') return;
 
-    setState(() {
-      rideStatus = 'Trip started';
-    });
-  }
+  setState(() {
+    rideStatus = 'Trip started';
+  });
+
+  _saveCurrentRide();
+}
 
   void cancelRide() {
-    setState(() {
-      rideStatus = 'Cancelled';
-      hasRideRequest = false;
-      tripPin = '';
-      tripId = '';
-    });
-  }
+  setState(() {
+    rideStatus = 'Cancelled';
+    hasRideRequest = false;
+  });
+
+  _saveCurrentRide();
+}
 
   Future<void> completeTrip() async {
     if (rideStatus != 'Trip started') return;
@@ -2551,9 +2558,11 @@ Future<void> _saveCurrentRide() async {
     };
 
     setState(() {
-      rideStatus = 'Trip completed';
-      hasRideRequest = false;
-    });
+  rideStatus = 'Trip completed';
+  hasRideRequest = false;
+});
+
+await _saveCurrentRide();
 
     // Save pending review before opening the dialog.
     _pendingReviews.removeWhere(
