@@ -2475,13 +2475,15 @@ Future<void> _saveCurrentRide() async {
       return;
     }
 
-    setState(() {
+       setState(() {
       hasRideRequest = true;
       rideStatus = 'Ride requested';
       tripPin = (1000 + Random().nextInt(9000)).toString();
       tripId =
           '${DateTime.now().microsecondsSinceEpoch}_$tripPin';
     });
+
+    _saveCurrentRide();
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -2490,7 +2492,6 @@ Future<void> _saveCurrentRide() async {
         ),
       ),
     );
-  }
 
   void acceptRide() {
     if (!isDriver || !isOnline || !hasRideRequest) {
