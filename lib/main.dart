@@ -3300,6 +3300,41 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
           onTap: () => chooseRideLocation(isPickup: false),
         ),
 
+                const SizedBox(height: 12),
+
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: () {
+              if (pickup.isEmpty || destination.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Please select pickup and destination',
+                    ),
+                  ),
+                );
+                return;
+              }
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Driver search requires GPS and backend connection.',
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.search),
+            label: const Text('Search Drivers / ሾፌር ፈልግ'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: navy,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+            ),
+          ),
+        ),
+
         const SizedBox(height: 12),
 
         fareInformation(),
