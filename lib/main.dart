@@ -2268,6 +2268,26 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
   String tripPin = '';
   String tripId = '';
 
+
+Future<void> _saveCurrentRide() async {
+  if (tripId.isEmpty) return;
+
+  final ride = <String, dynamic>{
+    'tripId': tripId,
+    'pickup': pickup,
+    'destination': destination,
+    'fare': fare,
+    'commission': commission,
+    'driverReceives': driverReceives,
+    'tripPin': tripPin,
+    'rideStatus': rideStatus,
+    'role': isDriver ? 'Driver' : 'Passenger',
+    'createdAt': DateTime.now().toIso8601String(),
+  };
+
+  await CityGoRideHistoryStore.saveRide(ride);
+}
+
   List<Map<String, dynamic>> _pendingReviews = [];
 
   final TextEditingController fareController =
