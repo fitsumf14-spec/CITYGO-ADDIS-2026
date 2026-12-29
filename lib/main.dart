@@ -552,7 +552,6 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
       ),
     );
   }
-
   Widget rideBookingCard() {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
