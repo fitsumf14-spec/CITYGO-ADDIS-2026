@@ -323,7 +323,7 @@ Widget homeHero() {
       children: [
         // Addis Ababa city, yellow taxi and blue-striped minibus.
         Image.asset(
-          'assets/images/city_go_home_hero.png',
+          'assets/images/addis_modern.png',
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
             return Container(
