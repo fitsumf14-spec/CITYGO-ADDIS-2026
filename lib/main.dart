@@ -5191,6 +5191,158 @@ class _CityGoProfilePageState
 }
 
 // ------------------------------------------------------------
+// CITY GO ADDIS — MY REVIEWS PAGE
+// ------------------------------------------------------------
+
+class CityGoMyReviewsPage extends StatelessWidget {
+  const CityGoMyReviewsPage({super.key});
+
+  Widget reviewSection({
+    required IconData icon,
+    required String title,
+    required String description,
+  }) {
+    return Card(
+      color: Colors.white,
+      margin: const EdgeInsets.only(bottom: 14),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  icon,
+                  color: gold,
+                  size: 25,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      color: navy,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 10),
+
+            Text(
+              description,
+              style: const TextStyle(
+                color: Colors.black54,
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            const Text(
+              'No submitted reviews are available yet.',
+              style: TextStyle(
+                color: navy,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+
+      appBar: AppBar(
+        title: const Text('My Reviews'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            'Your Ratings & Reviews',
+            style: TextStyle(
+              color: navy,
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          const Text(
+            'Your review history will appear here '
+            'after completed trips. Driver and vehicle '
+            'feedback are displayed separately.',
+            style: TextStyle(
+              color: Colors.black54,
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          // DRIVER REVIEW
+          reviewSection(
+            icon: Icons.person,
+            title: 'Driver Rating & Review',
+            description:
+                'Your 1–5 star rating and written '
+                'comment about the driver.',
+          ),
+
+          // VEHICLE REVIEW
+          reviewSection(
+            icon: Icons.directions_car,
+            title: 'Vehicle Rating & Review',
+            description:
+                'Your 1–5 star rating and written '
+                'comment about the vehicle, '
+                'when a vehicle review applies.',
+          ),
+
+          const SizedBox(height: 8),
+
+          const Text(
+            'Review rules:\n'
+            '• A review is required after each completed trip.\n'
+            '• Both a 1–5 star rating and written comment are required.\n'
+            '• Each participant can review once per trip.\n'
+            '• Submitted reviews cannot be edited.\n'
+            '• Pending reviews must remain visible until submitted.',
+            style: TextStyle(
+              color: Colors.black54,
+              fontSize: 13,
+              height: 1.6,
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          const Text(
+            'Note: Persistent review history and pending-review '
+            'reminders still require local storage or backend '
+            'integration. This page is currently the UI foundation.',
+            style: TextStyle(
+              color: Colors.black54,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+// ------------------------------------------------------------
 // CITY GO ADDIS — INTERCITY TRANSPORT
 // ------------------------------------------------------------
 
