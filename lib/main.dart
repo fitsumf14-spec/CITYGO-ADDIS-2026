@@ -939,6 +939,58 @@ Widget vehiclePhotoCard(String imagePath, String title) {
       ),
     );
   }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: const Text(
+          'CITY GO ADDIS',
+          style: TextStyle(fontWeight: FontWeight.w900),
+        ),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+        centerTitle: false,
+      ),
+      body: currentPage(),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: navy,
+        ),
+        child: SafeArea(
+          child: Row(
+            children: [
+              bottomNavItem(
+                icon: Icons.home,
+                label: 'Home',
+                index: 0,
+              ),
+              bottomNavItem(
+                icon: Icons.calendar_month,
+                label: 'Calendar',
+                index: 1,
+              ),
+              bottomNavItem(
+                icon: Icons.history,
+                label: 'History',
+                index: 2,
+              ),
+              bottomNavItem(
+                icon: Icons.shield,
+                label: 'Safety',
+                index: 3,
+              ),
+              bottomNavItem(
+                icon: Icons.person,
+                label: 'Profile',
+                index: 4,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
     
 Widget homePage() {
   return ListView(
@@ -4882,6 +4934,7 @@ class _CityGoProfilePageState
   }
 }
 
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -4920,37 +4973,6 @@ class _CityGoProfilePageState
 
           const Text(
             'Account Type',
-Card(
-  color: Colors.white,
-  child: ListTile(
-    leading: const Icon(
-      Icons.star,
-      color: gold,
-      size: 30,
-    ),
-    title: const Text(
-      'My Reviews',
-      style: TextStyle(
-        color: navy,
-        fontWeight: FontWeight.bold,
-      ),
-    ),
-    subtitle: const Text(
-      'View your ratings and comments',
-    ),
-    trailing: const Icon(Icons.arrow_forward_ios),
-    onTap: () {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const CityGoMyReviewsPage(),
-        ),
-      );
-    },
-  ),
-),
-
-const SizedBox(height: 18),
             style: TextStyle(
               color: navy,
               fontWeight: FontWeight.bold,
@@ -4986,6 +5008,41 @@ const SizedBox(height: 18),
                 profileSaved = false;
               });
             },
+          ),
+
+          const SizedBox(height: 18),
+
+          Card(
+            color: Colors.white,
+            child: ListTile(
+              leading: const Icon(
+                Icons.star,
+                color: gold,
+                size: 30,
+              ),
+              title: const Text(
+                'My Reviews',
+                style: TextStyle(
+                  color: navy,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: const Text(
+                'View your ratings and comments',
+              ),
+              trailing: const Icon(
+                Icons.arrow_forward_ios,
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        const CityGoMyReviewsPage(),
+                  ),
+                );
+              },
+            ),
           ),
 
           const SizedBox(height: 20),
@@ -5191,8 +5248,12 @@ class _CityGoIntercityPageState
       context: context,
       initialDate: travelDate ?? today,
       firstDate: today,
-      lastDate: today.add(const Duration(days: 365)),
+      lastDate: today.add(
+        const Duration(days: 365),
+      ),
     );
+
+    if (!mounted) return;
 
     if (selected != null) {
       setState(() {
@@ -5202,6 +5263,11 @@ class _CityGoIntercityPageState
   }
 
   void submitIntercityRequest() {
+    if (pickupController.text.trim().isEmpty) {
+      showMessage('እባክዎ የመነሻ ቦታ ያስገቡ።');
+      return;
+    }
+
     if (selectedDestination == null) {
       showMessage('እባክዎ መድረሻ ይምረጡ።');
       return;
@@ -5218,9 +5284,14 @@ class _CityGoIntercityPageState
       return;
     }
 
-    final destination = selectedDestination == 'Other Destination'
-        ? otherDestinationController.text.trim()
-        : selectedDestination!;
+    final destination =
+        selectedDestination == 'Other Destination'
+            ? otherDestinationController.text.trim()
+            : selectedDestination!;
+
+    final notes = noteController.text.trim().isEmpty
+        ? 'None'
+        : noteController.text.trim();
 
     showDialog(
       context: context,
@@ -5232,7 +5303,8 @@ class _CityGoIntercityPageState
           'Vehicle: $selectedVehicle\n'
           'Passengers: $passengers\n'
           'Travel date: ${travelDate!.day}/'
-          '${travelDate!.month}/${travelDate!.year}\n\n'
+          '${travelDate!.month}/${travelDate!.year}\n'
+          'Additional Information: $notes\n\n'
           'This is a local demo request. '
           'Driver matching and booking confirmation '
           'require backend integration.',
@@ -5255,7 +5327,10 @@ class _CityGoIntercityPageState
 
   Widget sectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8, top: 16),
+      padding: const EdgeInsets.only(
+        bottom: 8,
+        top: 16,
+      ),
       child: Text(
         title,
         style: const TextStyle(
@@ -5319,19 +5394,23 @@ class _CityGoIntercityPageState
                 Text(
                   'Book a separate intercity journey '
                   'with CITY GO ADDIS.',
-                  style: TextStyle(color: Colors.white),
+                  style: TextStyle(
+                    color: Colors.white,
+                  ),
                 ),
               ],
             ),
           ),
 
           sectionTitle('Pickup Location'),
+
           TextField(
             controller: pickupController,
             decoration: fieldDecoration('Starting location'),
           ),
 
           sectionTitle('Destination'),
+
           DropdownButtonFormField<String>(
             value: selectedDestination,
             isExpanded: true,
@@ -5360,6 +5439,7 @@ class _CityGoIntercityPageState
           ],
 
           sectionTitle('Vehicle Type'),
+
           DropdownButtonFormField<String>(
             value: selectedVehicle,
             decoration: fieldDecoration('Choose vehicle'),
@@ -5391,6 +5471,7 @@ class _CityGoIntercityPageState
             ],
             onChanged: (value) {
               if (value == null) return;
+
               setState(() {
                 selectedVehicle = value;
               });
@@ -5398,6 +5479,7 @@ class _CityGoIntercityPageState
           ),
 
           sectionTitle('Number of Passengers'),
+
           Row(
             children: [
               IconButton(
@@ -5408,7 +5490,9 @@ class _CityGoIntercityPageState
                         });
                       }
                     : null,
-                icon: const Icon(Icons.remove_circle_outline),
+                icon: const Icon(
+                  Icons.remove_circle_outline,
+                ),
               ),
               Text(
                 '$passengers',
@@ -5426,12 +5510,15 @@ class _CityGoIntercityPageState
                         });
                       }
                     : null,
-                icon: const Icon(Icons.add_circle_outline),
+                icon: const Icon(
+                  Icons.add_circle_outline,
+                ),
               ),
             ],
           ),
 
           sectionTitle('Travel Date'),
+
           OutlinedButton.icon(
             onPressed: chooseTravelDate,
             icon: const Icon(Icons.calendar_month),
@@ -5439,12 +5526,13 @@ class _CityGoIntercityPageState
               travelDate == null
                   ? 'Select Travel Date'
                   : '${travelDate!.day}/'
-                    '${travelDate!.month}/'
-                    '${travelDate!.year}',
+                      '${travelDate!.month}/'
+                      '${travelDate!.year}',
             ),
           ),
 
           sectionTitle('Additional Information'),
+
           TextField(
             controller: noteController,
             maxLines: 3,
@@ -5486,6 +5574,7 @@ class _CityGoIntercityPageState
     );
   }
 }
+
 
 
 // ------------------------------------------------------------
