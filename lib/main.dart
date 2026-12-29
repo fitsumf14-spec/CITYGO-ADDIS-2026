@@ -4760,8 +4760,296 @@ class _CityGoProfilePageState
 
           const SizedBox(height: 22),
 
+          // MY REVIEWS
+          Card(
+            color: Colors.white,
+            child: ListTile(
+              leading: const Icon(
+                Icons.star,
+                color: gold,
+                size: 30,
+              ),
+              title: const Text(
+                'My Reviews',
+                style: TextStyle(
+                  color: navy,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: const Text(
+                'View your ratings and comments',
+              ),
+              trailing: const Icon(
+                Icons.arrow_forward_ios,
+                color: navy,
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        const CityGoMyReviewsPage(),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
           const Text(
             'Account Type',
+            style: TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          DropdownButtonFormField<String>(
+            value: selectedRole,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'Passenger',
+                child: Text('Passenger / ተሳፋሪ'),
+              ),
+              DropdownMenuItem(
+                value: 'Driver',
+                child: Text('Driver / ሹፌር'),
+              ),
+            ],
+            onChanged: (value) {
+              if (value == null) return;
+
+              setState(() {
+                selectedRole = value;
+                profileSaved = false;
+              });
+            },
+          ),
+
+          const SizedBox(height: 20),
+
+          profileField(
+            label: 'Full Name',
+            hint: 'Enter your full name',
+            controller: nameController,
+          ),
+
+          profileField(
+            label: 'Phone Number',
+            hint: 'Enter your phone number',
+            controller: phoneController,
+            keyboardType: TextInputType.phone,
+          ),
+
+          profileField(
+            label: 'Email Address',
+            hint: 'Enter your email',
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
+          ),
+
+          profileField(
+            label: 'Fayda ID',
+            hint: 'Fayda verification information',
+            controller: faydaController,
+          ),
+
+          if (selectedRole == 'Driver') ...[
+            const Divider(height: 25),
+
+            const Text(
+              'Driver Information',
+              style: TextStyle(
+                color: navy,
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            profileField(
+              label: 'Driver Licence Number',
+              hint: 'Enter your driving licence number',
+              controller: licenseController,
+            ),
+
+            profileField(
+              label: 'Vehicle Details (Optional)',
+              hint: 'Enter vehicle details if applicable',
+              controller: vehicleController,
+            ),
+
+            const Text(
+              'Driver licence information is required. '
+              'Vehicle details are optional unless required '
+              'for your vehicle or service.',
+              style: TextStyle(color: Colors.black54),
+            ),
+          ],
+
+          const Divider(height: 30),
+
+          const Text(
+            'App Language',
+            style: TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          DropdownButtonFormField<String>(
+            value: selectedLanguage,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'English',
+                child: Text('English'),
+              ),
+              DropdownMenuItem(
+                value: 'Amharic',
+                child: Text('አማርኛ'),
+              ),
+            ],
+            onChanged: (value) {
+              if (value == null) return;
+
+              setState(() {
+                selectedLanguage = value;
+              });
+            },
+          ),
+
+          const SizedBox(height: 22),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: saveProfile,
+              icon: const Icon(Icons.save),
+              label: const Text('Save Profile'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: brightBlue,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(16),
+              ),
+            ),
+          ),
+
+          if (profileSaved)
+            const Padding(
+              padding: EdgeInsets.only(top: 14),
+              child: Text(
+                'Profile information saved in this demo.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: green,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
+          const SizedBox(height: 20),
+
+          const Text(
+            'Privacy: Your phone number must not be shown '
+            'to the other party. Masked calling and messaging '
+            'after ride acceptance require backend integration.',
+            style: TextStyle(color: Colors.black54),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: const Text('My Profile'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const CircleAvatar(
+            radius: 43,
+            backgroundColor: navy,
+            child: Icon(
+              Icons.person,
+              size: 48,
+              color: Colors.white,
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          const Text(
+            'CITY GO ADDIS Account',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: navy,
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          const Text(
+            'Account Type',
+Card(
+  color: Colors.white,
+  child: ListTile(
+    leading: const Icon(
+      Icons.star,
+      color: gold,
+      size: 30,
+    ),
+    title: const Text(
+      'My Reviews',
+      style: TextStyle(
+        color: navy,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+    subtitle: const Text(
+      'View your ratings and comments',
+    ),
+    trailing: const Icon(Icons.arrow_forward_ios),
+    onTap: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const CityGoMyReviewsPage(),
+        ),
+      );
+    },
+  ),
+),
+
+const SizedBox(height: 18),
             style: TextStyle(
               color: navy,
               fontWeight: FontWeight.bold,
