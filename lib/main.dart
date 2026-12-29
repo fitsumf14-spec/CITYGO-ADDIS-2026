@@ -485,28 +485,25 @@ Widget homeHero() {
 }
 
   Widget homeServiceCard({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    String imagePath;
-
-    final serviceName = title.toLowerCase();
-
-    if (serviceName.contains('machinery')) {
-      imagePath = 'assets/images/excavator.jpg';
-    } else if (serviceName.contains('heavy')) {
-      imagePath = 'assets/images/tipper_truck.jpg';
-    } else if (serviceName.contains('light')) {
-      imagePath = 'assets/images/sedan.jpg';
-    } else if (serviceName.contains('cargo')) {
-      imagePath = 'assets/images/large_cargo.jpg';
-    } else {
-      imagePath = '';
-    }
-
+    
+if (serviceName.contains('machinery')) {
+  imagePath = 'assets/images/excavator.jpg';
+} else if (serviceName.contains('heavy')) {
+  imagePath = 'assets/images/tipper_truck.jpg';
+} else if (serviceName.contains('cargo')) {
+  imagePath = 'assets/images/small_cargo.jpg';
+} else if (serviceName.contains('minibus')) {
+  imagePath = 'assets/images/minibus.jpg';
+} else if (serviceName.contains('shared')) {
+  imagePath = 'assets/images/suv.jpg';
+} else if (serviceName.contains('light')) {
+  imagePath = 'assets/images/4x4.jpg';
+} else if (serviceName.contains('ride') ||
+    serviceName.contains('taxi')) {
+  imagePath = 'assets/images/sedan.jpg';
+} else {
+  imagePath = '';
+}
     return Card(
       elevation: 3,
       color: Colors.white,
