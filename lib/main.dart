@@ -484,248 +484,126 @@ Widget homeHero() {
   );
 }
 
-  Widget homeServiceCard({
-    
-if (serviceName.contains('machinery')) {
-  imagePath = 'assets/images/excavator.jpg';
-} else if (serviceName.contains('heavy')) {
-  imagePath = 'assets/images/tipper_truck.jpg';
-} else if (serviceName.contains('cargo')) {
-  imagePath = 'assets/images/small_cargo.jpg';
-} else if (serviceName.contains('minibus')) {
-  imagePath = 'assets/images/minibus.jpg';
-} else if (serviceName.contains('shared')) {
-  imagePath = 'assets/images/suv.jpg';
-} else if (serviceName.contains('light')) {
-  imagePath = 'assets/images/4x4.jpg';
-} else if (serviceName.contains('ride') ||
-    serviceName.contains('taxi')) {
-  imagePath = 'assets/images/sedan.jpg';
-} else {
-  imagePath = '';
-}
-    return Card(
-      elevation: 3,
-      color: Colors.white,
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(17),
-        side: BorderSide(
-          color: navy.withValues(alpha: 0.10),
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: imagePath.isNotEmpty
-                  ? Image.asset(
-                      imagePath,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          color: color.withValues(alpha: 0.12),
-                          child: Icon(
-                            icon,
-                            color: color,
-                            size: 48,
-                          ),
-                        );
-                      },
-                    )
-                  : Container(
-                      color: color.withValues(alpha: 0.12),
-                      child: Icon(
-                        icon,
-                        color: color,
-                        size: 48,
-                      ),
-                    ),
-            ),
-            Container(
-              color: gold,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 9,
-                vertical: 8,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: navy,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: navy.withValues(alpha: 0.80),
-                            fontSize: 9,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    height: 29,
-                    width: 29,
-                    decoration: const BoxDecoration(
-                      color: navy,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.chevron_right,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+Widget homeServiceCard({
+  required String title,
+  required String subtitle,
+  required IconData icon,
+  required Color color,
+  required VoidCallback onTap,
+}) {
+  String imagePath = '';
+  final serviceName = title.toLowerCase();
+
+  if (serviceName.contains('machinery')) {
+    imagePath = 'assets/images/excavator.jpg';
+  } else if (serviceName.contains('heavy')) {
+    imagePath = 'assets/images/tipper_truck.jpg';
+  } else if (serviceName.contains('cargo')) {
+    imagePath = 'assets/images/small_cargo.jpg';
+  } else if (serviceName.contains('minibus')) {
+    imagePath = 'assets/images/minibus.jpg';
+  } else if (serviceName.contains('shared')) {
+    imagePath = 'assets/images/suv.jpg';
+  } else if (serviceName.contains('light')) {
+    imagePath = 'assets/images/4x4.jpg';
+  } else if (serviceName.contains('ride') ||
+      serviceName.contains('taxi')) {
+    imagePath = 'assets/images/sedan.jpg';
   }
-  Widget rideBookingCard() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: navy.withValues(alpha: 0.10),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: navy.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+
+  return Card(
+    elevation: 3,
+    color: Colors.white,
+    clipBehavior: Clip.antiAlias,
+    margin: EdgeInsets.zero,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(17),
+      side: BorderSide(
+        color: navy.withValues(alpha: 0.10),
       ),
+    ),
+    child: InkWell(
+      onTap: onTap,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          InkWell(
-            onTap: openRideBooking,
-            borderRadius: BorderRadius.circular(15),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                children: [
-                  Container(
-                    height: 55,
-                    width: 55,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEAF1FF),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: const Icon(
-                      Icons.directions_car,
-                      color: navy,
-                      size: 34,
-                    ),
+          Expanded(
+            child: imagePath.isNotEmpty
+                ? Image.asset(
+                    imagePath,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        color: color.withValues(alpha: 0.12),
+                        child: Icon(icon, color: color, size: 48),
+                      );
+                    },
+                  )
+                : Container(
+                    color: color.withValues(alpha: 0.12),
+                    child: Icon(icon, color: color, size: 48),
                   ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'CITY GO ADDIS',
-                          style: TextStyle(
-                            color: navy,
-                            fontSize: 19,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        Text(
-                          'Ride | Cargo | Machinery | Heavy Trucks',
-                          style: TextStyle(
-                            color: navy,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(
-                    Icons.arrow_forward_ios,
-                    color: navy,
-                    size: 18,
-                  ),
-                ],
-              ),
+          ),
+          Container(
+            color: gold,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 9,
+              vertical: 8,
             ),
-          ),
-          const SizedBox(height: 15),
-          locationSelector(
-            title: 'የመነሻ ቦታ ይምረጡ',
-            value: pickupLocation,
-            icon: Icons.location_on,
-            onTap: () => chooseLocation(isPickup: true),
-          ),
-          const SizedBox(height: 10),
-          locationSelector(
-            title: 'የመድረሻ ቦታ ይምረጡ',
-            value: destinationLocation,
-            icon: Icons.flag,
-            onTap: () => chooseLocation(isPickup: false),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: openRideBooking,
-              icon: const Icon(
-                Icons.call,
-                color: navy,
-                size: 25,
-              ),
-              label: const Text(
-                'ሲቲጎ መጥራት',
-                style: TextStyle(
-                  color: navy,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: gold,
-                foregroundColor: navy,
-                elevation: 2,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
-                  side: const BorderSide(
-                    color: Color(0xFFE5A900),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: navy,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: navy.withValues(alpha: 0.80),
+                          fontSize: 9,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
+                Container(
+                  height: 29,
+                  width: 29,
+                  decoration: const BoxDecoration(
+                    color: navy,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.chevron_right,
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
+
+  
 Widget moreServicesSection() {
   return Padding(
     padding: const EdgeInsets.fromLTRB(12, 20, 12, 20),
