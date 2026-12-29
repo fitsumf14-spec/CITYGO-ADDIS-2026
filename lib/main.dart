@@ -1011,127 +1011,100 @@ Widget vehiclePhotoCard(String imagePath, String title) {
       ),
     );
   }
-    Widget homePage() {
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: [
-        homeHero(),
-        const SizedBox(height: 16),
-        rideBookingCard(),
+    
+Widget homePage() {
+  return ListView(
+    padding: EdgeInsets.zero,
+    children: [
+      homeHero(),
+      const SizedBox(height: 16),
+      rideBookingCard(),
 
-        const Padding(
-          padding: EdgeInsets.fromLTRB(14, 22, 14, 10),
-          child: Text(
-            'Choose Your Service',
-            style: TextStyle(
-              color: navy,
-              fontSize: 21,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ),
-
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.05,
-            children: [
-              homeServiceCard(
-                title: 'Machinery',
-                subtitle: 'Machinery Rental',
-                icon: Icons.agriculture,
-                color: Colors.blue,
-                onTap: () => openService('Machinery'),
-              ),
-              homeServiceCard(
-                title: 'Heavy Trucks',
-                subtitle: 'Heavy Truck Rental',
-                icon: Icons.local_shipping,
-                color: navy,
-                onTap: () => openService('Heavy Trucks'),
-              ),
-              homeServiceCard(
-                title: 'Cargo',
-                subtitle: 'Cargo Transport',
-                icon: Icons.inventory_2,
-                color: Colors.deepOrange,
-                onTap: () => openService('Cargo'),
-              ),
-              homeServiceCard(
-                title: 'Light Vehicles',
-                subtitle: 'Vehicle Services',
-                icon: Icons.directions_car,
-                color: Colors.green,
-                onTap: () => openService('Light Vehicles'),
-              ),
-            ],
-          ),
-        ),
-
-        moreServicesSection(),
-      ],
-    );
-  }
-  Widget bottomNavigation() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: navy,
-        border: Border(
-          top: BorderSide(
-            color: gold,
-            width: 1.2,
+      const Padding(
+        padding: EdgeInsets.fromLTRB(14, 22, 14, 10),
+        child: Text(
+          'Choose Your Service',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: navy,
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
           ),
         ),
       ),
-      child: SafeArea(
-        top: false,
-        child: Row(
+
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: 1.05,
           children: [
-            bottomNavItem(
-              icon: Icons.home,
-              label: 'Home',
-              index: 0,
+            homeServiceCard(
+              title: 'Ride',
+              subtitle: 'City Ride Service',
+              icon: Icons.directions_car,
+              color: navy,
+              onTap: () => openService('Ride'),
             ),
-            bottomNavItem(
-              icon: Icons.calendar_month,
-              label: 'Calendar',
-              index: 1,
+            homeServiceCard(
+              title: 'Minibus',
+              subtitle: 'Minibus Transport',
+              icon: Icons.airport_shuttle,
+              color: Colors.blue,
+              onTap: () => openService('Minibus'),
             ),
-            bottomNavItem(
-              icon: Icons.history,
-              label: 'History',
-              index: 2,
+            homeServiceCard(
+              title: 'Shared Ride',
+              subtitle: 'Share Your Trip',
+              icon: Icons.groups,
+              color: Colors.green,
+              onTap: () => openService('Shared Ride'),
             ),
-            bottomNavItem(
-              icon: Icons.shield,
-              label: 'Safety',
-              index: 3,
+            homeServiceCard(
+              title: 'Light Vehicles',
+              subtitle: 'Vehicle Services',
+              icon: Icons.directions_car_filled,
+              color: Colors.blueGrey,
+              onTap: () => openService('Light Vehicles'),
             ),
-            bottomNavItem(
-              icon: Icons.person,
-              label: 'Profile',
-              index: 4,
+            homeServiceCard(
+              title: 'Cargo',
+              subtitle: 'Cargo Transport',
+              icon: Icons.inventory_2,
+              color: Colors.deepOrange,
+              onTap: () => openService('Cargo'),
+            ),
+            homeServiceCard(
+              title: 'Machinery',
+              subtitle: 'Machinery Rental',
+              icon: Icons.agriculture,
+              color: Colors.blue,
+              onTap: () => openService('Machinery'),
             ),
           ],
         ),
       ),
-    );
-  }
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: bg,
-      body: SafeArea(
-        child: currentPage(),
+
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+        child: homeServiceCard(
+          title: 'Heavy Trucks',
+          subtitle: 'Heavy Truck Rental',
+          icon: Icons.local_shipping,
+          color: navy,
+          onTap: () => openService('Heavy Trucks'),
+        ),
       ),
-      bottomNavigationBar: bottomNavigation(),
-    );
-  }
+
+      moreServicesSection(),
+
+      const SizedBox(height: 20),
+    ],
+  );
 }
 
 
