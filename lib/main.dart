@@ -1490,58 +1490,36 @@ class CityGoServiceCategoryPage extends StatelessWidget {
       ),
 
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(15, 15, 15, 20),
+        padding: const EdgeInsets.all(14),
         children: [
           serviceHero(),
-
-          const SizedBox(height: 17),
-
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 14,
-            ),
-            decoration: BoxDecoration(
+          const SizedBox(height: 18),
+          Text(
+            selectionPrompt,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
               color: navy,
-              borderRadius: BorderRadius.circular(25),
-            ),
-            child: Text(
-              selectionPrompt,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
             ),
           ),
-
           const SizedBox(height: 14),
-
           ...serviceItems.map(
             (item) => serviceItemCard(context, item),
           ),
-
-          const SizedBox(height: 12),
-
+          const SizedBox(height: 18),
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 14,
-            ),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: navy,
-              borderRadius: BorderRadius.circular(25),
+              borderRadius: BorderRadius.circular(16),
             ),
-            child: const Center(
-              child: Text(
-                'CITY GO ADDIS  |  Ride smart. Travel safe.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
+            child: const Text(
+              'CITY GO ADDIS • Your city. Your journey.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: gold,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),
@@ -1551,19 +1529,9 @@ class CityGoServiceCategoryPage extends StatelessWidget {
   }
 }
 
-
-
 // ------------------------------------------------------------
-// CITY GO ADDIS — SERVICE ITEM DETAIL PAGE
+// CITY GO ADDIS — SERVICE ITEM / LISTING PAGE
 // ------------------------------------------------------------
-
-
-// ------------------------------------------------------------
-// CITY GO ADDIS — SERVICE ITEM DETAIL PAGE
-// ------------------------------------------------------------
-
-
-
 
 class CityGoServiceItemPage extends StatefulWidget {
   final String service;
@@ -1591,349 +1559,280 @@ class _CityGoServiceItemPageState
   final TextEditingController periodController =
       TextEditingController();
 
-  final ImagePicker imagePicker = ImagePicker();
+  final ImagePicker picker = ImagePicker();
 
   final List<XFile> selectedPhotos = [];
 
   XFile? selectedVideo;
+  VideoPlayerController? videoController;
 
-  bool isVideoLoading = false;
-  bool isPhotoLoading = false;
-  bool listingSubmitted = false;
+  bool operatorIncluded = false;
+  bool isBooking = false;
+  DateTime? selectedBookingDate;
 
-  // Backend የክፍያ ማረጋገጫ እስኪመጣ ድረስ false ይቆያል።
-  bool paymentVerified = false;
-
-  DateTime selectedDate = DateTime.now();
-
-  bool withOperator = true;
-
-  static const int listingFee = 1000;
-
-  bool get requiresVideo =>
+  bool get isMachineryOrHeavyTruck =>
       widget.service == 'Machinery' ||
       widget.service == 'Heavy Trucks';
-
-  bool get requiresListingFee => requiresVideo;
 
   @override
   void dispose() {
     locationController.dispose();
     priceController.dispose();
     periodController.dispose();
+    videoController?.dispose();
     super.dispose();
   }
 
-  Future<void> chooseDate() async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: selectedDate,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(
-        const Duration(days: 120),
-      ),
-    );
-
-    if (date != null && mounted) {
-      setState(() {
-        selectedDate = date;
-      });
-    }
-  }
-
-  Future<void> choosePhotos() async {
-    if (listingSubmitted || isPhotoLoading) return;
-
-    setState(() {
-      isPhotoLoading = true;
-    });
-
+  Future<void> pickPhotos() async {
     try {
-      final photos = await imagePicker.pickMultiImage();
+      final photos = await picker.pickMultiImage(
+        imageQuality: 85,
+      );
 
-      if (!mounted) return;
-
-      if (photos.isNotEmpty) {
-        setState(() {
-          selectedPhotos.addAll(photos);
-        });
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('ፎቶዎች ተመርጠዋል።'),
-          ),
-        );
-      }
+      if (!mounted || photos.isEmpty) return;
 
       setState(() {
-        isPhotoLoading = false;
+        selectedPhotos.addAll(photos);
       });
     } catch (e) {
       if (!mounted) return;
-
-      setState(() {
-        isPhotoLoading = false;
-      });
-
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('ፎቶዎችን መምረጥ አልተቻለም።'),
-        ),
+        SnackBar(content: Text('Photo selection failed: $e')),
       );
     }
   }
 
-  Future<void> chooseVideo(ImageSource source) async {
-    if (isVideoLoading || listingSubmitted) return;
-
-    setState(() {
-      isVideoLoading = true;
-    });
-
+  Future<void> pickVideo() async {
     try {
-      final XFile? video = await imagePicker.pickVideo(
-        source: source,
-        maxDuration: const Duration(seconds: 60),
+      final video = await picker.pickVideo(
+        source: ImageSource.gallery,
+        maxDuration: const Duration(minutes: 1),
       );
 
-      if (!mounted) return;
+      if (!mounted || video == null) return;
+
+      final controller = VideoPlayerController.file(
+        File(video.path),
+      );
+
+      await controller.initialize();
+
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+
+      if (controller.value.duration >
+          const Duration(minutes: 1)) {
+        await controller.dispose();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Video must be 1 minute or less.'),
+          ),
+        );
+        return;
+      }
+
+      await videoController?.dispose();
 
       setState(() {
         selectedVideo = video;
-        isVideoLoading = false;
+        videoController = controller;
       });
-
-      if (video != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('እስከ 1 ደቂቃ ቪዲዮ ተመርጧል።'),
-          ),
-        );
-      }
     } catch (e) {
       if (!mounted) return;
-
-      setState(() {
-        isVideoLoading = false;
-      });
-
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('ቪዲዮውን መምረጥ አልተቻለም።'),
-        ),
+        SnackBar(content: Text('Video selection failed: $e')),
       );
     }
   }
 
-  void removeSelectedMedia() {
-    if (listingSubmitted) return;
+  Future<void> chooseRentalDate() async {
+    final now = DateTime.now();
+
+    final date = await showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 120)),
+    );
+
+    if (!mounted || date == null) return;
 
     setState(() {
-      selectedPhotos.clear();
-      selectedVideo = null;
+      selectedBookingDate = date;
     });
   }
 
-  Widget detailField({
+  void removePhoto(int index) {
+    setState(() {
+      selectedPhotos.removeAt(index);
+    });
+  }
+
+  Future<void> submitListing() async {
+    final price = double.tryParse(
+      priceController.text.trim(),
+    );
+
+    if (selectedPhotos.isEmpty) {
+      showMessage('Please upload at least one photo.');
+      return;
+    }
+
+    if (isMachineryOrHeavyTruck && selectedVideo == null) {
+      showMessage('Please upload a video up to 1 minute.');
+      return;
+    }
+
+    if (locationController.text.trim().isEmpty ||
+        price == null ||
+        price <= 0 ||
+        periodController.text.trim().isEmpty) {
+      showMessage(
+        'Please complete location, price and rental period.',
+      );
+      return;
+    }
+
+    if (isMachineryOrHeavyTruck) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Listing fee'),
+          content: const Text(
+            'A listing fee of 1,000 ETB is required '
+            'for each machinery or heavy-truck advertisement. '
+            'This is separate from the 5% service commission. '
+            'Payment verification is not connected yet. '
+            'Your advertisement will not be published.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, true),
+              child: const Text('Continue'),
+            ),
+          ],
+        ),
+      );
+
+      if (!mounted || confirmed != true) return;
+
+      showMessage(
+        'Listing saved as a local draft only. '
+        'Payment verification is pending; not published.',
+      );
+      return;
+    }
+
+    showMessage(
+      'Listing is a local demo only. '
+      'Publishing backend is not connected.',
+    );
+  }
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Widget buildPhotoPreview() {
+    if (selectedPhotos.isEmpty) {
+      return const Text('No photos selected yet.');
+    }
+
+    return SizedBox(
+      height: 105,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: selectedPhotos.length,
+        itemBuilder: (context, index) {
+          return Padding(
+            padding: const EdgeInsets.only(right: 9),
+            child: Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.file(
+                    File(selectedPhotos[index].path),
+                    width: 110,
+                    height: 105,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                Positioned(
+                  right: 3,
+                  top: 3,
+                  child: IconButton(
+                    onPressed: () => removePhoto(index),
+                    icon: const Icon(
+                      Icons.cancel,
+                      color: Colors.red,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget buildVideoPreview() {
+    if (videoController == null ||
+        !videoController!.value.isInitialized) {
+      return const Text('No video selected yet.');
+    }
+
+    return Column(
+      children: [
+        AspectRatio(
+          aspectRatio: videoController!.value.aspectRatio,
+          child: VideoPlayer(videoController!),
+        ),
+        IconButton(
+          onPressed: () {
+            setState(() {
+              if (videoController!.value.isPlaying) {
+                videoController!.pause();
+              } else {
+                videoController!.play();
+              }
+            });
+          },
+          icon: Icon(
+            videoController!.value.isPlaying
+                ? Icons.pause
+                : Icons.play_arrow,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget field({
     required String label,
     required TextEditingController controller,
-    required IconData icon,
     TextInputType keyboardType = TextInputType.text,
   }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 15),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 13),
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
         decoration: InputDecoration(
           labelText: label,
-          prefixIcon: Icon(icon, color: brightBlue),
-          filled: true,
-          fillColor: Colors.white,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(12),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget videoSection() {
-    return Card(
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Listing Photos & Video',
-              style: TextStyle(
-                color: navy,
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'ፎቶዎች፡ ${selectedPhotos.length}',
-              style: const TextStyle(color: navy),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              selectedVideo == null
-                  ? 'ቪዲዮ አልተመረጠም'
-                  : '1 ደቂቃ ወይም ከዚያ በታች ቪዲዮ ተመርጧል',
-              style: const TextStyle(color: navy),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                ElevatedButton.icon(
-                  onPressed:
-                      isPhotoLoading ? null : choosePhotos,
-                  icon: const Icon(Icons.photo_library),
-                  label: Text(
-                    isPhotoLoading
-                        ? 'Loading...'
-                        : 'Choose Photos',
-                  ),
-                ),
-                ElevatedButton.icon(
-                  onPressed: isVideoLoading
-                      ? null
-                      : () => chooseVideo(ImageSource.gallery),
-                  icon: const Icon(Icons.video_library),
-                  label: const Text('Choose Video'),
-                ),
-                ElevatedButton.icon(
-                  onPressed: isVideoLoading
-                      ? null
-                      : () => chooseVideo(ImageSource.camera),
-                  icon: const Icon(Icons.videocam),
-                  label: const Text('Record Video'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextButton.icon(
-              onPressed: removeSelectedMedia,
-              icon: const Icon(Icons.delete_outline),
-              label: const Text('Remove Selected Media'),
-            ),
-            const Divider(),
-            const Text(
-              'ክፍያ እስኪረጋገጥ ድረስ ሚዲያው '
-              'በPublic Listing ላይ አይታይም።',
-              style: TextStyle(
-                color: Colors.red,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void submitListingForPayment() {
-    if (listingSubmitted) return;
-
-    if (selectedPhotos.isEmpty || selectedVideo == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'ፎቶዎችንና እስከ 1 ደቂቃ ቪዲዮ ይምረጡ።',
-          ),
-        ),
-      );
-      return;
-    }
-
-    if (locationController.text.trim().isEmpty ||
-        priceController.text.trim().isEmpty ||
-        periodController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('ቦታ፣ ዋጋና የኪራይ ጊዜ ያስገቡ።'),
-        ),
-      );
-      return;
-    }
-
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text(
-          'የማስታወቂያ ክፍያ',
-          style: TextStyle(
-            color: navy,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: const Text(
-          'ማስታወቂያውን ለማተም 1,000 ETB ይክፈሉ።\n\n'
-          'ይህ ክፍያ ከ5% ኮሚሽን የተለየ ነው።\n\n'
-          'ክፍያው እስኪረጋገጥ ድረስ '
-          'ፎቶዎችና ቪዲዮው በPublic Listing ላይ '
-          'አይታዩም።',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-            },
-            child: const Text('ተመለስ'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Backend የክፍያ ማረጋገጫ አልተገናኘም። '
-                    'ክፍያ አልተፈጸመም፤ '
-                    'ማስታወቂያውም አልታተመም።',
-                  ),
-                  duration: Duration(seconds: 5),
-                ),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: gold,
-              foregroundColor: navy,
-            ),
-            child: const Text(
-              '1,000 ETB ክፍያ',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void submitBooking() {
-    if (locationController.text.trim().isEmpty ||
-        priceController.text.trim().isEmpty ||
-        periodController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('ቦታ፣ ዋጋና የኪራይ ጊዜ ያስገቡ።'),
-        ),
-      );
-      return;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'የBooking Backend አልተገናኘም። '
-          'ጥያቄው እንደ እውነተኛ ትዕዛዝ አልተላከም።',
         ),
       ),
     );
@@ -1941,184 +1840,139 @@ class _CityGoServiceItemPageState
 
   @override
   Widget build(BuildContext context) {
-    final dateText =
-        '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}';
-
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
         title: Text(widget.item),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Container(
-            height: 175,
-            decoration: BoxDecoration(
-              color: navy,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Center(
-              child: Icon(
-                widget.service == 'Machinery'
-                    ? Icons.construction
-                    : widget.service == 'Heavy Trucks'
-                        ? Icons.local_shipping
-                        : Icons.directions_car,
-                color: gold,
-                size: 75,
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
           Text(
             widget.item,
             style: const TextStyle(
               color: navy,
               fontSize: 23,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 5),
           Text(
-            'Service category: ${widget.service}',
+            widget.service,
             style: const TextStyle(
-              color: Colors.black54,
+              color: brightBlue,
+              fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 18),
 
-          if (requiresVideo) videoSection(),
-
-          const SizedBox(height: 20),
           const Text(
-            'Booking Information',
+            'Upload photos',
             style: TextStyle(
               color: navy,
-              fontSize: 19,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 13),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: pickPhotos,
+            icon: const Icon(Icons.photo_library),
+            label: const Text('Choose photos'),
+          ),
+          buildPhotoPreview(),
 
-          detailField(
-            label: 'Work / Pickup Location',
-            controller: locationController,
-            icon: Icons.location_on,
-          ),
-          detailField(
-            label: 'Price in ETB',
-            controller: priceController,
-            icon: Icons.payments,
-            keyboardType: TextInputType.number,
-          ),
-          detailField(
-            label: 'Rental Period',
-            controller: periodController,
-            icon: Icons.schedule,
-          ),
-
-          InkWell(
-            onTap: chooseDate,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              margin: const EdgeInsets.only(bottom: 15),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(13),
-                border: Border.all(
-                  color: Colors.black12,
-                ),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.calendar_month,
-                    color: brightBlue,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Booking Date: $dateText',
-                      style: const TextStyle(
-                        color: navy,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const Icon(Icons.edit_calendar),
-                ],
-              ),
+          const SizedBox(height: 18),
+          const Text(
+            'Video (maximum 1 minute)',
+            style: TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
             ),
+          ),
+          OutlinedButton.icon(
+            onPressed: pickVideo,
+            icon: const Icon(Icons.video_library),
+            label: const Text('Choose video'),
+          ),
+          buildVideoPreview(),
+
+          const SizedBox(height: 18),
+          field(
+            label: 'Location',
+            controller: locationController,
+          ),
+          field(
+            label: 'Price (ETB)',
+            controller: priceController,
+            keyboardType: const TextInputType.numberWithOptions(
+              decimal: true,
+            ),
+          ),
+          field(
+            label: 'Rental period',
+            controller: periodController,
           ),
 
           if (widget.service == 'Machinery')
-            Card(
-              color: Colors.white,
-              child: SwitchListTile(
-                title: const Text('Operator Included'),
-                subtitle: Text(
-                  withOperator
-                      ? 'With operator'
-                      : 'Without operator',
-                ),
-                value: withOperator,
-                activeThumbColor: brightBlue,
-                onChanged: (value) {
-                  setState(() {
-                    withOperator = value;
-                  });
-                },
-              ),
+            SwitchListTile(
+              value: operatorIncluded,
+              onChanged: (value) {
+                setState(() {
+                  operatorIncluded = value;
+                });
+              },
+              title: const Text('Operator included'),
+              activeColor: brightBlue,
             ),
-
-          // Machinery እና Heavy Trucks የ1,000 ETB Listing Fee
-          if (requiresListingFee) ...[
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: submitListingForPayment,
-                icon: const Icon(Icons.publish),
-                label: const Text(
-                  'Post Listing — 1,000 ETB',
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: gold,
-                  foregroundColor: navy,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 16,
-                  ),
-                ),
-              ),
-            ),
-          ],
 
           const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: submitBooking,
-              icon: const Icon(Icons.calendar_month),
-              label: const Text('Request Booking'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: brightBlue,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 16,
-                ),
-              ),
+          ElevatedButton.icon(
+            onPressed: submitListing,
+            icon: const Icon(Icons.publish),
+            label: const Text('Post / Publish listing'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: navy,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 15),
             ),
           ),
 
-          const SizedBox(height: 20),
+          const Divider(height: 32),
+
           const Text(
-            'Demo UI only. Secure media storage, verified payment, '
-            'and public media unlocking require backend integration.',
+            'Booking request',
             style: TextStyle(
-              color: Colors.deepOrange,
-              fontSize: 12,
+              color: navy,
+              fontSize: 19,
+              fontWeight: FontWeight.w900,
             ),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: chooseRentalDate,
+            icon: const Icon(Icons.calendar_month),
+            label: Text(
+              selectedBookingDate == null
+                  ? 'Choose booking date'
+                  : '${selectedBookingDate!.day}/'
+                      '${selectedBookingDate!.month}/'
+                      '${selectedBookingDate!.year}',
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              showMessage(
+                'Booking is a local demo. '
+                'Provider matching and payment are not connected.',
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: gold,
+              foregroundColor: navy,
+            ),
+            child: const Text('Request Booking'),
           ),
         ],
       ),
@@ -2126,10 +1980,10 @@ class _CityGoServiceItemPageState
   }
 }
 
+// ------------------------------------------------------------
+// CITY GO ADDIS — RIDE PAGE
+// ------------------------------------------------------------
 
-// ------------------------------------------------------------
-// CITY GO ADDIS — RIDE BOOKING PAGE
-// ------------------------------------------------------------
 class CityGoRidePage extends StatefulWidget {
   const CityGoRidePage({super.key});
 
@@ -2138,655 +1992,264 @@ class CityGoRidePage extends StatefulWidget {
 }
 
 class _CityGoRidePageState extends State<CityGoRidePage> {
-  static const String _pendingKey = 'citygo_pending_reviews';
-  static const String _savedReviewsKey = 'citygo_saved_reviews';
+  static const String pendingReviewsKey =
+      'citygo_pending_reviews';
+
+  static const String savedReviewsKey =
+      'citygo_saved_reviews';
 
   bool isDriver = false;
   bool isOnline = false;
-  bool hasRideRequest = false;
-  bool _reviewDialogOpen = false;
-  bool _searchedRequests = false;
 
-  String pickup = '';
-  String destination = '';
   String rideStatus = 'No active trip';
   String tripPin = '';
-  String tripId = '';
-  String _requestSearchMessage = '';
+  String? currentRideId;
 
   final TextEditingController fareController =
       TextEditingController(text: '200');
 
-  // Driver search fields
-  final TextEditingController driverPickupSearchController =
+  final TextEditingController pickupController =
       TextEditingController();
 
-  final TextEditingController driverDestinationSearchController =
+  final TextEditingController destinationController =
       TextEditingController();
 
-  List<Map<String, dynamic>> _pendingReviews = [];
+  final TextEditingController reviewController =
+      TextEditingController();
 
-  double get fare =>
-      double.tryParse(fareController.text) ?? 200;
+  int reviewStars = 5;
 
-  double get commission => fare * 0.05;
-
-  double get driverReceives => fare - commission;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadPendingReviews();
-  }
+  DateTime? advanceBookingDate;
 
   @override
   void dispose() {
     fareController.dispose();
-    driverPickupSearchController.dispose();
-    driverDestinationSearchController.dispose();
+    pickupController.dispose();
+    destinationController.dispose();
+    reviewController.dispose();
     super.dispose();
   }
 
-  // ---------------- RIDE HISTORY ----------------
+  double get fare =>
+      double.tryParse(fareController.text.trim()) ?? 200;
 
-  Future<void> _saveCurrentRide() async {
-    if (tripId.isEmpty) return;
+  double get commission => fare * 0.05;
 
-    final ride = <String, dynamic>{
-      'tripId': tripId,
-      'pickup': pickup,
-      'destination': destination,
-      'fare': fare,
-      'commission': commission,
-      'driverReceives': driverReceives,
-      'tripPin': tripPin,
-      'rideStatus': rideStatus,
-      'role': isDriver ? 'Driver' : 'Passenger',
-      'createdAt': DateTime.now().toIso8601String(),
-    };
+  double get driverReceives => fare * 0.95;
 
-    await CityGoRideHistoryStore.saveRide(ride);
-  }
-
-  // ---------------- REVIEW STORAGE ----------------
-
-  Future<void> _loadPendingReviews() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_pendingKey);
-
-    if (raw != null && raw.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(raw) as List;
-        _pendingReviews = decoded
-            .map((item) => Map<String, dynamic>.from(item as Map))
-            .toList();
-      } catch (_) {
-        _pendingReviews = [];
-      }
+  Future<void> requestRide() async {
+    if (pickupController.text.trim().isEmpty ||
+        destinationController.text.trim().isEmpty) {
+      showMessage('Enter pickup and destination.');
+      return;
     }
 
-    if (!mounted || _pendingReviews.isEmpty) return;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _showNextPendingReview();
-    });
-  }
-
-  Future<void> _savePendingReviews() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _pendingKey,
-      jsonEncode(_pendingReviews),
-    );
-  }
-
-  Future<void> _saveSubmittedReview(
-    Map<String, dynamic> review,
-  ) async {
-    final prefs = await SharedPreferences.getInstance();
-
-    final raw = prefs.getString(_savedReviewsKey);
-    List<Map<String, dynamic>> saved = [];
-
-    if (raw != null && raw.isNotEmpty) {
-      try {
-        saved = (jsonDecode(raw) as List)
-            .map((item) => Map<String, dynamic>.from(item as Map))
-            .toList();
-      } catch (_) {
-        saved = [];
-      }
+    if (fare <= 0) {
+      showMessage('Enter a valid fare.');
+      return;
     }
 
-    final uniqueKey =
-        '${review['tripId']}_${review['reviewerRole']}';
-
-    final alreadySubmitted = saved.any(
-      (item) =>
-          '${item['tripId']}_${item['reviewerRole']}' == uniqueKey,
-    );
-
-    if (alreadySubmitted) {
-      throw Exception('Review already submitted.');
-    }
-
-    saved.add(review);
-
-    await prefs.setString(
-      _savedReviewsKey,
-      jsonEncode(saved),
-    );
-  }
-
-  // ---------------- LOCATION SELECTION ----------------
-
-  Future<void> chooseRideLocation({
-    required bool isPickup,
-  }) async {
-    final controller = TextEditingController(
-      text: isPickup ? pickup : destination,
-    );
-
-    final result = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          isPickup
-              ? 'Choose Pickup Location'
-              : 'Choose Destination',
-        ),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            hintText: 'Enter location',
-            prefixIcon: Icon(Icons.location_on),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(
-              dialogContext,
-              controller.text.trim(),
-            ),
-            child: const Text('Confirm'),
-          ),
-        ],
-      ),
-    );
-
-    controller.dispose();
-
-    if (!mounted || result == null || result.isEmpty) return;
-
-    setState(() {
-      if (isPickup) {
-        pickup = result;
-      } else {
-        destination = result;
+    try {
+      if (FirebaseAuth.instance.currentUser == null) {
+        await CityGoFirebase.signInAnonymously();
       }
-    });
+
+      final id = await CityGoFirebase.createRide(
+        pickup: pickupController.text.trim(),
+        destination: destinationController.text.trim(),
+        fare: fare,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        currentRideId = id;
+        tripPin = (1000 + Random().nextInt(9000)).toString();
+        rideStatus = 'Ride requested';
+      });
+
+      showMessage('Ride request submitted.');
+    } catch (e) {
+      if (!mounted) return;
+      showMessage('Ride request failed: $e');
+    }
   }
 
-  // ---------------- ADVANCE BOOKING ----------------
-
-  Future<void> bookAdvanceRide() async {
+  Future<void> chooseAdvanceBooking() async {
     final now = DateTime.now();
 
-    final selected = await showDatePicker(
+    final date = await showDatePicker(
       context: context,
       initialDate: now,
       firstDate: now,
       lastDate: now.add(const Duration(days: 4)),
     );
 
-    if (!mounted || selected == null) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Advance booking selected: '
-          '${selected.day}/${selected.month}/${selected.year}. '
-          'Online booking backend is pending.',
-        ),
-      ),
-    );
-  }
-
-  // ---------------- PASSENGER REQUEST ----------------
-
-  Future<void> requestRide() async {
-  if (isDriver) return;
-
-  if (pickup.isEmpty || destination.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Please select pickup and destination.'),
-      ),
-    );
-    return;
-  }
-
-  if (fare <= 0) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Enter a valid fare.')),
-    );
-    return;
-  }
-
-  try {
-    if (CityGoFirebase.auth.currentUser == null) {
-      await CityGoFirebase.signInAnonymously();
-    }
-
-    final newRideId = await CityGoFirebase.createRide(
-      pickup: pickup,
-      destination: destination,
-      fare: fare,
-    );
-
-    if (!mounted) return;
+    if (!mounted || date == null) return;
 
     setState(() {
-      hasRideRequest = true;
-      rideStatus = 'Ride requested';
-      tripPin = (1000 + Random().nextInt(9000)).toString();
-      tripId = newRideId;
+      advanceBookingDate = date;
     });
-
-    await _saveCurrentRide();
-
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Ride sent to Firebase. ID: $tripId')),
-    );
-  } catch (e) {
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Ride request failed: $e')),
-    );
   }
-}
 
-  // ---------------- DRIVER SEARCH ----------------
+  Future<void> savePendingReview() async {
+    final comment = reviewController.text.trim();
 
-  void searchPassengerRequests() {
-    if (!isDriver) return;
-
-    if (!isOnline) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Please turn Driver Online on before searching.',
-          ),
-        ),
-      );
+    if (comment.isEmpty || reviewStars < 1 || reviewStars > 5) {
+      showMessage('A written comment and 1–5 stars are required.');
       return;
     }
 
-    final searchPickup =
-        driverPickupSearchController.text.trim();
+    final prefs = await SharedPreferences.getInstance();
 
-    final searchDestination =
-        driverDestinationSearchController.text.trim();
+    final saved = prefs.getStringList(savedReviewsKey) ?? [];
 
-    if (searchPickup.isEmpty && searchDestination.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Enter a pickup or destination to search.',
-          ),
-        ),
-      );
-      return;
-    }
-
-    setState(() {
-      _searchedRequests = true;
-      _requestSearchMessage =
-          'Search criteria saved. Passenger requests from other '
-          'phones will appear after Firebase/Backend integration.';
-    });
-  }
-
-  void searchNearbyRequests() {
-    if (!isDriver) return;
-
-    if (!isOnline) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Please turn Driver Online on before searching.',
-          ),
-        ),
-      );
-      return;
-    }
-
-    setState(() {
-      _searchedRequests = true;
-      _requestSearchMessage =
-          'Nearby request search requires GPS and shared '
-          'Firebase/Backend integration. No live requests are '
-          'being received yet.';
-    });
-  }
-
-  void clearDriverSearch() {
-    driverPickupSearchController.clear();
-    driverDestinationSearchController.clear();
-
-    setState(() {
-      _searchedRequests = false;
-      _requestSearchMessage = '';
-    });
-  }
-
-  // ---------------- RIDE STATUS ACTIONS ----------------
-
-  void acceptRide() {
-    if (!isDriver || !isOnline || !hasRideRequest) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'You must be online and have an available local demo request.',
-          ),
-        ),
-      );
-      return;
-    }
-
-    setState(() {
-      rideStatus = 'Accepted';
-    });
-
-    _saveCurrentRide();
-  }
-
-  void markArrived() {
-    if (rideStatus != 'Accepted') return;
-
-    setState(() {
-      rideStatus = 'Driver arrived';
-    });
-
-    _saveCurrentRide();
-  }
-
-  void startTrip() {
-    if (rideStatus != 'Driver arrived') return;
-
-    setState(() {
-      rideStatus = 'Trip started';
-    });
-
-    _saveCurrentRide();
-  }
-
-  void cancelRide() {
-    setState(() {
-      rideStatus = 'Cancelled';
-      hasRideRequest = false;
-    });
-
-    _saveCurrentRide();
-  }
-
-  // ---------------- COMPLETE TRIP ----------------
-
-  Future<void> completeTrip() async {
-    if (rideStatus != 'Trip started') return;
-
-    final currentTripId = tripId.isNotEmpty
-        ? tripId
-        : '${DateTime.now().microsecondsSinceEpoch}_$tripPin';
-
-    final pendingReview = <String, dynamic>{
-      'tripId': currentTripId,
-      'reviewerRole': isDriver ? 'driver' : 'passenger',
-      'reviewerLabel': isDriver ? 'Driver' : 'Passenger',
-      'targetLabel': isDriver ? 'Passenger' : 'Driver',
+    final review = jsonEncode({
+      'rideId': currentRideId ?? 'local-demo',
+      'role': isDriver ? 'driver' : 'passenger',
+      'stars': reviewStars,
+      'comment': comment,
       'createdAt': DateTime.now().toIso8601String(),
-    };
-
-    setState(() {
-      rideStatus = 'Trip completed';
-      hasRideRequest = false;
     });
 
-    await _saveCurrentRide();
+    saved.add(review);
+    await prefs.setStringList(savedReviewsKey, saved);
 
-    _pendingReviews.removeWhere(
-      (item) =>
-          item['tripId'] == currentTripId &&
-          item['reviewerRole'] == pendingReview['reviewerRole'],
-    );
+    final pending =
+        prefs.getStringList(pendingReviewsKey) ?? [];
 
-    _pendingReviews.add(pendingReview);
-    await _savePendingReviews();
+    pending.removeWhere((entry) {
+      try {
+        final data = jsonDecode(entry) as Map<String, dynamic>;
+        return data['rideId'] == currentRideId &&
+            data['role'] == (isDriver ? 'driver' : 'passenger');
+      } catch (_) {
+        return false;
+      }
+    });
+
+    await prefs.setStringList(pendingReviewsKey, pending);
 
     if (!mounted) return;
-    await _showNextPendingReview();
+
+    setState(() {
+      reviewController.clear();
+      reviewStars = 5;
+    });
+
+    showMessage('Review saved on this device.');
   }
 
-  // ---------------- MANDATORY REVIEW DIALOG ----------------
+  Future<void> showReviewDialog() async {
+    reviewController.clear();
+    reviewStars = 5;
 
-  Future<void> _showNextPendingReview() async {
-    if (!mounted ||
-        _reviewDialogOpen ||
-        _pendingReviews.isEmpty) {
-      return;
-    }
-
-    _reviewDialogOpen = true;
-
-    final pending = _pendingReviews.first;
-    int rating = 0;
-    bool saving = false;
-
-    final feedbackController = TextEditingController();
-
-    try {
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (dialogContext) {
-          return PopScope(
-            canPop: false,
-            child: StatefulBuilder(
-              builder: (dialogContext, updateDialog) {
-                return AlertDialog(
-                  title: const Text('Trip Completed ⭐'),
-                  content: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Rate your ${pending['targetLabel']}',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 17,
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Rate your trip'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Choose 1–5 stars'),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(5, (index) {
+                        return IconButton(
+                          onPressed: () {
+                            setDialogState(() {
+                              reviewStars = index + 1;
+                            });
+                          },
+                          icon: Icon(
+                            index < reviewStars
+                                ? Icons.star
+                                : Icons.star_border,
+                            color: gold,
                           ),
-                        ),
-                        const SizedBox(height: 15),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: List.generate(5, (index) {
-                            return IconButton(
-                              onPressed: saving
-                                  ? null
-                                  : () {
-                                      updateDialog(() {
-                                        rating = index + 1;
-                                      });
-                                    },
-                              icon: Icon(
-                                index < rating
-                                    ? Icons.star
-                                    : Icons.star_border,
-                                color: Colors.amber,
-                                size: 32,
-                              ),
-                            );
-                          }),
-                        ),
-                        Text('$rating / 5 Stars'),
-                        const SizedBox(height: 15),
-                        TextField(
-                          controller: feedbackController,
-                          maxLines: 4,
-                          enabled: !saving,
-                          decoration: const InputDecoration(
-                            labelText: 'Written Feedback *',
-                            hintText: 'Write your review here...',
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Both the star rating and written comment '
-                          'are required. Submitted reviews cannot be changed.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.black54,
-                          ),
-                        ),
-                      ],
+                        );
+                      }),
                     ),
-                  ),
-                  actions: [
-                    ElevatedButton(
-                      onPressed: saving
-                          ? null
-                          : () async {
-                              final comment =
-                                  feedbackController.text.trim();
-
-                              if (rating == 0 || comment.isEmpty) {
-                                ScaffoldMessenger.of(dialogContext)
-                                    .showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Please select stars and write feedback.',
-                                    ),
-                                  ),
-                                );
-                                return;
-                              }
-
-                              updateDialog(() {
-                                saving = true;
-                              });
-
-                              final review = <String, dynamic>{
-                                ...pending,
-                                'rating': rating,
-                                'comment': comment,
-                                'submittedAt':
-                                    DateTime.now().toIso8601String(),
-                              };
-
-                              try {
-                                await _saveSubmittedReview(review);
-
-                                _pendingReviews.removeWhere(
-                                  (item) =>
-                                      item['tripId'] ==
-                                          pending['tripId'] &&
-                                      item['reviewerRole'] ==
-                                          pending['reviewerRole'],
-                                );
-
-                                await _savePendingReviews();
-
-                                if (!mounted) return;
-
-                                Navigator.pop(dialogContext);
-
-                                ScaffoldMessenger.of(this.context)
-                                    .showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Thank you! Your review has been saved.',
-                                    ),
-                                  ),
-                                );
-                              } catch (_) {
-                                updateDialog(() {
-                                  saving = false;
-                                });
-
-                                ScaffoldMessenger.of(dialogContext)
-                                    .showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'This review may already have been submitted. '
-                                      'Please check your saved reviews.',
-                                    ),
-                                  ),
-                                );
-                              }
-                            },
-                      child: saving
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Text('Submit Review'),
+                    TextField(
+                      controller: reviewController,
+                      maxLines: 3,
+                      decoration: const InputDecoration(
+                        hintText: 'Write your review',
+                        border: OutlineInputBorder(),
+                      ),
                     ),
                   ],
-                );
-              },
-            ),
-          );
-        },
-      );
-    } finally {
-      feedbackController.dispose();
-      _reviewDialogOpen = false;
-    }
-
-    if (mounted && _pendingReviews.isNotEmpty) {
-      await _showNextPendingReview();
-    }
-  }
-
-  // ---------------- LOCATION FIELD ----------------
-
-  Widget locationField({
-    required String title,
-    required String value,
-    required VoidCallback onTap,
-    required IconData icon,
-  }) {
-    return Card(
-      color: Colors.white,
-      child: ListTile(
-        leading: Icon(icon, color: brightBlue),
-        title: Text(
-          value.isEmpty ? title : value,
-          style: const TextStyle(
-            color: navy,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
-      ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    await savePendingReview();
+                    if (dialogContext.mounted) {
+                      Navigator.pop(dialogContext);
+                    }
+                  },
+                  child: const Text('Submit review'),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 
-  // ---------------- FARE INFORMATION ----------------
+  Future<void> updateRideStatus(String status) async {
+    if (currentRideId == null) {
+      setState(() {
+        rideStatus = status;
+      });
+      return;
+    }
 
-  Widget fareInformation() {
+    try {
+      await CityGoFirebase.db
+          .collection('rides')
+          .doc(currentRideId)
+          .update({
+        'status': status.toLowerCase().replaceAll(' ', '_'),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      if (!mounted) return;
+
+      setState(() {
+        rideStatus = status;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      showMessage('Could not update ride status: $e');
+    }
+  }
+
+  Future<void> completeTrip() async {
+    await updateRideStatus('Trip completed');
+
+    if (!mounted) return;
+
+    await showReviewDialog();
+  }
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Widget statusCard() {
     return Card(
       color: Colors.white,
       child: Padding(
@@ -2795,131 +2258,34 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Fare Information',
+              'Trip status',
               style: TextStyle(
                 color: navy,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w900,
               ),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: fareController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Fare (ETB)',
-                prefixIcon: Icon(Icons.payments),
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: 12),
-            _rideFareRow('Total Fare', fare),
-            _rideFareRow('5% Service Commission', commission),
-            const Divider(),
-            _rideFareRow(
-              'Driver Receives',
-              driverReceives,
-              bold: true,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _rideFareRow(
-    String label,
-    double amount, {
-    bool bold = false,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: navy,
-                fontWeight:
-                    bold ? FontWeight.bold : FontWeight.normal,
-              ),
-            ),
-          ),
-          Text(
-            '${amount.toStringAsFixed(2)} ETB',
-            style: TextStyle(
-              color: navy,
-              fontWeight:
-                  bold ? FontWeight.bold : FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ---------------- TRIP STATUS CARD ----------------
-
-  Widget rideStatusCard() {
-    return Card(
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Trip Status',
-              style: TextStyle(
-                color: navy,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Text(
               rideStatus,
               style: const TextStyle(
                 color: brightBlue,
                 fontWeight: FontWeight.bold,
-                fontSize: 17,
               ),
             ),
             if (tripPin.isNotEmpty) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Text(
                 'Trip PIN: $tripPin',
                 style: const TextStyle(
                   color: navy,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
             ],
-            const SizedBox(height: 12),
-            if (rideStatus == 'Accepted')
-              ElevatedButton(
-                onPressed: markArrived,
-                child: const Text('Mark Arrived'),
-              ),
-            if (rideStatus == 'Driver arrived')
-              ElevatedButton(
-                onPressed: startTrip,
-                child: const Text('Start Trip'),
-              ),
-            if (rideStatus == 'Trip started')
-              ElevatedButton(
-                onPressed: completeTrip,
-                child: const Text('Complete Trip'),
-              ),
-            if (hasRideRequest &&
-                rideStatus != 'Trip completed' &&
-                rideStatus != 'Cancelled')
-              TextButton(
-                onPressed: cancelRide,
-                child: const Text('Cancel Ride'),
+            if (currentRideId != null)
+              Text(
+                'Ride ID: $currentRideId',
+                style: const TextStyle(fontSize: 11),
               ),
           ],
         ),
@@ -2927,441 +2293,207 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     );
   }
 
-  // ---------------- DRIVER SEARCH PAGE ----------------
-
-  Widget driverRequestsPage() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Driver online/offline
-        Card(
-          color: Colors.white,
-          child: SwitchListTile(
-            title: const Text(
-              'Driver Online',
+  Widget fareCard() {
+    return Card(
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Fare details',
               style: TextStyle(
                 color: navy,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w900,
               ),
             ),
-            subtitle: Text(
-              isOnline ? 'You are online' : 'You are offline',
-            ),
-            value: isOnline,
-            activeThumbColor: green,
-            onChanged: (value) {
-              setState(() {
-                isOnline = value;
-                _searchedRequests = false;
-                _requestSearchMessage = '';
-              });
-            },
-          ),
+            const SizedBox(height: 8),
+            Text('Fare: ${fare.toStringAsFixed(2)} ETB'),
+            Text('5% service commission: ${commission.toStringAsFixed(2)} ETB'),
+            Text('Driver receives: ${driverReceives.toStringAsFixed(2)} ETB'),
+          ],
         ),
-
-        const SizedBox(height: 12),
-
-        // Search passenger requests
-        Card(
-          color: Colors.white,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Find Passenger Requests',
-                  style: TextStyle(
-                    color: navy,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 19,
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                TextField(
-                  controller: driverPickupSearchController,
-                  decoration: const InputDecoration(
-                    labelText: 'Search by Pickup Location',
-                    hintText: 'Example: Shiromeda',
-                    prefixIcon: Icon(Icons.my_location),
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                TextField(
-                  controller: driverDestinationSearchController,
-                  decoration: const InputDecoration(
-                    labelText: 'Search by Destination',
-                    hintText: 'Example: Akaki',
-                    prefixIcon: Icon(Icons.location_on),
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: searchPassengerRequests,
-                    icon: const Icon(Icons.search),
-                    label: const Text('Search Requests'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: brightBlue,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 15,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                OutlinedButton.icon(
-                  onPressed: searchNearbyRequests,
-                  icon: const Icon(Icons.radar),
-                  label: const Text('Nearby Requests'),
-                ),
-
-                TextButton.icon(
-                  onPressed: clearDriverSearch,
-                  icon: const Icon(Icons.clear),
-                  label: const Text('Clear Search'),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 12),
-
-        // Search result / backend status
-        if (_searchedRequests)
-          Card(
-            color: Colors.white,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  const Icon(
-                    Icons.info_outline,
-                    color: Colors.deepOrange,
-                    size: 36,
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Shared Requests Not Connected Yet',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: navy,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _requestSearchMessage,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.black54,
-                      height: 1.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-        const SizedBox(height: 12),
-
-        // Nearby / incoming request status
-        Card(
-          color: Colors.white,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Icon(
-                  isOnline
-                      ? Icons.radar
-                      : Icons.pause_circle_outline,
-                  size: 46,
-                  color: isOnline ? green : Colors.grey,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  isOnline
-                      ? 'You are ready to receive ride requests'
-                      : 'You are currently offline',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: navy,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Incoming passenger requests from other phones '
-                  'will appear here after Firebase/Backend integration.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.black54,
-                    height: 1.5,
-                  ),
-                ),
-                const Divider(height: 24),
-                const Text(
-                  'No shared ride requests are available yet.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: navy,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 12),
-
-        // Same-phone local demo only
-        if (hasRideRequest && rideStatus == 'Ride requested')
-          Card(
-            color: Colors.white,
-            child: Padding(
-              padding: const EdgeInsets.all(15),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Local Demo Request',
-                    style: TextStyle(
-                      color: navy,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 17,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text('Pickup: $pickup'),
-                  Text('Destination: $destination'),
-                  Text('Fare: ${fare.toStringAsFixed(2)} ETB'),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'This is a same-device demo request, not a request '
-                    'received from another phone.',
-                    style: TextStyle(
-                      color: Colors.deepOrange,
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: isOnline ? acceptRide : null,
-                    child: const Text('Accept Local Demo Request'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-        if (rideStatus == 'Accepted' ||
-            rideStatus == 'Driver arrived' ||
-            rideStatus == 'Trip started')
-          rideStatusCard(),
-      ],
+      ),
     );
   }
-
-  // ---------------- PASSENGER BOOKING PAGE ----------------
 
   Widget passengerBookingPage() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        locationField(
-          title: 'የመነሻ ቦታ ይምረጡ',
-          value: pickup,
-          icon: Icons.my_location,
-          onTap: () => chooseRideLocation(isPickup: true),
-        ),
-
-        locationField(
-          title: 'የመድረሻ ቦታ ይምረጡ',
-          value: destination,
-          icon: Icons.location_on,
-          onTap: () => chooseRideLocation(isPickup: false),
-        ),
-
-                const SizedBox(height: 12),
-
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: () {
-              if (pickup.isEmpty || destination.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Please select pickup and destination',
-                    ),
-                  ),
-                );
-                return;
-              }
-
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Driver search requires GPS and backend connection.',
-                  ),
-                ),
-              );
-            },
-            icon: const Icon(Icons.search),
-            label: const Text('Search Drivers / ሾፌር ፈልግ'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: navy,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
+        TextField(
+          controller: pickupController,
+          decoration: const InputDecoration(
+            labelText: 'Pickup location',
+            prefixIcon: Icon(Icons.my_location),
+            border: OutlineInputBorder(),
           ),
         ),
-
         const SizedBox(height: 12),
-
-        fareInformation(),
-
-        const SizedBox(height: 12),
-
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: requestRide,
-            icon: const Icon(Icons.local_taxi),
-            label: const Text('ሲቲጎ መጥራት'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: brightBlue,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
+        TextField(
+          controller: destinationController,
+          decoration: const InputDecoration(
+            labelText: 'Destination',
+            prefixIcon: Icon(Icons.location_on),
+            border: OutlineInputBorder(),
           ),
         ),
-
+        const SizedBox(height: 12),
+        TextField(
+          controller: fareController,
+          keyboardType: const TextInputType.numberWithOptions(
+            decimal: true,
+          ),
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(
+            labelText: 'Fare (ETB)',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 12),
+        fareCard(),
         OutlinedButton.icon(
-          onPressed: bookAdvanceRide,
+          onPressed: chooseAdvanceBooking,
           icon: const Icon(Icons.calendar_month),
-          label: const Text('Advance Booking — 4 Days'),
+          label: Text(
+            advanceBookingDate == null
+                ? 'Advance booking (within 4 days)'
+                : 'Booking: ${advanceBookingDate!.day}/'
+                    '${advanceBookingDate!.month}/'
+                    '${advanceBookingDate!.year}',
+          ),
         ),
-
+        const SizedBox(height: 10),
+        ElevatedButton.icon(
+          onPressed: requestRide,
+          icon: const Icon(Icons.search),
+          label: const Text('Search Drivers / ሾፌር ፈልግ'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: navy,
+            foregroundColor: Colors.white,
+          ),
+        ),
+        const SizedBox(height: 10),
+        ElevatedButton.icon(
+          onPressed: () {
+            showMessage(
+              'ሲቲጎ መጥራት: Calling is not connected yet.',
+            );
+          },
+          icon: const Icon(Icons.call),
+          label: const Text('ሲቲጎ መጥራት'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: gold,
+            foregroundColor: navy,
+          ),
+        ),
         const SizedBox(height: 12),
-
-        rideStatusCard(),
+        statusCard(),
       ],
     );
   }
 
-  // ---------------- MAIN SCREEN ----------------
+  Widget driverRequestsPage() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwitchListTile(
+          title: const Text('Driver online'),
+          subtitle: Text(
+            isOnline ? 'You are online' : 'You are offline',
+          ),
+          value: isOnline,
+          activeColor: green,
+          onChanged: (value) {
+            setState(() {
+              isOnline = value;
+            });
+          },
+        ),
+        const SizedBox(height: 10),
+        const Card(
+          child: Padding(
+            padding: EdgeInsets.all(15),
+            child: Text(
+              'Nearby ride matching within 5 km '
+              'requires the live location and matching backend.',
+            ),
+          ),
+        ),
+        statusCard(),
+        fareCard(),
+        ElevatedButton(
+          onPressed: () => updateRideStatus('Ride accepted'),
+          child: const Text('Accept ride'),
+        ),
+        ElevatedButton(
+          onPressed: () => updateRideStatus('Driver arrived'),
+          child: const Text('Arrived'),
+        ),
+        ElevatedButton(
+          onPressed: () => updateRideStatus('Trip started'),
+          child: const Text('Start trip'),
+        ),
+        ElevatedButton(
+          onPressed: () => updateRideStatus('Trip cancelled'),
+          child: const Text('Cancel trip'),
+        ),
+        ElevatedButton(
+          onPressed: completeTrip,
+          child: const Text('Complete trip'),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
-        title: const Text('CITY GO Ride Booking'),
+        title: const Text('CITY GO ADDIS Ride'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: navy,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Row(
-              children: [
-                Icon(
-                  Icons.directions_car,
-                  color: gold,
-                  size: 38,
-                ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'CITY GO\nRide smart. Travel safe.',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 19,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          Card(
-            color: Colors.white,
-            child: SwitchListTile(
-              title: Text(
-                isDriver ? 'Driver Mode' : 'Passenger Mode',
-                style: const TextStyle(
-                  color: navy,
-                  fontWeight: FontWeight.bold,
-                ),
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(
+                value: false,
+                label: Text('Passenger'),
+                icon: Icon(Icons.person),
               ),
-              subtitle: const Text(
-                'Switch between passenger and driver mode',
+              ButtonSegment(
+                value: true,
+                label: Text('Driver'),
+                icon: Icon(Icons.drive_eta),
               ),
-              value: isDriver,
-              activeThumbColor: brightBlue,
-              onChanged: (value) {
-                setState(() {
-                  isDriver = value;
-                  isOnline = false;
-                  _searchedRequests = false;
-                  _requestSearchMessage = '';
-                });
-              },
-            ),
+            ],
+            selected: {isDriver},
+            onSelectionChanged: (selection) {
+              setState(() {
+                isDriver = selection.first;
+              });
+            },
           ),
-
-          const SizedBox(height: 10),
-
+          const SizedBox(height: 14),
           if (isDriver)
             driverRequestsPage()
           else
             passengerBookingPage(),
-
-          const SizedBox(height: 20),
-
-          const Text(
-            'Safety and Privacy',
-            style: TextStyle(
-              color: navy,
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          const Text(
-            'Passenger and driver contact details must remain private. '
-            'Masked calling and messaging become available only after '
-            'ride acceptance and stop when the trip is completed. '
-            'This relay connection requires backend integration.',
-            style: TextStyle(
-              color: Colors.black54,
-              height: 1.5,
+          const SizedBox(height: 16),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(14),
+              child: Text(
+                'Safety and privacy: live location sharing, '
+                'phone privacy and driver matching require '
+                'backend integration. SOS is not connected '
+                'to emergency services.',
+              ),
             ),
           ),
         ],
@@ -3369,21 +2501,14 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     );
   }
 }
-
-// ------------------------------------------------------------
-// CITY GO ADDIS — ETHIOPIAN CALENDAR
-// ------------------------------------------------------------
-
 class CityGoCalendarPage extends StatefulWidget {
   const CityGoCalendarPage({super.key});
 
   @override
-  State<CityGoCalendarPage> createState() =>
-      _CityGoCalendarPageState();
+  State<CityGoCalendarPage> createState() => _CityGoCalendarPageState();
 }
 
-class _CityGoCalendarPageState
-    extends State<CityGoCalendarPage> {
+class _CityGoCalendarPageState extends State<CityGoCalendarPage> {
   DateTime selectedDate = DateTime.now();
 
   static const List<String> ethiopianMonths = [
@@ -3399,391 +2524,212 @@ class _CityGoCalendarPageState
     'ሰኔ',
     'ሐምሌ',
     'ነሐሴ',
-    'ጳጉሜ',
+    'ጳጉሜን',
   ];
 
-  static const List<String> gregorianMonths = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
+  static const List<String> fixedHolidays = [
+    'መስቀል — መስከረም 17',
+    'የመውሊድ በዓል — የጨረቃ ቀን መሠረት',
+    'ገና — ታኅሣሥ 29',
+    'ጥምቀት — ጥር 11',
+    'የዓድዋ ድል በዓል — የካቲት 23',
+    'የሰራተኞች ቀን — ሚያዝያ 23',
+    'የድል ቀን — ግንቦት 20',
   ];
 
-  bool isGregorianLeapYear(int year) {
-    return year % 400 == 0 ||
-        (year % 4 == 0 && year % 100 != 0);
+  int get ethiopianYear {
+    final date = selectedDate;
+    final newYear = DateTime(date.year, 9, 11);
+    return date.isBefore(newYear) ? date.year - 8 : date.year - 7;
   }
 
-  DateTime ethiopianNewYear(int year) {
-    final day = isGregorianLeapYear(year + 1) ? 12 : 11;
-    return DateTime(year, 9, day);
+  int get ethiopianMonth {
+    final date = selectedDate;
+    final newYear = DateTime(date.year, 9, 11);
+    final adjustedYear = date.isBefore(newYear) ? date.year - 1 : date.year;
+    final start = DateTime(adjustedYear, 9, 11);
+    final days = date.difference(start).inDays;
+    return (days ~/ 30) + 1;
   }
 
-  Map<String, int> convertToEthiopian(DateTime date) {
-    final currentDate = DateTime(
-      date.year,
-      date.month,
-      date.day,
-    );
-
-    int year;
-    DateTime newYear;
-
-    final thisYearNewYear = ethiopianNewYear(date.year);
-
-    if (!currentDate.isBefore(thisYearNewYear)) {
-      year = date.year - 7;
-      newYear = thisYearNewYear;
-    } else {
-      year = date.year - 8;
-      newYear = ethiopianNewYear(date.year - 1);
-    }
-
-    final difference = currentDate.difference(newYear).inDays;
-
-    final month = difference ~/ 30 + 1;
-    final day = difference % 30 + 1;
-
-    return {
-      'year': year,
-      'month': month,
-      'day': day,
-    };
+  int get ethiopianDay {
+    final date = selectedDate;
+    final newYear = DateTime(date.year, 9, 11);
+    final adjustedYear = date.isBefore(newYear) ? date.year - 1 : date.year;
+    final start = DateTime(adjustedYear, 9, 11);
+    return (date.difference(start).inDays % 30) + 1;
   }
 
-  String get ethiopianDateText {
-    final result = convertToEthiopian(selectedDate);
-
-    final monthNumber = result['month']!;
-    final monthName =
-        ethiopianMonths[monthNumber.clamp(1, 13) - 1];
-
-    return '$monthName ${result['day']}, ${result['year']}';
+  bool get isNearEthiopianNewYear {
+    final now = DateTime.now();
+    final thisYearNewYear = DateTime(now.year, 9, 11);
+    final nextNewYear = now.isAfter(thisYearNewYear)
+        ? DateTime(now.year + 1, 9, 11)
+        : thisYearNewYear;
+    return nextNewYear.difference(now).inDays <= 30;
   }
 
-  String get gregorianDateText {
-    return '${selectedDate.day} '
-        '${gregorianMonths[selectedDate.month - 1]} '
-        '${selectedDate.year}';
-  }
-
-  Future<void> selectDate() async {
-    final result = await showDatePicker(
+  Future<void> chooseDate() async {
+    final picked = await showDatePicker(
       context: context,
       initialDate: selectedDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2045),
     );
 
-    if (result != null) {
-      setState(() {
-        selectedDate = result;
-      });
+    if (picked != null && mounted) {
+      setState(() => selectedDate = picked);
     }
   }
 
-  Widget calendarDateCard({
-    required String title,
-    required String value,
+  Widget calendarInfoCard({
     required IconData icon,
+    required String title,
+    required String subtitle,
+    Color color = navy,
   }) {
     return Card(
-      color: Colors.white,
+      elevation: 1,
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: ListTile(
-        leading: Icon(
-          icon,
-          color: brightBlue,
-          size: 29,
+        leading: CircleAvatar(
+          backgroundColor: color.withOpacity(0.10),
+          child: Icon(icon, color: color),
         ),
         title: Text(
           title,
-          style: const TextStyle(
-            color: Colors.black54,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        subtitle: Text(
-          value,
-          style: const TextStyle(
-            color: navy,
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget holidayTile(
-    String name,
-    String description,
-    IconData icon,
-  ) {
-    return Card(
-      color: Colors.white,
-      child: ListTile(
-        leading: Icon(icon, color: gold),
-        title: Text(
-          name,
-          style: const TextStyle(
-            color: navy,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        subtitle: Text(description),
+        subtitle: Text(subtitle),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final currentEthiopianDate =
-        convertToEthiopian(DateTime.now());
-
-    final isNewYearPeriod =
-        currentEthiopianDate['month'] == 13 &&
-        currentEthiopianDate['day']! >= 4 &&
-        currentEthiopianDate['day']! <= 6;
+    final monthIndex = (ethiopianMonth - 1).clamp(0, 12);
+    final monthName = ethiopianMonths[monthIndex];
 
     return Scaffold(
-      backgroundColor: bg,
       appBar: AppBar(
-        title: const Text('Calendar'),
+        title: const Text('Ethiopian Calendar'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (isNearEthiopianNewYear)
+            Container(
+              padding: const EdgeInsets.all(18),
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [navy, brightBlue],
+                ),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Column(
+                children: [
+                  Text(
+                    'እንኳን አደረሳችሁ!',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'መልካም አዲስ ዓመት',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [navy, brightBlue],
-              ),
+              color: navy,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
               children: [
-                Text(
-                  'CITY GO ADDIS',
-                  style: TextStyle(
-                    color: gold,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 22,
-                  ),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Ethiopian Calendar',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  'የኢትዮጵያ የቀን መቁጠሪያ',
+                const Text(
+                  'የኢትዮጵያ ቀን መቁጠሪያ',
                   style: TextStyle(
                     color: Colors.white70,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '$monthName ${ethiopianDay} / $ethiopianYear',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}  •  Gregorian',
+                  style: const TextStyle(color: Colors.white70),
+                ),
+                const SizedBox(height: 14),
+                OutlinedButton.icon(
+                  onPressed: chooseDate,
+                  icon: const Icon(Icons.calendar_month),
+                  label: const Text('ቀን ይምረጡ / Choose date'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white70),
                   ),
                 ),
               ],
             ),
           ),
-
-          const SizedBox(height: 16),
-
-          if (isNewYearPeriod)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: gold.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: const Text(
-                'እንኳን አደረሳችሁ! 🎉\n'
-                'መልካም አዲስ ዓመት!',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: navy,
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-
-          const SizedBox(height: 12),
-
-          calendarDateCard(
-            title: 'የኢትዮጵያ ቀን',
-            value: ethiopianDateText,
-            icon: Icons.calendar_month,
-          ),
-
-          calendarDateCard(
-            title: 'Gregorian Date',
-            value: gregorianDateText,
-            icon: Icons.date_range,
-          ),
-
-          const SizedBox(height: 12),
-
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: selectDate,
-              icon: const Icon(Icons.edit_calendar),
-              label: const Text('Choose Date / ቀን ይምረጡ'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: brightBlue,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.all(15),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 22),
-
-          const Text(
-            'Ethiopian Months',
-            style: TextStyle(
-              color: navy,
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          ...ethiopianMonths.asMap().entries.map((entry) {
-            return Card(
-              color: Colors.white,
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor:
-                      brightBlue.withValues(alpha: 0.12),
-                  child: Text(
-                    '${entry.key + 1}',
-                    style: const TextStyle(
-                      color: navy,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                title: Text(
-                  entry.value,
-                  style: const TextStyle(
-                    color: navy,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                subtitle: Text(
-                  entry.key == 12
-                      ? '5 or 6 days'
-                      : '30 days',
-                ),
-              ),
-            );
-          }),
-
-          const SizedBox(height: 22),
-
-          const Text(
-            'Important Holidays',
-            style: TextStyle(
-              color: navy,
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          holidayTile(
-            'እንቁጣጣሽ',
-            'Ethiopian New Year',
-            Icons.celebration,
-          ),
-
-          holidayTile(
-            'መስቀል',
-            'Meskel Celebration',
-            Icons.emoji_events,
-          ),
-
-          holidayTile(
-            'ገና',
-            'Ethiopian Christmas',
-            Icons.church,
-          ),
-
-          holidayTile(
-            'ጥምቀት',
-            'Timkat Celebration',
-            Icons.water_drop,
-          ),
-
-          holidayTile(
-            'ፋሲካ',
-            'Ethiopian Easter — movable date',
-            Icons.celebration,
-          ),
-
-          const SizedBox(height: 18),
-
-          const Text(
-            'Other Calendar Systems',
-            style: TextStyle(
-              color: navy,
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          Card(
-            color: Colors.white,
-            child: const ListTile(
-              leading: Icon(
-                Icons.nightlight_round,
-                color: brightBlue,
-              ),
-              title: Text('Hijri / Islamic Calendar'),
-              subtitle: Text(
-                'Lunar calendar support and moon-sighting '
-                'adjustment are pending.',
-              ),
-            ),
-          ),
-
-          const Card(
-            color: Colors.white,
-            child: ListTile(
-              leading: Icon(
-                Icons.notifications_active,
-                color: gold,
-              ),
-              title: Text('Holiday Notifications'),
-              subtitle: Text(
-                'Holiday reminders one day before and during '
-                'the holiday require notification integration.',
-              ),
-            ),
-          ),
-
           const SizedBox(height: 20),
-
           const Text(
-            'Calendar accuracy note: Ethiopian date conversion '
-            'in this UI is an initial calculation. Official '
-            'holiday datasets, Orthodox movable holidays and '
-            'Hijri moon-sighting adjustments still require '
-            'verification and integration.',
+            'የኢትዮጵያ ብሔራዊና ሃይማኖታዊ በዓላት',
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+              color: navy,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...fixedHolidays.map(
+            (holiday) => calendarInfoCard(
+              icon: Icons.celebration,
+              title: holiday,
+              subtitle: 'የበዓሉ ቀን በካሌንደሩ ላይ ይታያል',
+              color: coral,
+            ),
+          ),
+          calendarInfoCard(
+            icon: Icons.event,
+            title: 'ፋሲካ / ትንሣኤ',
+            subtitle:
+                'ተንቀሳቃሽ የኦርቶዶክስ በዓል፤ ትክክለኛው ቀን በዓመታዊ የበዓላት ስሌት ይወሰናል።',
+            color: teal,
+          ),
+          calendarInfoCard(
+            icon: Icons.nightlight_round,
+            title: 'የረመዳን እና ዒድ በዓላት',
+            subtitle:
+                'በጨረቃ ምልከታ ምክንያት ቀኑ በአንድ ቀን ሊለያይ ይችላል።',
+            color: green,
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'ማስታወሻ፦ ይህ የቀን መቁጠሪያ UI መሠረት ነው። '
+            'ትክክለኛ የኢትዮጵያ ቀን ልወጣ፣ የተንቀሳቃሽ በዓላት ስሌት፣ '
+            'የሂጅራ ቀን ማረጋገጫ እና የበዓል ማሳወቂያዎች ከተረጋገጠ የቀን መረጃ ጋር '
+            'በቀጣይ መያያዝ አለባቸው።',
             style: TextStyle(
               color: Colors.black54,
               fontSize: 12,
@@ -3795,545 +2741,640 @@ class _CityGoCalendarPageState
   }
 }
 
-// ------------------------------------------------------------
-// CITY GO ADDIS — RIDE HISTORY PAGE
-// ------------------------------------------------------------
-
-
-class CityGoHistoryPage extends StatefulWidget {
-  const CityGoHistoryPage({super.key});
-
-  @override
-  State<CityGoHistoryPage> createState() =>
-      _CityGoHistoryPageState();
-}
 class CityGoRideHistoryStore {
-  static const String _key = 'citygo_ride_history';
+  static const String storageKey = 'city_go_addis_ride_history';
 
-  static Future<void> saveRide(
-    Map<String, dynamic> ride,
-  ) async {
+  static Future<List<Map<String, dynamic>>> getHistory() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key);
-
-    List<Map<String, dynamic>> rides = [];
-
-    if (raw != null && raw.isNotEmpty) {
-      try {
-        rides = (jsonDecode(raw) as List)
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList();
-      } catch (_) {
-        rides = [];
-      }
-    }
-
-    rides.insert(0, Map<String, dynamic>.from(ride));
-    await prefs.setString(_key, jsonEncode(rides));
-  }
-
-  static Future<List<Map<String, dynamic>>> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key);
+    final raw = prefs.getString(storageKey);
 
     if (raw == null || raw.isEmpty) return [];
 
     try {
-      return (jsonDecode(raw) as List)
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+
+      return decoded
+          .whereType<Map>()
           .map((item) => Map<String, dynamic>.from(item))
           .toList();
     } catch (_) {
       return [];
     }
   }
+
+  static Future<void> addRide(Map<String, dynamic> ride) async {
+    final history = await getHistory();
+    history.insert(0, ride);
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(storageKey, jsonEncode(history));
+  }
+
+  static Future<void> clearHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(storageKey);
+  }
 }
+
+class CityGoHistoryPage extends StatefulWidget {
+  const CityGoHistoryPage({super.key});
+
+  @override
+  State<CityGoHistoryPage> createState() => _CityGoHistoryPageState();
+}
+
 class _CityGoHistoryPageState extends State<CityGoHistoryPage> {
-  late Future<List<Map<String, dynamic>>> ridesFuture;
+  List<Map<String, dynamic>> rides = [];
+  bool loading = true;
 
   @override
   void initState() {
     super.initState();
-    ridesFuture = CityGoRideHistoryStore.load();
+    loadHistory();
+  }
+
+  Future<void> loadHistory() async {
+    final savedRides = await CityGoRideHistoryStore.getHistory();
+
+    if (!mounted) return;
+
+    setState(() {
+      rides = savedRides;
+      loading = false;
+    });
+  }
+
+  Future<void> clearHistory() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Clear ride history?'),
+        content: const Text(
+          'የጉዞ ታሪክዎን ማጥፋት ይፈልጋሉ?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Clear'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    await CityGoRideHistoryStore.clearHistory();
+    if (!mounted) return;
+
+    setState(() => rides = []);
+  }
+
+  Widget rideCard(Map<String, dynamic> ride) {
+    final pickup = ride['pickup']?.toString() ?? 'Not specified';
+    final destination =
+        ride['destination']?.toString() ?? 'Not specified';
+    final status = ride['status']?.toString() ?? 'Unknown';
+    final fare = ride['fare']?.toString() ?? '0';
+    final date = ride['date']?.toString() ?? '';
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.route, color: brightBlue),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    status.toUpperCase(),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: navy,
+                    ),
+                  ),
+                ),
+                Text(
+                  '$fare ETB',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: green,
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 20),
+            Text('ከ፦ $pickup'),
+            const SizedBox(height: 6),
+            Text('ወደ፦ $destination'),
+            if (date.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                date,
+                style: const TextStyle(
+                  color: Colors.black54,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: bg,
       appBar: AppBar(
-        title: const Text('Ride History'),
+        title: const Text('Ride History / የጉዞ ታሪክ'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+        actions: [
+          if (rides.isNotEmpty)
+            IconButton(
+              onPressed: clearHistory,
+              tooltip: 'Clear history',
+              icon: const Icon(Icons.delete_outline),
+            ),
+        ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: navy,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'CITY GO ADDIS',
-                  style: TextStyle(
-                    color: gold,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 22,
-                  ),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Your Trips',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  'የጉዞ ታሪክዎ',
-                  style: TextStyle(color: Colors.white70),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          FutureBuilder<List<Map<String, dynamic>>>(
-            future: ridesFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState ==
-                  ConnectionState.waiting) {
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
-              }
-
-              if (snapshot.hasError) {
-                return const Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Text(
-                      'Unable to load ride history.',
-                    ),
-                  ),
-                );
-              }
-
-              final rides = snapshot.data ?? [];
-
-              if (rides.isEmpty) {
-                return Container(
-                  padding: const EdgeInsets.all(25),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: const Column(
+      body: loading
+          ? const Center(child: CircularProgressIndicator())
+          : rides.isEmpty
+              ? const Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.history,
-                        size: 65,
-                        color: brightBlue,
+                        size: 60,
+                        color: Colors.black26,
                       ),
-                      SizedBox(height: 14),
+                      SizedBox(height: 12),
                       Text(
-                        'No Trips Yet',
+                        'No ride history yet',
                         style: TextStyle(
-                          color: navy,
-                          fontSize: 20,
+                          fontSize: 17,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      SizedBox(height: 8),
-                      Text(
-                        'Your completed and cancelled trips '
-                        'will appear here.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.black54),
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        'የተጠናቀቁና የተሰረዙ ጉዞዎችዎ '
-                        'እዚህ ይታያሉ።',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.black54),
-                      ),
+                      Text('የጉዞ ታሪክዎ እዚህ ይታያል።'),
                     ],
                   ),
-                );
-              }
+                )
+              : RefreshIndicator(
+                  onRefresh: loadHistory,
+                  child: ListView.builder(
+                    padding: const EdgeInsets.all(14),
+                    itemCount: rides.length,
+                    itemBuilder: (context, index) =>
+                        rideCard(rides[index]),
+                  ),
+                ),
+    );
+  }
+}
+class CityGoReviewStore {
+  static const String storageKey = 'city_go_addis_reviews';
 
-              return Column(
-                children: rides.map((ride) {
-                  final status =
-                      ride['rideStatus']?.toString() ?? 'Unknown';
-                  final pickup =
-                      ride['pickup']?.toString() ?? 'Not specified';
-                  final destination =
-                      ride['destination']?.toString() ??
-                          'Not specified';
-                  final role =
-                      ride['role']?.toString() ?? '';
-                  final tripId =
-                      ride['tripId']?.toString() ?? '';
-                  final createdAt =
-                      ride['createdAt']?.toString() ?? '';
+  static Future<List<Map<String, dynamic>>> getReviews() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(storageKey);
 
-                  final fare =
-                      ride['fare']?.toString() ?? '0';
-                  final commission =
-                      ride['commission']?.toString() ?? '0';
-                  final driverReceives =
-                      ride['driverReceives']?.toString() ?? '0';
+    if (raw == null || raw.isEmpty) return [];
 
-                  DateTime? tripDate =
-                      DateTime.tryParse(createdAt);
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
 
-                  return Card(
-                    color: Colors.white,
-                    margin: const EdgeInsets.only(bottom: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.directions_car,
-                                color: brightBlue,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  status,
-                                  style: const TextStyle(
-                                    color: navy,
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                role,
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const Divider(height: 22),
-                          Text('Pickup: $pickup'),
-                          const SizedBox(height: 8),
-                          Text('Destination: $destination'),
-                          const SizedBox(height: 12),
-                          Text('Fare: $fare ETB'),
-                          Text('5% Commission: $commission ETB'),
-                          Text('Driver Receives: $driverReceives ETB'),
-                          if (tripDate != null) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              'Date: ${tripDate.toLocal()}',
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                          if (tripId.isNotEmpty) ...[
-                            const SizedBox(height: 5),
-                            Text(
-                              'Trip ID: $tripId',
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-              );
-            },
-          ),
+      return decoded
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
 
-          const SizedBox(height: 10),
+  static Future<void> saveReview(Map<String, dynamic> review) async {
+    final reviews = await getReviews();
 
-          const Card(
-            color: Colors.white,
-            child: ListTile(
-              leading: Icon(
-                Icons.info_outline,
-                color: brightBlue,
-              ),
-              title: Text('History Storage'),
-              subtitle: Text(
-                'Ride history is currently stored locally '
-                'on this device. Shared cloud history requires '
-                'backend integration.',
+    final tripId = review['tripId']?.toString() ?? '';
+    final reviewerRole = review['reviewerRole']?.toString() ?? '';
+
+    final alreadyReviewed = reviews.any(
+      (item) =>
+          item['tripId']?.toString() == tripId &&
+          item['reviewerRole']?.toString() == reviewerRole,
+    );
+
+    if (alreadyReviewed) {
+      throw Exception('A review has already been submitted for this trip.');
+    }
+
+    reviews.add(review);
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(storageKey, jsonEncode(reviews));
+  }
+}
+
+class CityGoReviewsPage extends StatefulWidget {
+  const CityGoReviewsPage({super.key});
+
+  @override
+  State<CityGoReviewsPage> createState() => _CityGoReviewsPageState();
+}
+
+class _CityGoReviewsPageState extends State<CityGoReviewsPage> {
+  List<Map<String, dynamic>> reviews = [];
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadReviews();
+  }
+
+  Future<void> loadReviews() async {
+    final data = await CityGoReviewStore.getReviews();
+
+    if (!mounted) return;
+
+    setState(() {
+      reviews = data;
+      loading = false;
+    });
+  }
+
+  Widget reviewCard(Map<String, dynamic> review) {
+    final driverRating = review['driverRating'] ?? 0;
+    final vehicleRating = review['vehicleRating'] ?? 0;
+    final comment = review['comment']?.toString() ?? '';
+    final driverComment =
+        review['driverComment']?.toString() ?? comment;
+    final vehicleComment =
+        review['vehicleComment']?.toString() ?? comment;
+
+    Widget ratingLine(String title, dynamic rating, String text) {
+      final value = (rating is num) ? rating.toInt() : 0;
+
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            Row(
+              children: List.generate(
+                5,
+                (index) => Icon(
+                  index < value ? Icons.star : Icons.star_border,
+                  color: gold,
+                  size: 20,
+                ),
               ),
             ),
-          ),
-        ],
+            if (text.isNotEmpty) Text(text),
+          ],
+        ),
+      );
+    }
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
       ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Trip: ${review['tripId'] ?? 'Local demo'}',
+              style: const TextStyle(
+                color: navy,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            ratingLine('Driver rating', driverRating, driverComment),
+            ratingLine('Vehicle rating', vehicleRating, vehicleComment),
+            const SizedBox(height: 8),
+            const Text(
+              'Submitted reviews cannot be edited in the app.',
+              style: TextStyle(
+                color: Colors.black54,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Ratings & Reviews'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: loading
+          ? const Center(child: CircularProgressIndicator())
+          : reviews.isEmpty
+              ? const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.star_border,
+                          size: 58,
+                          color: Colors.black26,
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'No reviews yet',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                          ),
+                        ),
+                        Text(
+                          'የአሽከርካሪና የተሽከርካሪ ግምገማዎች እዚህ ይታያሉ።',
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : RefreshIndicator(
+                  onRefresh: loadReviews,
+                  child: ListView(
+                    padding: const EdgeInsets.all(14),
+                    children: reviews.map(reviewCard).toList(),
+                  ),
+                ),
     );
   }
 }
 
-
- // ------------------------------------------------------------
- // CITY GO ADDIS — PASSENGER AND DRIVER REVIEWS
- // ------------------------------------------------------------
-
-class CityGoReviewStore {
-  static final List<Map<String, dynamic>> reviews = [];
-}
-
-class CityGoReviewsPage extends StatefulWidget {
-  final bool isDriver;
-
-  const CityGoReviewsPage({
-    super.key,
-    required this.isDriver,
-  });
+class CityGoMyReviewsPage extends StatefulWidget {
+  const CityGoMyReviewsPage({super.key});
 
   @override
-  State<CityGoReviewsPage> createState() =>
-      _CityGoReviewsPageState();
+  State<CityGoMyReviewsPage> createState() =>
+      _CityGoMyReviewsPageState();
 }
 
-class _CityGoReviewsPageState
-    extends State<CityGoReviewsPage> {
-  int rating = 5;
+class _CityGoMyReviewsPageState extends State<CityGoMyReviewsPage> {
+  int driverStars = 0;
+  int vehicleStars = 0;
 
-  final TextEditingController commentController =
-      TextEditingController();
+  final driverCommentController = TextEditingController();
+  final vehicleCommentController = TextEditingController();
+  final tripIdController = TextEditingController();
 
   bool submitted = false;
-
-  String get reviewer =>
-      widget.isDriver ? 'Driver' : 'Passenger';
-
-  String get reviewedPerson =>
-      widget.isDriver ? 'Passenger' : 'Driver';
+  String reviewerRole = 'passenger';
 
   @override
   void dispose() {
-    commentController.dispose();
+    driverCommentController.dispose();
+    vehicleCommentController.dispose();
+    tripIdController.dispose();
     super.dispose();
   }
 
-  void submitReview() {
-    final comment = commentController.text.trim();
+  Widget starSelector({
+    required String title,
+    required int value,
+    required ValueChanged<int> onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: navy,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: List.generate(
+            5,
+            (index) => IconButton(
+              onPressed: submitted
+                  ? null
+                  : () => onChanged(index + 1),
+              icon: Icon(
+                index < value ? Icons.star : Icons.star_border,
+                color: gold,
+                size: 30,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
-    if (comment.isEmpty) {
+  Future<void> submitReview() async {
+    if (tripIdController.text.trim().isEmpty ||
+        driverStars == 0 ||
+        vehicleStars == 0 ||
+        driverCommentController.text.trim().isEmpty ||
+        vehicleCommentController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Please write your feedback before submitting.',
+            'Please complete both ratings and written comments.',
           ),
         ),
       );
       return;
     }
 
-    setState(() {
-      CityGoReviewStore.reviews.add({
-        'reviewer': reviewer,
-        'reviewedPerson': reviewedPerson,
-        'rating': rating,
-        'comment': comment,
-        'date': DateTime.now().toIso8601String(),
+    try {
+      await CityGoReviewStore.saveReview({
+        'tripId': tripIdController.text.trim(),
+        'reviewerRole': reviewerRole,
+        'driverRating': driverStars,
+        'vehicleRating': vehicleStars,
+        'driverComment': driverCommentController.text.trim(),
+        'vehicleComment': vehicleCommentController.text.trim(),
+        'createdAt': DateTime.now().toIso8601String(),
       });
 
-      submitted = true;
-    });
-  }
+      if (!mounted) return;
 
-  Widget starSelector() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(5, (index) {
-        final star = index + 1;
+      setState(() => submitted = true);
 
-        return IconButton(
-          onPressed: () {
-            setState(() {
-              rating = star;
-            });
-          },
-          icon: Icon(
-            star <= rating ? Icons.star : Icons.star_border,
-            color: gold,
-            size: 38,
-          ),
-        );
-      }),
-    );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Thank you. Your review has been saved.'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: bg,
       appBar: AppBar(
-        title: const Text('Trip Review'),
-        automaticallyImplyLeading: false,
+        title: const Text('My Ratings & Reviews'),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         children: [
-          const Icon(
-            Icons.rate_review,
-            color: brightBlue,
-            size: 65,
-          ),
-
-          const SizedBox(height: 15),
-
-          Text(
-            submitted
-                ? 'Thank You!'
-                : 'Rate Your ${reviewedPerson}',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
+          const Text(
+            'A review is required after a completed trip.',
+            style: TextStyle(
               color: navy,
-              fontSize: 23,
               fontWeight: FontWeight.bold,
             ),
           ),
-
-          const SizedBox(height: 8),
-
-          Text(
-            submitted
-                ? 'Your feedback has been saved in this demo.'
-                : '$reviewer: Please review the $reviewedPerson after the trip.',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.black54,
-              fontSize: 15,
+          const SizedBox(height: 6),
+          const Text(
+            'Rate the driver and vehicle separately. Each participant '
+            'should submit one review per trip. A submitted review is '
+            'treated as final in this interface.',
+          ),
+          const SizedBox(height: 18),
+          TextField(
+            controller: tripIdController,
+            enabled: !submitted,
+            decoration: const InputDecoration(
+              labelText: 'Trip ID',
+              border: OutlineInputBorder(),
             ),
           ),
-
-          const SizedBox(height: 25),
-
-          if (!submitted) ...[
-            const Text(
-              'Your Star Rating',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: navy,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            value: reviewerRole,
+            decoration: const InputDecoration(
+              labelText: 'Your role',
+              border: OutlineInputBorder(),
             ),
-
-            starSelector(),
-
-            Text(
-              '$rating / 5 Stars',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: navy,
-                fontWeight: FontWeight.bold,
+            items: const [
+              DropdownMenuItem(
+                value: 'passenger',
+                child: Text('Passenger'),
               ),
-            ),
-
-            const SizedBox(height: 25),
-
-            const Text(
-              'Written Feedback',
-              style: TextStyle(
-                color: navy,
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
+              DropdownMenuItem(
+                value: 'driver',
+                child: Text('Driver'),
               ),
+            ],
+            onChanged: submitted
+                ? null
+                : (value) {
+                    if (value != null) {
+                      setState(() => reviewerRole = value);
+                    }
+                  },
+          ),
+          const SizedBox(height: 18),
+          starSelector(
+            title: 'Driver rating',
+            value: driverStars,
+            onChanged: (value) =>
+                setState(() => driverStars = value),
+          ),
+          TextField(
+            controller: driverCommentController,
+            enabled: !submitted,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'Write a comment about the driver',
+              border: OutlineInputBorder(),
             ),
-
-            const SizedBox(height: 10),
-
-            TextField(
-              controller: commentController,
-              maxLines: 5,
-              decoration: InputDecoration(
-                hintText: 'Write your experience here...',
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+          ),
+          const SizedBox(height: 18),
+          starSelector(
+            title: 'Vehicle rating',
+            value: vehicleStars,
+            onChanged: (value) =>
+                setState(() => vehicleStars = value),
+          ),
+          TextField(
+            controller: vehicleCommentController,
+            enabled: !submitted,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'Write a comment about the vehicle',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 20),
+          if (submitted)
+            const ListTile(
+              leading: Icon(Icons.lock, color: green),
+              title: Text('Review submitted'),
+              subtitle: Text(
+                'This local demo does not allow editing after submission.',
               ),
-            ),
-
-            const SizedBox(height: 20),
-
+            )
+          else
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: submitReview,
                 icon: const Icon(Icons.send),
-                label: const Text('Submit Review'),
+                label: const Text('Submit review'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: brightBlue,
+                  backgroundColor: navy,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(15),
                 ),
               ),
             ),
-          ],
-
-          if (submitted) ...[
-            const Icon(
-              Icons.check_circle,
-              color: green,
-              size: 55,
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text('Finish'),
-              ),
-            ),
-          ],
         ],
       ),
     );
   }
 }
 
-// ------------------------------------------------------------
-// CITY GO ADDIS — SAFETY PAGE
-// ------------------------------------------------------------
-
 class CityGoSafetyPage extends StatefulWidget {
   const CityGoSafetyPage({super.key});
 
   @override
-  State<CityGoSafetyPage> createState() =>
-      _CityGoSafetyPageState();
+  State<CityGoSafetyPage> createState() => _CityGoSafetyPageState();
 }
 
 class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
-  final TextEditingController reportController =
-      TextEditingController();
-
-  final List<String> reports = [];
+  final reportController = TextEditingController();
+  String reportType = 'Safety concern';
+  final List<Map<String, String>> reports = [];
 
   @override
   void dispose() {
@@ -4342,45 +3383,48 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
   }
 
   void submitReport() {
-    final message = reportController.text.trim();
-
-    if (message.isEmpty) {
+    if (reportController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('እባክዎ የችግሩን መግለጫ ያስገቡ።'),
+          content: Text('Please describe the issue first.'),
         ),
       );
       return;
     }
 
     setState(() {
-      reports.insert(0, message);
+      reports.insert(0, {
+        'type': reportType,
+        'description': reportController.text.trim(),
+        'date': DateTime.now().toString(),
+      });
       reportController.clear();
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('ሪፖርትዎ በዚህ ሙከራ ላይ ተመዝግቧል።'),
+        content: Text(
+          'Report saved on this device. Emergency services were not contacted.',
+        ),
       ),
     );
   }
 
-  Widget safetyTile({
-    required IconData icon,
-    required String title,
-    required String description,
-  }) {
+  Widget safetyCard(
+    IconData icon,
+    String title,
+    String description,
+  ) {
     return Card(
-      color: Colors.white,
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
-        leading: Icon(icon, color: brightBlue, size: 30),
+        leading: CircleAvatar(
+          backgroundColor: brightBlue.withOpacity(0.10),
+          child: Icon(icon, color: brightBlue),
+        ),
         title: Text(
           title,
-          style: const TextStyle(
-            color: navy,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: Text(description),
       ),
@@ -4390,7 +3434,6 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: bg,
       appBar: AppBar(
         title: const Text('Safety & Support'),
         backgroundColor: navy,
@@ -4399,188 +3442,180 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Icon(
-            Icons.shield_outlined,
-            color: brightBlue,
-            size: 65,
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            'Your Safety Matters',
-            textAlign: TextAlign.center,
-            style: TextStyle(
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
               color: navy,
-              fontSize: 23,
-              fontWeight: FontWeight.bold,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.shield_outlined,
+                  color: Colors.white,
+                  size: 38,
+                ),
+                SizedBox(height: 10),
+                Text(
+                  'Your safety matters',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'Use the safety guidance and report concerns '
+                  'related to your CITY GO ADDIS trip.',
+                  style: TextStyle(color: Colors.white70),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 20),
-
-          safetyTile(
-            icon: Icons.lock,
-            title: 'Phone Number Privacy',
-            description:
-                'Your real phone number must remain private. '
-                'Masked calling and messaging are planned '
-                'for accepted orders only.',
+          const SizedBox(height: 18),
+          safetyCard(
+            Icons.phone_locked,
+            'Contact privacy',
+            'Your phone number should remain private until a ride is accepted.',
           ),
-
-          safetyTile(
-            icon: Icons.location_on,
-            title: 'Location Privacy',
-            description:
-                'Pickup and trip location details should be '
-                'shared only according to the accepted trip rules.',
+          safetyCard(
+            Icons.location_on_outlined,
+            'Location privacy',
+            'Precise trip location should be shared only when the trip workflow allows it.',
           ),
-
-          safetyTile(
-            icon: Icons.notifications_active,
-            title: 'Trip Alerts',
-            description:
-                'Notifications for accepted, arrived, started '
-                'and completed trips are planned.',
+          safetyCard(
+            Icons.verified_user_outlined,
+            'Identity and driver checks',
+            'Identity and driving documents require proper verification before service access.',
           ),
-
-          safetyTile(
-            icon: Icons.report_problem,
-            title: 'Report a Safety Problem',
-            description:
-                'Send a report about a safety concern or '
-                'inappropriate behaviour.',
+          safetyCard(
+            Icons.warning_amber_rounded,
+            'SOS / Emergency report',
+            'The SOS report below is a local report log only. It does not call emergency services.',
           ),
-
           const SizedBox(height: 12),
-
           const Text(
-            'Safety Report',
+            'Submit a safety report',
             style: TextStyle(
-              color: navy,
-              fontSize: 18,
+              fontSize: 17,
               fontWeight: FontWeight.bold,
+              color: navy,
             ),
           ),
-
           const SizedBox(height: 10),
-
+          DropdownButtonFormField<String>(
+            value: reportType,
+            decoration: const InputDecoration(
+              labelText: 'Report category',
+              border: OutlineInputBorder(),
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'Safety concern',
+                child: Text('Safety concern'),
+              ),
+              DropdownMenuItem(
+                value: 'Driver conduct',
+                child: Text('Driver conduct'),
+              ),
+              DropdownMenuItem(
+                value: 'Vehicle condition',
+                child: Text('Vehicle condition'),
+              ),
+              DropdownMenuItem(
+                value: 'Payment issue',
+                child: Text('Payment issue'),
+              ),
+              DropdownMenuItem(
+                value: 'Other',
+                child: Text('Other'),
+              ),
+            ],
+            onChanged: (value) {
+              if (value != null) {
+                setState(() => reportType = value);
+              }
+            },
+          ),
+          const SizedBox(height: 10),
           TextField(
             controller: reportController,
             maxLines: 4,
-            decoration: InputDecoration(
-              hintText: 'Describe the problem...',
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
+            decoration: const InputDecoration(
+              hintText: 'Describe what happened...',
+              border: OutlineInputBorder(),
             ),
           ),
-
           const SizedBox(height: 12),
-
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: submitReport,
-              icon: const Icon(Icons.send),
-              label: const Text('Submit Safety Report'),
+              icon: const Icon(Icons.report_outlined),
+              label: const Text('Submit report'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: brightBlue,
+                backgroundColor: coral,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.all(15),
+                padding: const EdgeInsets.all(14),
               ),
             ),
           ),
-
-          const SizedBox(height: 22),
-
-          const Text(
-            'SOS Emergency',
-            style: TextStyle(
-              color: coral,
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
+          if (reports.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            const Text(
+              'Reports saved on this device',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: navy,
+              ),
             ),
-          ),
-
-          const SizedBox(height: 8),
-
-          const Text(
-            'The SOS section is currently a UI foundation. '
-            'It does not contact police, ambulance or emergency '
-            'services. Real emergency integration is pending.',
-            style: TextStyle(color: Colors.black87),
-          ),
-
-          const SizedBox(height: 20),
-
-          const Text(
-            'My Local Reports',
-            style: TextStyle(
-              color: navy,
-              fontWeight: FontWeight.bold,
-              fontSize: 17,
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          if (reports.isEmpty)
-            const Text('No reports submitted yet.')
-          else
+            const SizedBox(height: 8),
             ...reports.map(
               (report) => Card(
                 child: ListTile(
-                  leading: const Icon(
-                    Icons.description,
-                    color: brightBlue,
+                  title: Text(report['type'] ?? ''),
+                  subtitle: Text(report['description'] ?? ''),
+                  trailing: const Icon(
+                    Icons.save_outlined,
+                    color: green,
                   ),
-                  title: Text(report),
                 ),
               ),
             ),
+          ],
         ],
       ),
     );
   }
 }
-
-
-// ------------------------------------------------------------
-// CITY GO ADDIS — PROFILE PAGE
-// ------------------------------------------------------------
-
 class CityGoProfilePage extends StatefulWidget {
   const CityGoProfilePage({super.key});
 
   @override
-  State<CityGoProfilePage> createState() =>
-      _CityGoProfilePageState();
+  State<CityGoProfilePage> createState() => _CityGoProfilePageState();
 }
 
-class _CityGoProfilePageState
-    extends State<CityGoProfilePage> {
-  final TextEditingController nameController =
-      TextEditingController();
+class _CityGoProfilePageState extends State<CityGoProfilePage> {
+  static const String profileKey = 'city_go_addis_profile';
 
-  final TextEditingController phoneController =
-      TextEditingController();
+  final nameController = TextEditingController();
+  final phoneController = TextEditingController();
+  final emailController = TextEditingController();
+  final faydaController = TextEditingController();
+  final licenseController = TextEditingController();
 
-  final TextEditingController emailController =
-      TextEditingController();
+  String accountType = 'Passenger';
+  String language = 'English';
+  bool hasOwnVehicle = false;
+  bool profileLoading = true;
 
-  final TextEditingController faydaController =
-      TextEditingController();
-
-  final TextEditingController licenseController =
-      TextEditingController();
-
-  final TextEditingController vehicleController =
-      TextEditingController();
-
-  String selectedRole = 'Passenger';
-  String selectedLanguage = 'English';
-
-  bool profileSaved = false;
+  @override
+  void initState() {
+    super.initState();
+    loadProfile();
+  }
 
   @override
   void dispose() {
@@ -4589,740 +3624,314 @@ class _CityGoProfilePageState
     emailController.dispose();
     faydaController.dispose();
     licenseController.dispose();
-    vehicleController.dispose();
     super.dispose();
   }
 
-  void saveProfile() {
+  Future<void> loadProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    nameController.text = prefs.getString('profile_name') ?? '';
+    phoneController.text = prefs.getString('profile_phone') ?? '';
+    emailController.text = prefs.getString('profile_email') ?? '';
+    faydaController.text = prefs.getString('profile_fayda') ?? '';
+    licenseController.text = prefs.getString('profile_license') ?? '';
+
+    if (!mounted) return;
+
+    setState(() {
+      accountType =
+          prefs.getString('profile_account_type') ?? 'Passenger';
+      language = prefs.getString('profile_language') ?? 'English';
+      hasOwnVehicle = prefs.getBool('profile_own_vehicle') ?? false;
+      profileLoading = false;
+    });
+  }
+
+  Future<void> saveProfile() async {
     if (nameController.text.trim().isEmpty ||
-        phoneController.text.trim().isEmpty ||
-        emailController.text.trim().isEmpty) {
+        phoneController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Please enter your name, phone number and email.',
-          ),
+          content: Text('Name and phone number are required.'),
         ),
       );
       return;
     }
 
-    if (selectedRole == 'Driver' &&
+    if (accountType == 'Driver' &&
         licenseController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Driver licence information is required.',
-          ),
+          content: Text('A driver license is required for driver mode.'),
         ),
       );
       return;
     }
 
-    setState(() {
-      profileSaved = true;
-    });
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString('profile_name', nameController.text.trim());
+    await prefs.setString('profile_phone', phoneController.text.trim());
+    await prefs.setString('profile_email', emailController.text.trim());
+    await prefs.setString('profile_fayda', faydaController.text.trim());
+    await prefs.setString(
+      'profile_license',
+      licenseController.text.trim(),
+    );
+    await prefs.setString('profile_account_type', accountType);
+    await prefs.setString('profile_language', language);
+    await prefs.setBool('profile_own_vehicle', hasOwnVehicle);
+
+    if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
-          'Profile saved locally in this demo.',
+          'Profile saved on this device. Identity verification is not connected.',
         ),
       ),
     );
   }
 
-  Widget profileField({
-    required String label,
-    required String hint,
-    required TextEditingController controller,
+  Widget profileField(
+    String label,
+    TextEditingController controller, {
     TextInputType keyboardType = TextInputType.text,
+    bool required = false,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              color: navy,
-              fontWeight: FontWeight.bold,
-            ),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        decoration: InputDecoration(
+          labelText: required ? '$label *' : label,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
-          const SizedBox(height: 7),
-          TextField(
-            controller: controller,
-            keyboardType: keyboardType,
-            decoration: InputDecoration(
-              hintText: hint,
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
+    );
+  }
+
+  void openPage(Widget page) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => page),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    if (profileLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
     return Scaffold(
-      backgroundColor: bg,
       appBar: AppBar(
-        title: const Text('My Profile'),
+        title: const Text('My Profile / መገለጫዬ'),
         backgroundColor: navy,
         foregroundColor: Colors.white,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const CircleAvatar(
-            radius: 43,
-            backgroundColor: navy,
-            child: Icon(
-              Icons.person,
-              size: 48,
-              color: Colors.white,
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          const Text(
-            'CITY GO ADDIS Account',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: navy,
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: 22),
-
-          // MY REVIEWS
-          Card(
-            color: Colors.white,
-            child: ListTile(
-              leading: const Icon(
-                Icons.star,
-                color: gold,
-                size: 30,
-              ),
-              title: const Text(
-                'My Reviews',
-                style: TextStyle(
-                  color: navy,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              subtitle: const Text(
-                'View your ratings and comments',
-              ),
-              trailing: const Icon(
-                Icons.arrow_forward_ios,
-                color: navy,
-              ),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        const CityGoMyReviewsPage(),
-                  ),
-                );
-              },
-            ),
-          ),
-
-          const SizedBox(height: 22),
-
-          const Text(
-            'Account Type',
-            style: TextStyle(
-              color: navy,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          DropdownButtonFormField<String>(
-            value: selectedRole,
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            items: const [
-              DropdownMenuItem(
-                value: 'Passenger',
-                child: Text('Passenger / ተሳፋሪ'),
-              ),
-              DropdownMenuItem(
-                value: 'Driver',
-                child: Text('Driver / ሹፌር'),
-              ),
-            ],
-            onChanged: (value) {
-              if (value == null) return;
-
-              setState(() {
-                selectedRole = value;
-                profileSaved = false;
-              });
-            },
-          ),
-
-          const SizedBox(height: 20),
-
-          profileField(
-            label: 'Full Name',
-            hint: 'Enter your full name',
-            controller: nameController,
-          ),
-
-          profileField(
-            label: 'Phone Number',
-            hint: 'Enter your phone number',
-            controller: phoneController,
-            keyboardType: TextInputType.phone,
-          ),
-
-          profileField(
-            label: 'Email Address',
-            hint: 'Enter your email',
-            controller: emailController,
-            keyboardType: TextInputType.emailAddress,
-          ),
-
-          profileField(
-            label: 'Fayda ID',
-            hint: 'Fayda verification information',
-            controller: faydaController,
-          ),
-
-          if (selectedRole == 'Driver') ...[
-            const Divider(height: 25),
-
-            const Text(
-              'Driver Information',
-              style: TextStyle(
-                color: navy,
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            profileField(
-              label: 'Driver Licence Number',
-              hint: 'Enter your driving licence number',
-              controller: licenseController,
-            ),
-
-            profileField(
-              label: 'Vehicle Details (Optional)',
-              hint: 'Enter vehicle details if applicable',
-              controller: vehicleController,
-            ),
-
-            const Text(
-              'Driver licence information is required. '
-              'Vehicle details are optional unless required '
-              'for your vehicle or service.',
-              style: TextStyle(color: Colors.black54),
-            ),
-          ],
-
-          const Divider(height: 30),
-
-          const Text(
-            'App Language',
-            style: TextStyle(
-              color: navy,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          DropdownButtonFormField<String>(
-            value: selectedLanguage,
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            items: const [
-              DropdownMenuItem(
-                value: 'English',
-                child: Text('English'),
-              ),
-              DropdownMenuItem(
-                value: 'Amharic',
-                child: Text('አማርኛ'),
-              ),
-            ],
-            onChanged: (value) {
-              if (value == null) return;
-
-              setState(() {
-                selectedLanguage = value;
-              });
-            },
-          ),
-
-          const SizedBox(height: 22),
-
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: saveProfile,
-              icon: const Icon(Icons.save),
-              label: const Text('Save Profile'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: brightBlue,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.all(16),
-              ),
-            ),
-          ),
-
-          if (profileSaved)
-            const Padding(
-              padding: EdgeInsets.only(top: 14),
-              child: Text(
-                'Profile information saved in this demo.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: green,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-
-          const SizedBox(height: 20),
-
-          const Text(
-            'Privacy: Your phone number must not be shown '
-            'to the other party. Masked calling and messaging '
-            'after ride acceptance require backend integration.',
-            style: TextStyle(color: Colors.black54),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-  
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: bg,
-      appBar: AppBar(
-        title: const Text('My Profile'),
-        backgroundColor: navy,
-        foregroundColor: Colors.white,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const CircleAvatar(
-            radius: 43,
-            backgroundColor: navy,
-            child: Icon(
-              Icons.person,
-              size: 48,
-              color: Colors.white,
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          const Text(
-            'CITY GO ADDIS Account',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: navy,
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: 22),
-
-          const Text(
-            'Account Type',
-            style: TextStyle(
-              color: navy,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          DropdownButtonFormField<String>(
-            value: selectedRole,
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            items: const [
-              DropdownMenuItem(
-                value: 'Passenger',
-                child: Text('Passenger / ተሳፋሪ'),
-              ),
-              DropdownMenuItem(
-                value: 'Driver',
-                child: Text('Driver / ሹፌር'),
-              ),
-            ],
-            onChanged: (value) {
-              if (value == null) return;
-
-              setState(() {
-                selectedRole = value;
-                profileSaved = false;
-              });
-            },
-          ),
-
-          const SizedBox(height: 18),
-
-          Card(
-            color: Colors.white,
-            child: ListTile(
-              leading: const Icon(
-                Icons.star,
-                color: gold,
-                size: 30,
-              ),
-              title: const Text(
-                'My Reviews',
-                style: TextStyle(
-                  color: navy,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              subtitle: const Text(
-                'View your ratings and comments',
-              ),
-              trailing: const Icon(
-                Icons.arrow_forward_ios,
-              ),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        const CityGoMyReviewsPage(),
-                  ),
-                );
-              },
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          profileField(
-            label: 'Full Name',
-            hint: 'Enter your full name',
-            controller: nameController,
-          ),
-
-          profileField(
-            label: 'Phone Number',
-            hint: 'Enter your phone number',
-            controller: phoneController,
-            keyboardType: TextInputType.phone,
-          ),
-
-          profileField(
-            label: 'Email Address',
-            hint: 'Enter your email',
-            controller: emailController,
-            keyboardType: TextInputType.emailAddress,
-          ),
-
-          profileField(
-            label: 'Fayda ID',
-            hint: 'Fayda verification information',
-            controller: faydaController,
-          ),
-
-          if (selectedRole == 'Driver') ...[
-            const Divider(height: 25),
-
-            const Text(
-              'Driver Information',
-              style: TextStyle(
-                color: navy,
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            profileField(
-              label: 'Driver Licence Number',
-              hint: 'Enter your driving licence number',
-              controller: licenseController,
-            ),
-
-            profileField(
-              label: 'Vehicle Details (Optional)',
-              hint: 'Enter vehicle details if applicable',
-              controller: vehicleController,
-            ),
-
-            const Text(
-              'Driver licence information is required. '
-              'Vehicle details are optional unless required '
-              'for your vehicle or service.',
-              style: TextStyle(color: Colors.black54),
-            ),
-          ],
-
-          const Divider(height: 30),
-
-          const Text(
-            'App Language',
-            style: TextStyle(
-              color: navy,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          DropdownButtonFormField<String>(
-            value: selectedLanguage,
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            items: const [
-              DropdownMenuItem(
-                value: 'English',
-                child: Text('English'),
-              ),
-              DropdownMenuItem(
-                value: 'Amharic',
-                child: Text('አማርኛ'),
-              ),
-            ],
-            onChanged: (value) {
-              if (value == null) return;
-
-              setState(() {
-                selectedLanguage = value;
-              });
-            },
-          ),
-
-          const SizedBox(height: 22),
-
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: saveProfile,
-              icon: const Icon(Icons.save),
-              label: const Text('Save Profile'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: brightBlue,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.all(16),
-              ),
-            ),
-          ),
-
-          if (profileSaved)
-            const Padding(
-              padding: EdgeInsets.only(top: 14),
-              child: Text(
-                'Profile information saved in this demo.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: green,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-
-          const SizedBox(height: 20),
-
-          const Text(
-            'Privacy: Your phone number must not be shown '
-            'to the other party. Masked calling and messaging '
-            'after ride acceptance require backend integration.',
-            style: TextStyle(color: Colors.black54),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ------------------------------------------------------------
-// CITY GO ADDIS — MY REVIEWS PAGE
-// ------------------------------------------------------------
-
-class CityGoMyReviewsPage extends StatelessWidget {
-  const CityGoMyReviewsPage({super.key});
-
-  Widget reviewSection({
-    required IconData icon,
-    required String title,
-    required String description,
-  }) {
-    return Card(
-      color: Colors.white,
-      margin: const EdgeInsets.only(bottom: 14),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+          Center(
+            child: Column(
               children: [
-                Icon(
-                  icon,
-                  color: gold,
-                  size: 25,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      color: navy,
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
+                CircleAvatar(
+                  radius: 42,
+                  backgroundColor: navy.withOpacity(0.10),
+                  child: const Icon(
+                    Icons.person,
+                    size: 48,
+                    color: navy,
                   ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'CITY GO ADDIS',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                    color: navy,
+                  ),
+                ),
+                const Text(
+                  'Your city. Your journey.',
+                  style: TextStyle(color: Colors.black54),
                 ),
               ],
             ),
-
-            const SizedBox(height: 10),
-
-            Text(
-              description,
-              style: const TextStyle(
-                color: Colors.black54,
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            const Text(
-              'No submitted reviews are available yet.',
-              style: TextStyle(
-                color: navy,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: bg,
-
-      appBar: AppBar(
-        title: const Text('My Reviews'),
-        backgroundColor: navy,
-        foregroundColor: Colors.white,
-      ),
-
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+          ),
+          const SizedBox(height: 22),
           const Text(
-            'Your Ratings & Reviews',
+            'Personal information',
             style: TextStyle(
               color: navy,
-              fontSize: 22,
+              fontSize: 17,
               fontWeight: FontWeight.bold,
             ),
           ),
-
+          const SizedBox(height: 12),
+          profileField('Full name', nameController, required: true),
+          profileField(
+            'Phone number',
+            phoneController,
+            keyboardType: TextInputType.phone,
+            required: true,
+          ),
+          profileField(
+            'Email address',
+            emailController,
+            keyboardType: TextInputType.emailAddress,
+          ),
+          profileField('Fayda ID', faydaController),
           const SizedBox(height: 8),
-
           const Text(
-            'Your review history will appear here '
-            'after completed trips. Driver and vehicle '
-            'feedback are displayed separately.',
+            'Account type',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 6),
+          DropdownButtonFormField<String>(
+            value: accountType,
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'Passenger',
+                child: Text('Passenger'),
+              ),
+              DropdownMenuItem(
+                value: 'Driver',
+                child: Text('Driver'),
+              ),
+            ],
+            onChanged: (value) {
+              if (value != null) {
+                setState(() => accountType = value);
+              }
+            },
+          ),
+          if (accountType == 'Driver') ...[
+            const SizedBox(height: 14),
+            profileField(
+              'Driver license number',
+              licenseController,
+              required: true,
+            ),
+            const Text(
+              'Driver license verification must be completed before driver services are activated.',
+              style: TextStyle(
+                color: Colors.black54,
+                fontSize: 12,
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('I own the vehicle'),
+            subtitle: const Text(
+              'Vehicle information may be requested when applicable.',
+            ),
+            value: hasOwnVehicle,
+            onChanged: (value) {
+              setState(() => hasOwnVehicle = value);
+            },
+          ),
+          const Divider(height: 28),
+          const Text(
+            'Language / ቋንቋ',
             style: TextStyle(
-              color: Colors.black54,
+              color: navy,
+              fontWeight: FontWeight.bold,
+              fontSize: 17,
             ),
           ),
-
-          const SizedBox(height: 18),
-
-          // DRIVER REVIEW
-          reviewSection(
-            icon: Icons.person,
-            title: 'Driver Rating & Review',
-            description:
-                'Your 1–5 star rating and written '
-                'comment about the driver.',
-          ),
-
-          // VEHICLE REVIEW
-          reviewSection(
-            icon: Icons.directions_car,
-            title: 'Vehicle Rating & Review',
-            description:
-                'Your 1–5 star rating and written '
-                'comment about the vehicle, '
-                'when a vehicle review applies.',
-          ),
-
           const SizedBox(height: 8),
-
-          const Text(
-            'Review rules:\n'
-            '• A review is required after each completed trip.\n'
-            '• Both a 1–5 star rating and written comment are required.\n'
-            '• Each participant can review once per trip.\n'
-            '• Submitted reviews cannot be edited.\n'
-            '• Pending reviews must remain visible until submitted.',
-            style: TextStyle(
-              color: Colors.black54,
-              fontSize: 13,
-              height: 1.6,
+          DropdownButtonFormField<String>(
+            value: language,
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
             ),
+            items: const [
+              DropdownMenuItem(
+                value: 'English',
+                child: Text('English'),
+              ),
+              DropdownMenuItem(
+                value: 'Amharic',
+                child: Text('አማርኛ'),
+              ),
+            ],
+            onChanged: (value) {
+              if (value != null) {
+                setState(() => language = value);
+              }
+            },
           ),
-
           const SizedBox(height: 20),
-
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: saveProfile,
+              icon: const Icon(Icons.save),
+              label: const Text('Save profile'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: navy,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(15),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
           const Text(
-            'Note: Persistent review history and pending-review '
-            'reminders still require local storage or backend '
-            'integration. This page is currently the UI foundation.',
+            'More services',
+            style: TextStyle(
+              fontSize: 17,
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ListTile(
+            leading: const Icon(Icons.star, color: gold),
+            title: const Text('Ratings & Reviews'),
+            subtitle: const Text('View driver and vehicle reviews'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => openPage(const CityGoReviewsPage()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.rate_review, color: brightBlue),
+            title: const Text('Submit a review'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => openPage(const CityGoMyReviewsPage()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.directions_car, color: navy),
+            title: const Text('Intercity transport'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => openPage(const CityGoIntercityPage()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.notifications, color: coral),
+            title: const Text('Notifications'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => openPage(const CityGoNotificationCenter()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.language, color: green),
+            title: const Text('Language settings'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => openPage(const CityGoLanguagePage()),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'Security note: Fayda identity verification, email verification, '
+            'phone OTP, and driver license checks are not yet connected. '
+            'Do not treat this local profile as a verified account.',
             style: TextStyle(
               color: Colors.black54,
               fontSize: 12,
@@ -5333,9 +3942,6 @@ class CityGoMyReviewsPage extends StatelessWidget {
     );
   }
 }
-// ------------------------------------------------------------
-// CITY GO ADDIS — INTERCITY TRANSPORT
-// ------------------------------------------------------------
 
 class CityGoIntercityPage extends StatefulWidget {
   const CityGoIntercityPage({super.key});
@@ -5345,9 +3951,16 @@ class CityGoIntercityPage extends StatefulWidget {
       _CityGoIntercityPageState();
 }
 
-class _CityGoIntercityPageState
-    extends State<CityGoIntercityPage> {
-  final List<String> destinations = [
+class _CityGoIntercityPageState extends State<CityGoIntercityPage> {
+  final pickupController = TextEditingController();
+  final destinationController = TextEditingController();
+  final passengerController = TextEditingController(text: '1');
+  final notesController = TextEditingController();
+
+  DateTime travelDate = DateTime.now().add(const Duration(days: 1));
+  String vehicleType = 'Sedan';
+
+  static const List<String> destinations = [
     'Adama',
     'Hawassa',
     'Bahir Dar',
@@ -5358,140 +3971,57 @@ class _CityGoIntercityPageState
     'Harar',
     'Mekelle',
     'Jijiga',
-    'Other Destination',
+    'Other',
   ];
-
-  String? selectedDestination;
-  String selectedVehicle = 'Sedan';
-  DateTime? travelDate;
-
-  int passengers = 1;
-
-  final TextEditingController pickupController =
-      TextEditingController(text: 'Addis Ababa');
-
-  final TextEditingController otherDestinationController =
-      TextEditingController();
-
-  final TextEditingController noteController =
-      TextEditingController();
 
   @override
   void dispose() {
     pickupController.dispose();
-    otherDestinationController.dispose();
-    noteController.dispose();
+    destinationController.dispose();
+    passengerController.dispose();
+    notesController.dispose();
     super.dispose();
   }
 
   Future<void> chooseTravelDate() async {
-    final today = DateTime.now();
-
-    final selected = await showDatePicker(
+    final picked = await showDatePicker(
       context: context,
-      initialDate: travelDate ?? today,
-      firstDate: today,
-      lastDate: today.add(
-        const Duration(days: 365),
-      ),
+      initialDate: travelDate,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 180)),
     );
 
-    if (!mounted) return;
-
-    if (selected != null) {
-      setState(() {
-        travelDate = selected;
-      });
+    if (picked != null && mounted) {
+      setState(() => travelDate = picked);
     }
   }
 
-  void submitIntercityRequest() {
-    if (pickupController.text.trim().isEmpty) {
-      showMessage('እባክዎ የመነሻ ቦታ ያስገቡ።');
+  void submitRequest() {
+    if (pickupController.text.trim().isEmpty ||
+        destinationController.text.trim().isEmpty ||
+        passengerController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please complete the required trip details.'),
+        ),
+      );
       return;
     }
 
-    if (selectedDestination == null) {
-      showMessage('እባክዎ መድረሻ ይምረጡ።');
-      return;
-    }
-
-    if (travelDate == null) {
-      showMessage('እባክዎ የጉዞ ቀን ይምረጡ።');
-      return;
-    }
-
-    if (selectedDestination == 'Other Destination' &&
-        otherDestinationController.text.trim().isEmpty) {
-      showMessage('እባክዎ ሌላውን መድረሻ ይጻፉ።');
-      return;
-    }
-
-    final destination =
-        selectedDestination == 'Other Destination'
-            ? otherDestinationController.text.trim()
-            : selectedDestination!;
-
-    final notes = noteController.text.trim().isEmpty
-        ? 'None'
-        : noteController.text.trim();
-
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Intercity Request'),
-        content: Text(
-          'Pickup: ${pickupController.text.trim()}\n'
-          'Destination: $destination\n'
-          'Vehicle: $selectedVehicle\n'
-          'Passengers: $passengers\n'
-          'Travel date: ${travelDate!.day}/'
-          '${travelDate!.month}/${travelDate!.year}\n'
-          'Additional Information: $notes\n\n'
-          'This is a local demo request. '
-          'Driver matching and booking confirmation '
-          'require backend integration.',
+      builder: (context) => AlertDialog(
+        title: const Text('Intercity request'),
+        content: const Text(
+          'Your request is prepared in this local demo. '
+          'Driver matching and booking confirmation are not connected yet.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Close'),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
           ),
         ],
-      ),
-    );
-  }
-
-  void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
-  Widget sectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(
-        bottom: 8,
-        top: 16,
-      ),
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: navy,
-          fontSize: 17,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
-
-  InputDecoration fieldDecoration(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
       ),
     );
   }
@@ -5499,9 +4029,8 @@ class _CityGoIntercityPageState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: bg,
       appBar: AppBar(
-        title: const Text('Intercity Travel'),
+        title: const Text('Intercity Transport'),
         backgroundColor: navy,
         foregroundColor: Colors.white,
       ),
@@ -5520,72 +4049,68 @@ class _CityGoIntercityPageState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  Icons.directions_bus,
-                  color: gold,
-                  size: 42,
+                  Icons.route,
+                  color: Colors.white,
+                  size: 38,
                 ),
-                SizedBox(height: 12),
+                SizedBox(height: 10),
                 Text(
-                  'Travel Beyond Addis Ababa',
+                  'Travel beyond Addis Ababa',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 21,
+                    fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(height: 6),
                 Text(
-                  'Book a separate intercity journey '
-                  'with CITY GO ADDIS.',
-                  style: TextStyle(
-                    color: Colors.white,
-                  ),
+                  'Book a separate intercity journey.',
+                  style: TextStyle(color: Colors.white70),
                 ),
               ],
             ),
           ),
-
-          sectionTitle('Pickup Location'),
-
+          const SizedBox(height: 18),
           TextField(
             controller: pickupController,
-            decoration: fieldDecoration('Starting location'),
+            decoration: const InputDecoration(
+              labelText: 'Departure city / location',
+              border: OutlineInputBorder(),
+              prefixIcon: Icon(Icons.trip_origin),
+            ),
           ),
-
-          sectionTitle('Destination'),
-
+          const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-            value: selectedDestination,
-            isExpanded: true,
-            decoration: fieldDecoration('Choose destination'),
-            items: destinations.map((destination) {
-              return DropdownMenuItem<String>(
-                value: destination,
-                child: Text(destination),
-              );
-            }).toList(),
+            value: destinationController.text.isEmpty
+                ? null
+                : destinationController.text,
+            decoration: const InputDecoration(
+              labelText: 'Destination',
+              border: OutlineInputBorder(),
+              prefixIcon: Icon(Icons.location_on),
+            ),
+            items: destinations
+                .map(
+                  (place) => DropdownMenuItem(
+                    value: place,
+                    child: Text(place),
+                  ),
+                )
+                .toList(),
             onChanged: (value) {
-              setState(() {
-                selectedDestination = value;
-              });
+              if (value != null) {
+                setState(() {
+                  destinationController.text = value;
+                });
+              }
             },
           ),
-
-          if (selectedDestination == 'Other Destination') ...[
-            const SizedBox(height: 12),
-            TextField(
-              controller: otherDestinationController,
-              decoration: fieldDecoration(
-                'Enter your destination',
-              ),
-            ),
-          ],
-
-          sectionTitle('Vehicle Type'),
-
+          const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-            value: selectedVehicle,
-            decoration: fieldDecoration('Choose vehicle'),
+            value: vehicleType,
+            decoration: const InputDecoration(
+              labelText: 'Vehicle type',
+              border: OutlineInputBorder(),
+            ),
             items: const [
               DropdownMenuItem(
                 value: 'Sedan',
@@ -5600,6 +4125,10 @@ class _CityGoIntercityPageState
                 child: Text('4x4'),
               ),
               DropdownMenuItem(
+                value: 'Pickup',
+                child: Text('Pickup'),
+              ),
+              DropdownMenuItem(
                 value: 'Van',
                 child: Text('Van'),
               ),
@@ -5607,109 +4136,63 @@ class _CityGoIntercityPageState
                 value: 'Minibus',
                 child: Text('Minibus'),
               ),
-              DropdownMenuItem(
-                value: 'Bus',
-                child: Text('Bus'),
-              ),
             ],
             onChanged: (value) {
-              if (value == null) return;
-
-              setState(() {
-                selectedVehicle = value;
-              });
+              if (value != null) {
+                setState(() => vehicleType = value);
+              }
             },
           ),
-
-          sectionTitle('Number of Passengers'),
-
-          Row(
-            children: [
-              IconButton(
-                onPressed: passengers > 1
-                    ? () {
-                        setState(() {
-                          passengers--;
-                        });
-                      }
-                    : null,
-                icon: const Icon(
-                  Icons.remove_circle_outline,
-                ),
-              ),
-              Text(
-                '$passengers',
-                style: const TextStyle(
-                  color: navy,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              IconButton(
-                onPressed: passengers < 50
-                    ? () {
-                        setState(() {
-                          passengers++;
-                        });
-                      }
-                    : null,
-                icon: const Icon(
-                  Icons.add_circle_outline,
-                ),
-              ),
-            ],
-          ),
-
-          sectionTitle('Travel Date'),
-
-          OutlinedButton.icon(
-            onPressed: chooseTravelDate,
-            icon: const Icon(Icons.calendar_month),
-            label: Text(
-              travelDate == null
-                  ? 'Select Travel Date'
-                  : '${travelDate!.day}/'
-                      '${travelDate!.month}/'
-                      '${travelDate!.year}',
-            ),
-          ),
-
-          sectionTitle('Additional Information'),
-
+          const SizedBox(height: 12),
           TextField(
-            controller: noteController,
-            maxLines: 3,
-            decoration: fieldDecoration(
-              'Optional travel notes',
+            controller: passengerController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Number of passengers',
+              border: OutlineInputBorder(),
             ),
           ),
-
-          const SizedBox(height: 22),
-
+          const SizedBox(height: 12),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.calendar_month, color: navy),
+            title: const Text('Travel date'),
+            subtitle: Text(
+              '${travelDate.day}/${travelDate.month}/${travelDate.year}',
+            ),
+            trailing: const Icon(Icons.edit_calendar),
+            onTap: chooseTravelDate,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: notesController,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'Additional notes (optional)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: submitIntercityRequest,
+              onPressed: submitRequest,
               icon: const Icon(Icons.send),
-              label: const Text('Request Intercity Trip'),
+              label: const Text('Request intercity trip'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: brightBlue,
+                backgroundColor: navy,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(15),
               ),
             ),
           ),
-
-          const SizedBox(height: 16),
-
+          const SizedBox(height: 12),
           const Text(
-            'Note: This intercity form is separate from '
-            'the Addis Ababa local service area. '
-            'Real driver availability, prices, payment '
-            'and booking confirmation are not connected yet.',
+            'Intercity destinations are kept separate from the Addis Ababa '
+            'local service-area selector. This request is not yet sent to a live driver.',
             style: TextStyle(
               color: Colors.black54,
-              fontSize: 13,
+              fontSize: 12,
             ),
           ),
         ],
@@ -5717,12 +4200,6 @@ class _CityGoIntercityPageState
     );
   }
 }
-
-
-
-// ------------------------------------------------------------
-// CITY GO ADDIS — LOCAL NOTIFICATION CENTER FOUNDATION
-// ------------------------------------------------------------
 
 class CityGoNotificationCenter extends StatefulWidget {
   const CityGoNotificationCenter({super.key});
@@ -5737,71 +4214,72 @@ class _CityGoNotificationCenterState
   final List<Map<String, String>> notifications = [
     {
       'title': 'Welcome to CITY GO ADDIS',
-      'message': 'Your city, your ride, your choice.',
-      'type': 'welcome',
+      'message': 'Your city. Your journey.',
+      'date': 'Welcome',
+    },
+    {
+      'title': 'Safety reminder',
+      'message': 'Confirm trip details before starting your journey.',
+      'date': 'Reminder',
     },
   ];
 
-  void addDemoNotification(String title, String message) {
-    setState(() {
-      notifications.insert(0, {
-        'title': title,
-        'message': message,
-        'type': 'trip',
-      });
-    });
-  }
-
   void clearNotifications() {
-    setState(() {
-      notifications.clear();
-    });
+    setState(() => notifications.clear());
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: bg,
       appBar: AppBar(
         title: const Text('Notifications'),
         backgroundColor: navy,
         foregroundColor: Colors.white,
         actions: [
           IconButton(
-            onPressed: clearNotifications,
             tooltip: 'Clear notifications',
+            onPressed: notifications.isEmpty
+                ? null
+                : clearNotifications,
             icon: const Icon(Icons.delete_outline),
           ),
         ],
       ),
       body: notifications.isEmpty
           ? const Center(
-              child: Text('No notifications yet.'),
+              child: Text('No notifications'),
             )
           : ListView.builder(
               padding: const EdgeInsets.all(12),
               itemCount: notifications.length,
               itemBuilder: (context, index) {
-                final item = notifications[index];
+                final notification = notifications[index];
 
                 return Card(
-                  color: Colors.white,
                   child: ListTile(
                     leading: const CircleAvatar(
                       backgroundColor: bg,
                       child: Icon(
                         Icons.notifications_active,
-                        color: brightBlue,
+                        color: navy,
                       ),
                     ),
                     title: Text(
-                      item['title'] ?? '',
+                      notification['title'] ?? '',
                       style: const TextStyle(
-                        color: navy,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    subtitle: Text(item['message'] ?? ''),
+                    subtitle: Text(
+                      notification['message'] ?? '',
+                    ),
+                    trailing: Text(
+                      notification['date'] ?? '',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Colors.black45,
+                      ),
+                    ),
                   ),
                 );
               },
@@ -5809,10 +4287,6 @@ class _CityGoNotificationCenterState
     );
   }
 }
-
-// ------------------------------------------------------------
-// CITY GO ADDIS — APP LANGUAGE FOUNDATION
-// ------------------------------------------------------------
 
 class CityGoLanguage {
   static String currentLanguage = 'English';
@@ -5824,19 +4298,11 @@ class CityGoLanguage {
       'history': 'History',
       'safety': 'Safety',
       'profile': 'Profile',
-      'choose_service': 'Choose Your Service',
-      'machinery': 'Machinery',
-      'heavy_trucks': 'Heavy Trucks',
-      'light_vehicles': 'Light Vehicles',
-      'cargo': 'Cargo',
-      'pickup': 'Choose Pickup Location',
-      'destination': 'Choose Destination',
-      'call_city_go': 'Call CITY GO',
-      'passenger': 'Passenger',
-      'driver': 'Driver',
-      'notifications': 'Notifications',
-      'review': 'Trip Review',
-      'ethiopian_new_year': 'Happy Ethiopian New Year!',
+      'book_ride': 'Book a ride',
+      'pickup': 'Pickup location',
+      'destination': 'Destination',
+      'search': 'Search drivers',
+      'reviews': 'Ratings & Reviews',
     },
     'Amharic': {
       'home': 'መነሻ',
@@ -5844,19 +4310,11 @@ class CityGoLanguage {
       'history': 'ታሪክ',
       'safety': 'ደህንነት',
       'profile': 'መገለጫ',
-      'choose_service': 'አገልግሎት ይምረጡ',
-      'machinery': 'ማሽነሪ',
-      'heavy_trucks': 'ከባድ ትራኮች',
-      'light_vehicles': 'ቀላል ተሽከርካሪዎች',
-      'cargo': 'ካርጎ',
-      'pickup': 'የመነሻ ቦታ ይምረጡ',
-      'destination': 'የመድረሻ ቦታ ይምረጡ',
-      'call_city_go': 'ሲቲጎ መጥራት',
-      'passenger': 'ተሳፋሪ',
-      'driver': 'ሹፌር',
-      'notifications': 'ማሳወቂያዎች',
-      'review': 'የጉዞ ግምገማ',
-      'ethiopian_new_year': 'እንኳን አደረሳችሁ!',
+      'book_ride': 'ጉዞ ይጠይቁ',
+      'pickup': 'የመነሻ ቦታ',
+      'destination': 'መድረሻ',
+      'search': 'አሽከርካሪ ፈልግ',
+      'reviews': 'ደረጃና ግምገማ',
     },
   };
 
@@ -5865,18 +4323,7 @@ class CityGoLanguage {
         translations['English']?[key] ??
         key;
   }
-
-  static void changeLanguage(String language) {
-    if (translations.containsKey(language)) {
-      currentLanguage = language;
-    }
-  }
 }
-
-
-// ------------------------------------------------------------
-// CITY GO ADDIS — LANGUAGE SETTINGS PAGE
-// ------------------------------------------------------------
 
 class CityGoLanguagePage extends StatefulWidget {
   const CityGoLanguagePage({super.key});
@@ -5887,20 +4334,24 @@ class CityGoLanguagePage extends StatefulWidget {
 }
 
 class _CityGoLanguagePageState extends State<CityGoLanguagePage> {
-  String language = CityGoLanguage.currentLanguage;
+  String selectedLanguage = CityGoLanguage.currentLanguage;
 
-  void selectLanguage(String value) {
-    setState(() {
-      language = value;
-      CityGoLanguage.changeLanguage(value);
-    });
+  Future<void> saveLanguage(String language) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('profile_language', language);
+
+    CityGoLanguage.currentLanguage = language;
+
+    if (!mounted) return;
+
+    setState(() => selectedLanguage = language);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          value == 'Amharic'
-              ? 'ቋንቋው ወደ አማርኛ ተቀይሯል።'
-              : 'Language changed to English.',
+          language == 'Amharic'
+              ? 'የቋንቋ ምርጫዎ ተቀምጧል።'
+              : 'Language preference saved.',
         ),
       ),
     );
@@ -5909,100 +4360,89 @@ class _CityGoLanguagePageState extends State<CityGoLanguagePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: bg,
       appBar: AppBar(
         title: const Text('Language / ቋንቋ'),
         backgroundColor: navy,
         foregroundColor: Colors.white,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Icon(
-              Icons.language,
-              color: brightBlue,
-              size: 65,
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            'Choose your preferred language',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: navy,
             ),
-            const SizedBox(height: 20),
-            const Text(
-              'Choose Your Language',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: navy,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
+          ),
+          const SizedBox(height: 14),
+          RadioListTile<String>(
+            value: 'English',
+            groupValue: selectedLanguage,
+            title: const Text('English'),
+            subtitle: const Text('English interface'),
+            onChanged: (value) {
+              if (value != null) saveLanguage(value);
+            },
+          ),
+          RadioListTile<String>(
+            value: 'Amharic',
+            groupValue: selectedLanguage,
+            title: const Text('አማርኛ'),
+            subtitle: const Text('የአማርኛ ቋንቋ'),
+            onChanged: (value) {
+              if (value != null) saveLanguage(value);
+            },
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'This is the language-selection foundation. '
+            'All screens still need to be connected to the translation system '
+            'before the entire app changes language.',
+            style: TextStyle(
+              color: Colors.black54,
+              fontSize: 12,
             ),
-            const SizedBox(height: 25),
-            RadioListTile<String>(
-              value: 'English',
-              groupValue: language,
-              title: const Text('English'),
-              onChanged: (value) {
-                if (value != null) selectLanguage(value);
-              },
-            ),
-            RadioListTile<String>(
-              value: 'Amharic',
-              groupValue: language,
-              title: const Text('አማርኛ'),
-              onChanged: (value) {
-                if (value != null) selectLanguage(value);
-              },
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'The language selection foundation is ready. '
-              'Connecting every screen and saving the preference '
-              'between app launches requires further integration.',
-              style: TextStyle(color: Colors.black54),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-
-// ------------------------------------------------------------
-// CITY GO ADDIS — TRIP MESSAGE FOUNDATION
-// ------------------------------------------------------------
-
 class CityGoTripMessages {
-  static String accepted(bool amharic) {
-    return amharic
-        ? 'ጉዞዎ ተቀባይነት አግኝቷል።'
-        : 'Your trip has been accepted.';
-  }
+  static const Map<String, String> english = {
+    'requested': 'Your ride request has been submitted.',
+    'accepted': 'Your driver has accepted the ride.',
+    'arrived': 'Your driver has arrived at the pickup location.',
+    'started': 'Your trip has started. Travel safely.',
+    'completed': 'Your trip is completed. Thank you.',
+    'cancelled': 'Your trip has been cancelled.',
+    'fare_accepted': 'The fare has been accepted.',
+    'destination': 'You have arrived at your destination.',
+  };
 
-  static String driverArrived(bool amharic) {
-    return amharic
-        ? 'ሹፌሩ ደርሷል።'
-        : 'Your driver has arrived.';
-  }
+  static const Map<String, String> amharic = {
+    'requested': 'የጉዞ ጥያቄዎ ተልኳል።',
+    'accepted': 'አሽከርካሪዎ ጥያቄዎን ተቀብሏል።',
+    'arrived': 'አሽከርካሪዎ መነሻ ቦታው ደርሷል።',
+    'started': 'ጉዞዎ ተጀምሯል። መልካም ጉዞ።',
+    'completed': 'ጉዞዎ ተጠናቋል። እናመሰግናለን።',
+    'cancelled': 'ጉዞዎ ተሰርዟል።',
+    'fare_accepted': 'የጉዞ ክፍያው ተስማምቷል።',
+    'destination': 'ወደ መድረሻዎ ደርሰዋል።',
+  };
 
-  static String tripStarted(bool amharic) {
-    return amharic
-        ? 'ጉዞዎ ተጀምሯል።'
-        : 'Your trip has started.';
-  }
+  static String get(String key, {String language = 'English'}) {
+    if (language == 'Amharic') {
+      return amharic[key] ?? key;
+    }
 
-  static String tripCompleted(bool amharic) {
-    return amharic
-        ? 'ጉዞዎ ተጠናቋል።'
-        : 'Your trip has been completed.';
-  }
-
-  static String destinationReached(bool amharic) {
-    return amharic
-        ? 'መድረሻዎ ደርሰዋል።'
-        : 'You have reached your destination.';
+    return english[key] ?? key;
   }
 
   static String newYearGreeting() {
-    return 'እንኳን አደረሳችሁ!';
+    return 'እንኳን አደረሳችሁ';
   }
 }
