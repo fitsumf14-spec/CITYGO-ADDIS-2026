@@ -295,91 +295,132 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
   }
 
   // HOME HEADER - NO BACKGROUND PHOTO
-  Widget homeHero() {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 22),
-      decoration: BoxDecoration(
-        color: navy,
-        borderRadius: BorderRadius.circular(25),
-        boxShadow: [
-          BoxShadow(
-            color: navy.withValues(alpha: 0.18),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
-          ),
-        ],
+  
+
+Widget homeHero() {
+  return Container(
+    width: double.infinity,
+    height: 300,
+    margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      color: navy,
+      borderRadius: BorderRadius.circular(25),
+      border: Border.all(
+        color: gold,
+        width: 1.2,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      boxShadow: [
+        BoxShadow(
+          color: navy.withValues(alpha: 0.20),
+          blurRadius: 12,
+          offset: const Offset(0, 5),
+        ),
+      ],
+    ),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        // Addis Ababa city, yellow taxi and blue-striped minibus.
+        Image.asset(
+          'assets/images/city_go_home_hero.png',
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Container(
+              color: navy,
+              alignment: Alignment.center,
+              child: const Icon(
+                Icons.directions_car,
+                color: gold,
+                size: 65,
+              ),
+            );
+          },
+        ),
+
+        // Subtle overlay for better text visibility.
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                navy.withValues(alpha: 0.12),
+                Colors.transparent,
+                navy.withValues(alpha: 0.20),
+              ],
+            ),
+          ),
+        ),
+
+        // Premium CITY GO ADDIS header.
+        Positioned(
+          top: 12,
+          left: 12,
+          right: 12,
+          child: Row(
             children: [
               Container(
-                height: 49,
-                width: 49,
+                height: 43,
+                width: 43,
                 decoration: BoxDecoration(
                   color: gold,
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(13),
                 ),
                 child: const Icon(
                   Icons.directions_car,
                   color: navy,
-                  size: 30,
+                  size: 27,
                 ),
               ),
-              const SizedBox(width: 11),
+              const SizedBox(width: 9),
               const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'CITY GO',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1,
+                child: Text(
+                  'CITY GO ADDIS',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.8,
+                    shadows: [
+                      Shadow(
+                        color: navy,
+                        blurRadius: 5,
                       ),
-                    ),
-                    Text(
-                      'ADDIS',
-                      style: TextStyle(
-                        color: gold,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 2,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 9,
+                  horizontal: 10,
+                  vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white24),
+                  color: navy.withValues(alpha: 0.88),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: gold),
                 ),
                 child: const Text(
                   'አማርኛ | EN',
                   style: TextStyle(
                     color: Colors.white,
+                    fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    fontSize: 12,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 25),
-          Container(
+        ),
+
+        // Location badge.
+        Positioned(
+          left: 14,
+          bottom: 62,
+          child: Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: 12,
+              horizontal: 11,
               vertical: 7,
             ),
             decoration: BoxDecoration(
@@ -390,45 +431,58 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
               'ADDIS ABABA • ETHIOPIA',
               style: TextStyle(
                 color: navy,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1,
+                fontSize: 11,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.7,
               ),
             ),
           ),
-          const SizedBox(height: 15),
-          const Text(
-            'ሰላም! ወደ',
-            style: TextStyle(
-              color: gold,
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
+        ),
+
+        // Welcome message.
+        Positioned(
+          left: 15,
+          bottom: 12,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'ሰላም! ወደ CITY GO ADDIS',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w900,
+                  shadows: [
+                    Shadow(
+                      color: navy,
+                      blurRadius: 5,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 3),
+              const Text(
+                'Your city. Your journey.',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  fontStyle: FontStyle.italic,
+                  shadows: [
+                    Shadow(
+                      color: navy,
+                      blurRadius: 5,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 3),
-          const Text(
-            'CITY GO ADDIS',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 29,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.5,
-            ),
-          ),
-          const SizedBox(height: 5),
-          const Text(
-            'Your city. Your journey.',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
+}
 
   Widget homeServiceCard({
     required String title,
