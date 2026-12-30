@@ -1020,99 +1020,97 @@ Widget homeHero() {
   }
 
   Widget homePage() {
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: [
-        homeHero(),
-        const SizedBox(height: 16),
-        rideBookingCard(),
+  return ListView(
+    padding: EdgeInsets.zero,
+    children: [
+      homeHero(),
+      const SizedBox(height: 16),
 
-        const Padding(
-          padding: EdgeInsets.fromLTRB(14, 22, 14, 10),
-          child: Text(
-            'Choose Your Service',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: navy,
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ),
-
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.05,
-            children: [
-              homeServiceCard(
-                title: 'Ride',
-                subtitle: 'City Ride Service',
-                icon: Icons.directions_car,
-                color: navy,
-                onTap: () => openService('Ride'),
-              ),
-              homeServiceCard(
-                title: 'Minibus',
-                subtitle: 'Minibus Transport',
-                icon: Icons.airport_shuttle,
-                color: Colors.blue,
-                onTap: () => openService('Minibus'),
-              ),
-              homeServiceCard(
-                title: 'Shared Ride',
-                subtitle: 'Share Your Trip',
-                icon: Icons.groups,
-                color: Colors.green,
-                onTap: () => openService('Shared Ride'),
-              ),
-              homeServiceCard(
-                title: 'Light Vehicles',
-                subtitle: 'Vehicle Services',
-                icon: Icons.directions_car_filled,
-                color: Colors.blueGrey,
-                onTap: () => openService('Light Vehicles'),
-              ),
-              homeServiceCard(
-                title: 'Cargo',
-                subtitle: 'Cargo Transport',
-                icon: Icons.inventory_2,
-                color: Colors.deepOrange,
-                onTap: () => openService('Cargo'),
-              ),
-              homeServiceCard(
-                title: 'Machinery',
-                subtitle: 'Machinery Rental',
-                icon: Icons.agriculture,
-                color: Colors.blue,
-                onTap: () => openService('Machinery'),
-              ),
-            ],
-          ),
-        ),
-
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-          child: homeServiceCard(
-            title: 'Heavy Trucks',
-            subtitle: 'Heavy Truck Rental',
-            icon: Icons.local_shipping,
+      const Padding(
+        padding: EdgeInsets.fromLTRB(14, 22, 14, 10),
+        child: Text(
+          'Choose Your Service',
+          textAlign: TextAlign.center,
+          style: TextStyle(
             color: navy,
-            onTap: () => openService('Heavy Trucks'),
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
           ),
         ),
+      ),
 
-        moreServicesSection(),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: 1.05,
+          children: [
+            homeServiceCard(
+              title: 'Ride',
+              subtitle: 'City Ride Service',
+              icon: Icons.directions_car,
+              color: navy,
+              onTap: () => openService('Ride'),
+            ),
+            homeServiceCard(
+              title: 'Minibus',
+              subtitle: 'Minibus Transport',
+              icon: Icons.airport_shuttle,
+              color: Colors.blue,
+              onTap: () => openService('Minibus'),
+            ),
+            homeServiceCard(
+              title: 'Shared Ride',
+              subtitle: 'Share Your Trip',
+              icon: Icons.groups,
+              color: Colors.green,
+              onTap: () => openService('Shared Ride'),
+            ),
+            homeServiceCard(
+              title: 'Light Vehicles',
+              subtitle: 'Vehicle Services',
+              icon: Icons.directions_car_filled,
+              color: Colors.blueGrey,
+              onTap: () => openService('Light Vehicles'),
+            ),
+            homeServiceCard(
+              title: 'Cargo',
+              subtitle: 'Cargo Transport',
+              icon: Icons.inventory_2,
+              color: Colors.deepOrange,
+              onTap: () => openService('Cargo'),
+            ),
+            homeServiceCard(
+              title: 'Machinery',
+              subtitle: 'Machinery Rental',
+              icon: Icons.agriculture,
+              color: Colors.blue,
+              onTap: () => openService('Machinery'),
+            ),
+          ],
+        ),
+      ),
 
-        const SizedBox(height: 20),
-      ],
-    );
-  }
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+        child: homeServiceCard(
+          title: 'Heavy Trucks',
+          subtitle: 'Heavy Truck Rental',
+          icon: Icons.local_shipping,
+          color: navy,
+          onTap: () => openService('Heavy Trucks'),
+        ),
+      ),
+
+      moreServicesSection(),
+
+      const SizedBox(height: 20),
+    ],
+  );
 }
 
 
