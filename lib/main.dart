@@ -1113,3 +1113,890 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     );
   }
 }
+// ------------------------------------------------------------
+// CITY GO ADDIS — SERVICE CATEGORY PAGE
+// ------------------------------------------------------------
+
+class CityGoServiceCategoryPage extends StatelessWidget {
+  final String service;
+
+  const CityGoServiceCategoryPage({
+    super.key,
+    required this.service,
+  });
+
+  List<String> get serviceItems {
+    switch (service) {
+      case 'Machinery':
+        return [
+          'Excavator',
+          'Bulldozer',
+          'Wheel Loader',
+          'Grader',
+          'Backhoe Loader',
+          'Road Roller',
+          'Crane',
+          'Forklift',
+          'Tractor',
+          'Combine Harvester',
+          'Generator',
+          'Air Compressor',
+          'Concrete Pump',
+          'Water Tanker',
+          'Drilling Machine',
+        ];
+
+      case 'Heavy Trucks':
+        return [
+          'Tipper / Dump Truck',
+          'Flatbed',
+          'Trailer',
+          'Container Truck',
+          'Fuel Tanker',
+          'Concrete Mixer',
+          'Lowbed',
+          'Refrigerated Truck',
+        ];
+
+      case 'Light Vehicles':
+        return ['Sedan', 'SUV', '4x4', 'Pickup', 'Van', 'Minibus'];
+
+      case 'Cargo':
+        return ['Small Cargo', 'Large Cargo'];
+
+      case 'Minibus':
+        return [
+          'Minibus Transport',
+          'Private Minibus',
+          'Group Minibus',
+        ];
+
+      case 'Shared Ride':
+        return [
+          'Shared City Ride',
+          'Shared Long Distance Ride',
+        ];
+
+      case 'People Transport':
+        return [
+          'Group Transport',
+          'Staff Transport',
+          'Event Transport',
+        ];
+
+      default:
+        return ['City Ride', 'Advance Booking'];
+    }
+  }
+
+  IconData get serviceIcon {
+    switch (service) {
+      case 'Machinery':
+        return Icons.construction;
+      case 'Heavy Trucks':
+        return Icons.local_shipping;
+      case 'Light Vehicles':
+        return Icons.directions_car;
+      case 'Cargo':
+        return Icons.inventory_2;
+      case 'Minibus':
+        return Icons.directions_bus;
+      case 'Shared Ride':
+        return Icons.people;
+      case 'People Transport':
+        return Icons.groups;
+      default:
+        return Icons.directions_car;
+    }
+  }
+
+  String get serviceEnglishSubtitle {
+    switch (service) {
+      case 'Machinery':
+        return 'CITY GO ADDIS Machinery Rental Service';
+      case 'Heavy Trucks':
+        return 'CITY GO ADDIS Heavy Truck Rental Service';
+      default:
+        return 'CITY GO ADDIS $service Service';
+    }
+  }
+
+  String get serviceAmharicSubtitle {
+    switch (service) {
+      case 'Machinery':
+        return 'ማሽነሪ ኪራይ';
+      case 'Heavy Trucks':
+        return 'የከባድ መኪና ኪራይ';
+      case 'Light Vehicles':
+        return 'ቀላል ተሽከርካሪዎች';
+      case 'Cargo':
+        return 'የጭነት አገልግሎት';
+      case 'Minibus':
+        return 'የሚኒባስ አገልግሎት';
+      case 'Shared Ride':
+        return 'የጋራ ጉዞ';
+      case 'People Transport':
+        return 'የሰዎች መጓጓዣ';
+      default:
+        return 'የCITY GO ADDIS አገልግሎት';
+    }
+  }
+
+  String get selectionPrompt {
+    switch (service) {
+      case 'Machinery':
+        return 'የሚፈልጉትን የማሽን አይነት ይምረጡ፡';
+      case 'Heavy Trucks':
+        return 'የሚፈልጉትን የትራክ አይነት ይምረጡ፡';
+      default:
+        return 'የሚፈልጉትን አገልግሎት ይምረጡ፡';
+    }
+  }
+
+  String get serviceHeroImage {
+    switch (service) {
+      case 'Machinery':
+        return 'assets/images/excavator.jpg';
+      case 'Heavy Trucks':
+        return 'assets/images/tipper_truck.jpg';
+      case 'Light Vehicles':
+        return 'assets/images/sedan.jpg';
+      case 'Cargo':
+        return 'assets/images/large_cargo.jpg';
+      case 'Minibus':
+        return 'assets/images/minibus.jpg';
+      default:
+        return 'assets/images/addis_modern.png';
+    }
+  }
+
+  String serviceImagePath(String item) {
+    const images = <String, String>{
+      'Excavator': 'assets/images/excavator.jpg',
+      'Bulldozer': 'assets/images/bulldozer.jpg',
+      'Wheel Loader': 'assets/images/wheel_loader.jpg',
+      'Grader': 'assets/images/grader.jpg',
+      'Backhoe Loader': 'assets/images/backhoe_loader.jpg',
+      'Road Roller': 'assets/images/road_roller.jpg',
+      'Crane': 'assets/images/crane.jpg',
+      'Forklift': 'assets/images/forklift.jpg',
+      'Tractor': 'assets/images/tractor.jpg',
+      'Combine Harvester': 'assets/images/combine_harvester.jpg',
+      'Generator': 'assets/images/generator.jpg',
+      'Air Compressor': 'assets/images/air_compressor.jpg',
+      'Concrete Pump': 'assets/images/concrete_pump.jpg',
+      'Water Tanker': 'assets/images/water_tanker.jpg',
+      'Drilling Machine': 'assets/images/drilling_machine.jpg',
+      'Tipper / Dump Truck': 'assets/images/tipper_truck.jpg',
+      'Flatbed': 'assets/images/flatbed_truck.jpg',
+      'Trailer': 'assets/images/trailer_truck.jpg',
+      'Container Truck': 'assets/images/container_truck.jpg',
+      'Fuel Tanker': 'assets/images/fuel_tanker.jpg',
+      'Concrete Mixer': 'assets/images/concrete_mixer.jpg',
+      'Lowbed': 'assets/images/lowbed_truck.jpg',
+      'Refrigerated Truck': 'assets/images/refrigerated_truck.jpg',
+      'Sedan': 'assets/images/sedan.jpg',
+      'SUV': 'assets/images/suv.jpg',
+      '4x4': 'assets/images/4x4.jpg',
+      'Pickup': 'assets/images/pickup.jpg',
+      'Van': 'assets/images/van.jpg',
+      'Minibus': 'assets/images/minibus.jpg',
+      'Small Cargo': 'assets/images/small_cargo.jpg',
+      'Large Cargo': 'assets/images/large_cargo.jpg',
+    };
+
+    return images[item] ?? 'assets/images/addis_modern.png';
+  }
+
+  void openItem(BuildContext context, String item) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CityGoServiceItemPage(
+          service: service,
+          item: item,
+        ),
+      ),
+    );
+  }
+
+  Widget serviceHero() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: SizedBox(
+        height: 245,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              serviceHeroImage,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  color: navy,
+                  child: Icon(
+                    serviceIcon,
+                    color: gold,
+                    size: 85,
+                  ),
+                );
+              },
+            ),
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    navy.withValues(alpha: 0.96),
+                  ],
+                  stops: const [0.20, 1.0],
+                ),
+              ),
+            ),
+            Positioned(
+              left: 18,
+              right: 18,
+              bottom: 13,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    service,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 29,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    serviceEnglishSubtitle,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: gold,
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: Text(
+                      serviceAmharicSubtitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: navy,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget serviceItemCard(BuildContext context, String item) {
+    return Card(
+      color: Colors.white,
+      elevation: 1,
+      margin: const EdgeInsets.only(bottom: 9),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+        side: const BorderSide(
+          color: Color(0xFFDCE5F2),
+          width: 1.2,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(15),
+        onTap: () => openItem(context, item),
+        child: Padding(
+          padding: const EdgeInsets.all(9),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(11),
+                child: SizedBox(
+                  width: 105,
+                  height: 70,
+                  child: Image.asset(
+                    serviceImagePath(item),
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        color: const Color(0xFFEAF0FA),
+                        child: Icon(
+                          serviceIcon,
+                          color: navy,
+                          size: 34,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  item,
+                  style: const TextStyle(
+                    color: navy,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: gold,
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Book Now',
+                      style: TextStyle(
+                        color: navy,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    SizedBox(width: 4),
+                    Icon(
+                      Icons.arrow_forward,
+                      color: navy,
+                      size: 16,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: Text(
+          service,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(14),
+        children: [
+          serviceHero(),
+          const SizedBox(height: 18),
+          Text(
+            selectionPrompt,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: navy,
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 14),
+          ...serviceItems.map(
+            (item) => serviceItemCard(context, item),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: navy,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Text(
+              'CITY GO ADDIS • Your city. Your journey.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: gold,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — SERVICE ITEM / LISTING PAGE
+// ------------------------------------------------------------
+class CityGoServiceItemPage extends StatefulWidget {
+  final String service;
+  final String item;
+
+  const CityGoServiceItemPage({
+    super.key,
+    required this.service,
+    required this.item,
+  });
+
+  @override
+  State<CityGoServiceItemPage> createState() =>
+      _CityGoServiceItemPageState();
+}
+
+class _CityGoServiceItemPageState
+    extends State<CityGoServiceItemPage> {
+  final TextEditingController locationController =
+      TextEditingController();
+
+  final TextEditingController priceController =
+      TextEditingController();
+
+  final TextEditingController periodController =
+      TextEditingController();
+
+  final ImagePicker picker = ImagePicker();
+
+  final List<XFile> selectedPhotos = [];
+
+  XFile? selectedVideo;
+  VideoPlayerController? videoController;
+
+  bool operatorIncluded = false;
+  DateTime? selectedBookingDate;
+
+  bool get isMachineryOrHeavyTruck =>
+      widget.service == 'Machinery' ||
+      widget.service == 'Heavy Trucks';
+
+  @override
+  void dispose() {
+    locationController.dispose();
+    priceController.dispose();
+    periodController.dispose();
+    videoController?.dispose();
+    super.dispose();
+  }
+
+  Future<void> pickPhotos() async {
+    try {
+      final photos = await picker.pickMultiImage(
+        imageQuality: 85,
+      );
+
+      if (!mounted || photos.isEmpty) return;
+
+      setState(() {
+        selectedPhotos.addAll(photos);
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Photo selection failed: $e')),
+      );
+    }
+  }
+
+  Future<void> pickVideo() async {
+    try {
+      final video = await picker.pickVideo(
+        source: ImageSource.gallery,
+        maxDuration: const Duration(minutes: 1),
+      );
+
+      if (!mounted || video == null) return;
+
+      // The selected video is retained for upload.
+      // Video preview playback must use a web/mobile-compatible
+      // implementation before enabling playback on every platform.
+      setState(() {
+        selectedVideo = video;
+      });
+
+      showMessage('Video selected successfully.');
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Video selection failed: $e')),
+      );
+    }
+  }
+
+  Future<void> chooseRentalDate() async {
+    final now = DateTime.now();
+
+    final date = await showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 120)),
+    );
+
+    if (!mounted || date == null) return;
+
+    setState(() {
+      selectedBookingDate = date;
+    });
+  }
+
+  void removePhoto(int index) {
+    setState(() {
+      selectedPhotos.removeAt(index);
+    });
+  }
+
+  Future<void> submitListing() async {
+    final price = double.tryParse(
+      priceController.text.trim(),
+    );
+
+    if (selectedPhotos.isEmpty) {
+      showMessage('Please upload at least one photo.');
+      return;
+    }
+
+    if (isMachineryOrHeavyTruck && selectedVideo == null) {
+      showMessage('Please upload a video up to 1 minute.');
+      return;
+    }
+
+    if (locationController.text.trim().isEmpty ||
+        price == null ||
+        price <= 0 ||
+        periodController.text.trim().isEmpty) {
+      showMessage(
+        'Please complete location, price and rental period.',
+      );
+      return;
+    }
+
+    if (isMachineryOrHeavyTruck) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Listing fee'),
+          content: const Text(
+            'A listing fee of 1,000 ETB is required '
+            'for each machinery or heavy-truck advertisement. '
+            'This is separate from the 5% service commission. '
+            'Payment verification is not connected yet. '
+            'Your advertisement will not be published.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, true),
+              child: const Text('Continue'),
+            ),
+          ],
+        ),
+      );
+
+      if (!mounted || confirmed != true) return;
+
+      showMessage(
+        'Listing saved as a local draft only. '
+        'Payment verification is pending; not published.',
+      );
+      return;
+    }
+
+    showMessage(
+      'Listing is a local demo only. '
+      'Publishing backend is not connected.',
+    );
+  }
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Widget buildPhotoPreview() {
+    if (selectedPhotos.isEmpty) {
+      return const Text('No photos selected yet.');
+    }
+
+    return SizedBox(
+      height: 105,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: selectedPhotos.length,
+        itemBuilder: (context, index) {
+          return Padding(
+            padding: const EdgeInsets.only(right: 9),
+            child: Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: FutureBuilder<Uint8List>(
+                    future: selectedPhotos[index].readAsBytes(),
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
+                        return Image.memory(
+                          snapshot.data!,
+                          width: 110,
+                          height: 105,
+                          fit: BoxFit.cover,
+                        );
+                      }
+
+                      return Container(
+                        width: 110,
+                        height: 105,
+                        color: const Color(0xFFEAF0FA),
+                        child: const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Positioned(
+                  right: 3,
+                  top: 3,
+                  child: IconButton(
+                    onPressed: () => removePhoto(index),
+                    icon: const Icon(
+                      Icons.cancel,
+                      color: Colors.red,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget buildVideoPreview() {
+    if (selectedVideo == null) {
+      return const Text('No video selected yet.');
+    }
+
+    return Card(
+      child: ListTile(
+        leading: const Icon(
+          Icons.video_file,
+          color: navy,
+          size: 32,
+        ),
+        title: const Text('Video selected'),
+        subtitle: Text(selectedVideo!.name),
+        trailing: IconButton(
+          onPressed: () {
+            setState(() {
+              selectedVideo = null;
+            });
+          },
+          icon: const Icon(Icons.delete_outline),
+        ),
+      ),
+    );
+  }
+
+  Widget field({
+    required String label,
+    required TextEditingController controller,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 13),
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        decoration: InputDecoration(
+          labelText: label,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        title: Text(widget.item),
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(
+            widget.item,
+            style: const TextStyle(
+              color: navy,
+              fontSize: 23,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            widget.service,
+            style: const TextStyle(
+              color: brightBlue,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          const Text(
+            'Upload photos',
+            style: TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: pickPhotos,
+            icon: const Icon(Icons.photo_library),
+            label: const Text('Choose photos'),
+          ),
+          buildPhotoPreview(),
+
+          const SizedBox(height: 18),
+          const Text(
+            'Video (maximum 1 minute)',
+            style: TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          OutlinedButton.icon(
+            onPressed: pickVideo,
+            icon: const Icon(Icons.video_library),
+            label: const Text('Choose video'),
+          ),
+          buildVideoPreview(),
+
+          const SizedBox(height: 18),
+
+          // Exact owner location is collected privately.
+          // It must never be shown to renters.
+          field(
+            label: 'Private location for CITY GO ADDIS staff',
+            controller: locationController,
+          ),
+          field(
+            label: 'Price (ETB)',
+            controller: priceController,
+            keyboardType: const TextInputType.numberWithOptions(
+              decimal: true,
+            ),
+          ),
+          field(
+            label: 'Rental period',
+            controller: periodController,
+          ),
+
+          if (widget.service == 'Machinery')
+            SwitchListTile(
+              value: operatorIncluded,
+              onChanged: (value) {
+                setState(() {
+                  operatorIncluded = value;
+                });
+              },
+              title: const Text('Operator included'),
+              activeColor: brightBlue,
+            ),
+
+          const SizedBox(height: 12),
+          ElevatedButton.icon(
+            onPressed: submitListing,
+            icon: const Icon(Icons.publish),
+            label: const Text('Post / Publish listing'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: navy,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 15),
+            ),
+          ),
+
+          const Divider(height: 32),
+
+          const Text(
+            'Booking request',
+            style: TextStyle(
+              color: navy,
+              fontSize: 19,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: chooseRentalDate,
+            icon: const Icon(Icons.calendar_month),
+            label: Text(
+              selectedBookingDate == null
+                  ? 'Choose booking date'
+                  : '${selectedBookingDate!.day}/'
+                      '${selectedBookingDate!.month}/'
+                      '${selectedBookingDate!.year}',
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              showMessage(
+                'Booking is a local demo. '
+                'Provider matching and payment are not connected. '
+                'CITY GO ADDIS staff must arrange the inspection.',
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: gold,
+              foregroundColor: navy,
+            ),
+            child: const Text('Request Booking'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — RIDE PAGE
+// ------------------------------------------------------------
