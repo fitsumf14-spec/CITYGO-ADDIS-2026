@@ -52,10 +52,18 @@ class CityGoFirebase {
       throw Exception('User is not signed in');
     }
 
+    if (pickup.trim().isEmpty || destination.trim().isEmpty) {
+      throw Exception('Pickup and destination are required');
+    }
+
+    if (fare <= 0) {
+      throw Exception('Fare must be greater than zero');
+    }
+
     final ride = await db.collection('rides').add({
       'passengerUid': user.uid,
-      'pickup': pickup,
-      'destination': destination,
+      'pickup': pickup.trim(),
+      'destination': destination.trim(),
       'fare': fare,
       'commission': fare * 0.05,
       'driverReceives': fare * 0.95,
@@ -81,10 +89,30 @@ class CityGoFirebase {
       throw Exception('Driver is not signed in');
     }
 
-    await db.collection('rides').doc(rideId).update({
-      'driverUid': user.uid,
-      'status': 'accepted',
-      'acceptedAt': FieldValue.serverTimestamp(),
+    if (rideId.trim().isEmpty) {
+      throw Exception('Ride ID is required');
+    }
+
+    final rideRef = db.collection('rides').doc(rideId);
+
+    await db.runTransaction((transaction) async {
+      final snapshot = await transaction.get(rideRef);
+
+      if (!snapshot.exists) {
+        throw Exception('Ride not found');
+      }
+
+      final data = snapshot.data();
+
+      if (data == null || data['status'] != 'requested') {
+        throw Exception('This ride is no longer available');
+      }
+
+      transaction.update(rideRef, {
+        'driverUid': user.uid,
+        'status': 'accepted',
+        'acceptedAt': FieldValue.serverTimestamp(),
+      });
     });
   }
 }
@@ -1086,6 +1114,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     );
   }
 }
+
 
 // ------------------------------------------------------------
 // CITY GO ADDIS — SERVICE CATEGORY PAGE
