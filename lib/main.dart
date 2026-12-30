@@ -1084,6 +1084,13 @@ Widget homeHero() {
               color: Colors.deepOrange,
               onTap: () => openService('Cargo'),
             ),
+                        homeServiceCard(
+              title: 'Cargo',
+              subtitle: 'Cargo Transport',
+              icon: Icons.inventory_2,
+              color: Colors.deepOrange,
+              onTap: () => openService('Cargo'),
+            ),
             homeServiceCard(
               title: 'Machinery',
               subtitle: 'Machinery Rental',
@@ -1113,6 +1120,8 @@ Widget homeHero() {
   );
 }
 
+// የ CityGoHomeEntryState መዝጊያ
+}
 
 // ------------------------------------------------------------
 // CITY GO ADDIS — SERVICE CATEGORY PAGE
