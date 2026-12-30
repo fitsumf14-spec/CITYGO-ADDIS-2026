@@ -325,7 +325,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     );
   }
 
-  // HOME HEADER - CITY GO ADDIS PREMIUM DESIGN
+  // HOME HEADER - ADDIS ABABA MODERN CITY DESIGN
 Widget homeHero() {
   return Container(
     width: double.infinity,
@@ -335,7 +335,10 @@ Widget homeHero() {
     decoration: BoxDecoration(
       color: navy,
       borderRadius: BorderRadius.circular(25),
-      border: Border.all(color: gold, width: 1.2),
+      border: Border.all(
+        color: gold,
+        width: 1.2,
+      ),
       boxShadow: [
         BoxShadow(
           color: navy.withValues(alpha: 0.20),
@@ -347,6 +350,7 @@ Widget homeHero() {
     child: Stack(
       fit: StackFit.expand,
       children: [
+        // Addis Ababa skyline with yellow taxi and blue-striped minibus.
         Image.asset(
           'assets/images/addis_modern.png',
           fit: BoxFit.cover,
@@ -363,20 +367,22 @@ Widget homeHero() {
           },
         ),
 
+        // Premium dark overlay for text visibility.
         Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                navy.withValues(alpha: 0.15),
-                Colors.transparent,
                 navy.withValues(alpha: 0.45),
+                Colors.transparent,
+                navy.withValues(alpha: 0.65),
               ],
             ),
           ),
         ),
 
+        // CITY GO ADDIS BRAND HEADER.
         Positioned(
           top: 12,
           left: 12,
@@ -406,31 +412,30 @@ Widget homeHero() {
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.8,
                     shadows: [
-                      Shadow(color: navy, blurRadius: 5),
+                      Shadow(
+                        color: navy,
+                        blurRadius: 5,
+                      ),
                     ],
                   ),
                 ),
               ),
-              InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: () => openPage(const CityGoLanguagePage()),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: navy.withValues(alpha: 0.88),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: gold),
-                  ),
-                  child: const Text(
-                    'አማርኛ | EN',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: navy.withValues(alpha: 0.90),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: gold),
+                ),
+                child: const Text(
+                  'አማርኛ | EN',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
@@ -438,6 +443,7 @@ Widget homeHero() {
           ),
         ),
 
+        // ADDIS ABABA LOCATION BADGE.
         Positioned(
           left: 14,
           bottom: 62,
@@ -462,6 +468,7 @@ Widget homeHero() {
           ),
         ),
 
+        // WELCOME MESSAGE.
         Positioned(
           left: 15,
           bottom: 12,
@@ -475,7 +482,10 @@ Widget homeHero() {
                   fontSize: 19,
                   fontWeight: FontWeight.w900,
                   shadows: [
-                    Shadow(color: navy, blurRadius: 5),
+                    Shadow(
+                      color: navy,
+                      blurRadius: 5,
+                    ),
                   ],
                 ),
               ),
@@ -488,7 +498,10 @@ Widget homeHero() {
                   fontWeight: FontWeight.w700,
                   fontStyle: FontStyle.italic,
                   shadows: [
-                    Shadow(color: navy, blurRadius: 5),
+                    Shadow(
+                      color: navy,
+                      blurRadius: 5,
+                    ),
                   ],
                 ),
               ),
