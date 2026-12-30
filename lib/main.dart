@@ -1277,7 +1277,7 @@ class CityGoServiceCategoryPage extends StatelessWidget {
     const images = <String, String>{
       'Excavator': 'assets/images/excavator.jpg',
       'Bulldozer': 'assets/images/bulldozer.jpg',
-      'Wheel Loader': 'assets/images/Wheel Loader.jpg',
+      'Wheel Loader': 'assets/images/wheel_loader.jpg',
       'Grader': 'assets/images/grader.jpg',
       'Backhoe Loader': 'assets/images/backhoe_loader.jpg',
       'Road Roller': 'assets/images/road_roller.jpg',
@@ -1517,7 +1517,6 @@ class CityGoServiceCategoryPage extends StatelessWidget {
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-
       body: ListView(
         padding: const EdgeInsets.all(14),
         children: [
@@ -1596,7 +1595,6 @@ class _CityGoServiceItemPageState
   VideoPlayerController? videoController;
 
   bool operatorIncluded = false;
-  bool isBooking = false;
   DateTime? selectedBookingDate;
 
   bool get isMachineryOrHeavyTruck =>
@@ -1640,34 +1638,14 @@ class _CityGoServiceItemPageState
 
       if (!mounted || video == null) return;
 
-      final controller = VideoPlayerController.file(
-        File(video.path),
-      );
-
-      await controller.initialize();
-
-      if (!mounted) {
-        await controller.dispose();
-        return;
-      }
-
-      if (controller.value.duration >
-          const Duration(minutes: 1)) {
-        await controller.dispose();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Video must be 1 minute or less.'),
-          ),
-        );
-        return;
-      }
-
-      await videoController?.dispose();
-
+      // The selected video is retained for upload.
+      // Video preview playback must use a web/mobile-compatible
+      // implementation before enabling playback on every platform.
       setState(() {
         selectedVideo = video;
-        videoController = controller;
       });
+
+      showMessage('Video selected successfully.');
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1789,11 +1767,27 @@ class _CityGoServiceItemPageState
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(10),
-                  child: Image.file(
-                    File(selectedPhotos[index].path),
-                    width: 110,
-                    height: 105,
-                    fit: BoxFit.cover,
+                  child: FutureBuilder<Uint8List>(
+                    future: selectedPhotos[index].readAsBytes(),
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
+                        return Image.memory(
+                          snapshot.data!,
+                          width: 110,
+                          height: 105,
+                          fit: BoxFit.cover,
+                        );
+                      }
+
+                      return Container(
+                        width: 110,
+                        height: 105,
+                        color: const Color(0xFFEAF0FA),
+                        child: const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                      );
+                    },
                   ),
                 ),
                 Positioned(
@@ -1816,34 +1810,28 @@ class _CityGoServiceItemPageState
   }
 
   Widget buildVideoPreview() {
-    if (videoController == null ||
-        !videoController!.value.isInitialized) {
+    if (selectedVideo == null) {
       return const Text('No video selected yet.');
     }
 
-    return Column(
-      children: [
-        AspectRatio(
-          aspectRatio: videoController!.value.aspectRatio,
-          child: VideoPlayer(videoController!),
+    return Card(
+      child: ListTile(
+        leading: const Icon(
+          Icons.video_file,
+          color: navy,
+          size: 32,
         ),
-        IconButton(
+        title: const Text('Video selected'),
+        subtitle: Text(selectedVideo!.name),
+        trailing: IconButton(
           onPressed: () {
             setState(() {
-              if (videoController!.value.isPlaying) {
-                videoController!.pause();
-              } else {
-                videoController!.play();
-              }
+              selectedVideo = null;
             });
           },
-          icon: Icon(
-            videoController!.value.isPlaying
-                ? Icons.pause
-                : Icons.play_arrow,
-          ),
+          icon: const Icon(Icons.delete_outline),
         ),
-      ],
+      ),
     );
   }
 
@@ -1928,8 +1916,11 @@ class _CityGoServiceItemPageState
           buildVideoPreview(),
 
           const SizedBox(height: 18),
+
+          // Exact owner location is collected privately.
+          // It must never be shown to renters.
           field(
-            label: 'Location',
+            label: 'Private location for CITY GO ADDIS staff',
             controller: locationController,
           ),
           field(
@@ -1994,7 +1985,8 @@ class _CityGoServiceItemPageState
             onPressed: () {
               showMessage(
                 'Booking is a local demo. '
-                'Provider matching and payment are not connected.',
+                'Provider matching and payment are not connected. '
+                'CITY GO ADDIS staff must arrange the inspection.',
               );
             },
             style: ElevatedButton.styleFrom(
@@ -2144,8 +2136,7 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     saved.add(review);
     await prefs.setStringList(savedReviewsKey, saved);
 
-    final pending =
-        prefs.getStringList(pendingReviewsKey) ?? [];
+    final pending = prefs.getStringList(pendingReviewsKey) ?? [];
 
     pending.removeWhere((entry) {
       try {
@@ -2175,6 +2166,7 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
 
     await showDialog<void>(
       context: context,
+      barrierDismissible: false,
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
@@ -2215,13 +2207,10 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
                 ),
               ),
               actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Cancel'),
-                ),
                 ElevatedButton(
                   onPressed: () async {
                     await savePendingReview();
+
                     if (dialogContext.mounted) {
                       Navigator.pop(dialogContext);
                     }
@@ -2238,6 +2227,7 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
 
   Future<void> updateRideStatus(String status) async {
     if (currentRideId == null) {
+      if (!mounted) return;
       setState(() {
         rideStatus = status;
       });
@@ -2339,8 +2329,14 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
             ),
             const SizedBox(height: 8),
             Text('Fare: ${fare.toStringAsFixed(2)} ETB'),
-            Text('5% service commission: ${commission.toStringAsFixed(2)} ETB'),
-            Text('Driver receives: ${driverReceives.toStringAsFixed(2)} ETB'),
+            Text(
+              '5% service commission: '
+              '${commission.toStringAsFixed(2)} ETB',
+            ),
+            Text(
+              'Driver receives: '
+              '${driverReceives.toStringAsFixed(2)} ETB',
+            ),
           ],
         ),
       ),
@@ -2490,12 +2486,12 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
         children: [
           SegmentedButton<bool>(
             segments: const [
-              ButtonSegment(
+              ButtonSegment<bool>(
                 value: false,
                 label: Text('Passenger'),
                 icon: Icon(Icons.person),
               ),
-              ButtonSegment(
+              ButtonSegment<bool>(
                 value: true,
                 label: Text('Driver'),
                 icon: Icon(Icons.drive_eta),
@@ -2530,11 +2526,17 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     );
   }
 }
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — ETHIOPIAN CALENDAR
+// ------------------------------------------------------------
+
 class CityGoCalendarPage extends StatefulWidget {
   const CityGoCalendarPage({super.key});
 
   @override
-  State<CityGoCalendarPage> createState() => _CityGoCalendarPageState();
+  State<CityGoCalendarPage> createState() =>
+      _CityGoCalendarPageState();
 }
 
 class _CityGoCalendarPageState extends State<CityGoCalendarPage> {
@@ -2575,7 +2577,8 @@ class _CityGoCalendarPageState extends State<CityGoCalendarPage> {
   int get ethiopianMonth {
     final date = selectedDate;
     final newYear = DateTime(date.year, 9, 11);
-    final adjustedYear = date.isBefore(newYear) ? date.year - 1 : date.year;
+    final adjustedYear =
+        date.isBefore(newYear) ? date.year - 1 : date.year;
     final start = DateTime(adjustedYear, 9, 11);
     final days = date.difference(start).inDays;
     return (days ~/ 30) + 1;
@@ -2584,7 +2587,8 @@ class _CityGoCalendarPageState extends State<CityGoCalendarPage> {
   int get ethiopianDay {
     final date = selectedDate;
     final newYear = DateTime(date.year, 9, 11);
-    final adjustedYear = date.isBefore(newYear) ? date.year - 1 : date.year;
+    final adjustedYear =
+        date.isBefore(newYear) ? date.year - 1 : date.year;
     final start = DateTime(adjustedYear, 9, 11);
     return (date.difference(start).inDays % 30) + 1;
   }
@@ -2595,6 +2599,7 @@ class _CityGoCalendarPageState extends State<CityGoCalendarPage> {
     final nextNewYear = now.isAfter(thisYearNewYear)
         ? DateTime(now.year + 1, 9, 11)
         : thisYearNewYear;
+
     return nextNewYear.difference(now).inDays <= 30;
   }
 
@@ -2696,7 +2701,7 @@ class _CityGoCalendarPageState extends State<CityGoCalendarPage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  '$monthName ${ethiopianDay} / $ethiopianYear',
+                  '$monthName $ethiopianDay / $ethiopianYear',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 25,
@@ -2705,7 +2710,8 @@ class _CityGoCalendarPageState extends State<CityGoCalendarPage> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}  •  Gregorian',
+                  '${selectedDate.day}/${selectedDate.month}/'
+                  '${selectedDate.year}  •  Gregorian',
                   style: const TextStyle(color: Colors.white70),
                 ),
                 const SizedBox(height: 14),
@@ -2743,7 +2749,8 @@ class _CityGoCalendarPageState extends State<CityGoCalendarPage> {
             icon: Icons.event,
             title: 'ፋሲካ / ትንሣኤ',
             subtitle:
-                'ተንቀሳቃሽ የኦርቶዶክስ በዓል፤ ትክክለኛው ቀን በዓመታዊ የበዓላት ስሌት ይወሰናል።',
+                'ተንቀሳቃሽ የኦርቶዶክስ በዓል፤ '
+                'ትክክለኛው ቀን በዓመታዊ የበዓላት ስሌት ይወሰናል።',
             color: teal,
           ),
           calendarInfoCard(
@@ -2770,6 +2777,10 @@ class _CityGoCalendarPageState extends State<CityGoCalendarPage> {
   }
 }
 
+// ------------------------------------------------------------
+// CITY GO ADDIS — RIDE HISTORY STORE
+// ------------------------------------------------------------
+
 class CityGoRideHistoryStore {
   static const String storageKey = 'city_go_addis_ride_history';
 
@@ -2792,7 +2803,9 @@ class CityGoRideHistoryStore {
     }
   }
 
-  static Future<void> addRide(Map<String, dynamic> ride) async {
+  static Future<void> addRide(
+    Map<String, dynamic> ride,
+  ) async {
     final history = await getHistory();
     history.insert(0, ride);
 
@@ -2806,11 +2819,16 @@ class CityGoRideHistoryStore {
   }
 }
 
+// ------------------------------------------------------------
+// CITY GO ADDIS — RIDE HISTORY PAGE
+// ------------------------------------------------------------
+
 class CityGoHistoryPage extends StatefulWidget {
   const CityGoHistoryPage({super.key});
 
   @override
-  State<CityGoHistoryPage> createState() => _CityGoHistoryPageState();
+  State<CityGoHistoryPage> createState() =>
+      _CityGoHistoryPageState();
 }
 
 class _CityGoHistoryPageState extends State<CityGoHistoryPage> {
@@ -2975,6 +2993,11 @@ class _CityGoHistoryPageState extends State<CityGoHistoryPage> {
     );
   }
 }
+
+// ------------------------------------------------------------
+// CITY GO ADDIS — REVIEW STORE
+// ------------------------------------------------------------
+
 class CityGoReviewStore {
   static const String storageKey = 'city_go_addis_reviews';
 
@@ -2997,11 +3020,18 @@ class CityGoReviewStore {
     }
   }
 
-  static Future<void> saveReview(Map<String, dynamic> review) async {
+  static Future<void> saveReview(
+    Map<String, dynamic> review,
+  ) async {
     final reviews = await getReviews();
 
     final tripId = review['tripId']?.toString() ?? '';
-    final reviewerRole = review['reviewerRole']?.toString() ?? '';
+    final reviewerRole =
+        review['reviewerRole']?.toString() ?? '';
+
+    if (tripId.isEmpty || reviewerRole.isEmpty) {
+      throw Exception('Trip ID and reviewer role are required.');
+    }
 
     final alreadyReviewed = reviews.any(
       (item) =>
@@ -3010,7 +3040,9 @@ class CityGoReviewStore {
     );
 
     if (alreadyReviewed) {
-      throw Exception('A review has already been submitted for this trip.');
+      throw Exception(
+        'A review has already been submitted for this trip.',
+      );
     }
 
     reviews.add(review);
@@ -3020,11 +3052,16 @@ class CityGoReviewStore {
   }
 }
 
+// ------------------------------------------------------------
+// CITY GO ADDIS — REVIEWS PAGE
+// ------------------------------------------------------------
+
 class CityGoReviewsPage extends StatefulWidget {
   const CityGoReviewsPage({super.key});
 
   @override
-  State<CityGoReviewsPage> createState() => _CityGoReviewsPageState();
+  State<CityGoReviewsPage> createState() =>
+      _CityGoReviewsPageState();
 }
 
 class _CityGoReviewsPageState extends State<CityGoReviewsPage> {
@@ -3057,8 +3094,12 @@ class _CityGoReviewsPageState extends State<CityGoReviewsPage> {
     final vehicleComment =
         review['vehicleComment']?.toString() ?? comment;
 
-    Widget ratingLine(String title, dynamic rating, String text) {
-      final value = (rating is num) ? rating.toInt() : 0;
+    Widget ratingLine(
+      String title,
+      dynamic rating,
+      String text,
+    ) {
+      final value = rating is num ? rating.toInt() : 0;
 
       return Padding(
         padding: const EdgeInsets.only(top: 8),
@@ -3102,8 +3143,16 @@ class _CityGoReviewsPageState extends State<CityGoReviewsPage> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            ratingLine('Driver rating', driverRating, driverComment),
-            ratingLine('Vehicle rating', vehicleRating, vehicleComment),
+            ratingLine(
+              'Driver rating',
+              driverRating,
+              driverComment,
+            ),
+            ratingLine(
+              'Vehicle rating',
+              vehicleRating,
+              vehicleComment,
+            ),
             const SizedBox(height: 8),
             const Text(
               'Submitted reviews cannot be edited in the app.',
@@ -3167,6 +3216,10 @@ class _CityGoReviewsPageState extends State<CityGoReviewsPage> {
   }
 }
 
+// ------------------------------------------------------------
+// CITY GO ADDIS — MY REVIEWS PAGE
+// ------------------------------------------------------------
+
 class CityGoMyReviewsPage extends StatefulWidget {
   const CityGoMyReviewsPage({super.key});
 
@@ -3175,7 +3228,8 @@ class CityGoMyReviewsPage extends StatefulWidget {
       _CityGoMyReviewsPageState();
 }
 
-class _CityGoMyReviewsPageState extends State<CityGoMyReviewsPage> {
+class _CityGoMyReviewsPageState
+    extends State<CityGoMyReviewsPage> {
   int driverStars = 0;
   int vehicleStars = 0;
 
@@ -3228,6 +3282,7 @@ class _CityGoMyReviewsPageState extends State<CityGoMyReviewsPage> {
       ],
     );
   }
+}
 
   Future<void> submitReview() async {
     if (tripIdController.text.trim().isEmpty ||
