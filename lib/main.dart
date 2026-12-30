@@ -3270,7 +3270,9 @@ class _CityGoMyReviewsPageState
                   ? null
                   : () => onChanged(index + 1),
               icon: Icon(
-                index < value ? Icons.star : Icons.star_border,
+                index < value
+                    ? Icons.star
+                    : Icons.star_border,
                 color: gold,
                 size: 30,
               ),
@@ -3280,7 +3282,7 @@ class _CityGoMyReviewsPageState
       ],
     );
   }
-}
+
   Future<void> submitReview() async {
     if (submitted) return;
 
@@ -3305,8 +3307,10 @@ class _CityGoMyReviewsPageState
         'reviewerRole': reviewerRole,
         'driverRating': driverStars,
         'vehicleRating': vehicleStars,
-        'driverComment': driverCommentController.text.trim(),
-        'vehicleComment': vehicleCommentController.text.trim(),
+        'driverComment':
+            driverCommentController.text.trim(),
+        'vehicleComment':
+            vehicleCommentController.text.trim(),
         'createdAt': DateTime.now().toIso8601String(),
       });
 
@@ -3318,7 +3322,9 @@ class _CityGoMyReviewsPageState
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Thank you. Your review has been saved.'),
+          content: Text(
+            'Thank you. Your review has been saved.',
+          ),
         ),
       );
     } catch (error) {
@@ -3326,7 +3332,9 @@ class _CityGoMyReviewsPageState
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not save review: $error'),
+          content: Text(
+            'Could not save review: $error',
+          ),
         ),
       );
     }
@@ -3357,7 +3365,6 @@ class _CityGoMyReviewsPageState
             'treated as final in this interface.',
           ),
           const SizedBox(height: 18),
-
           TextField(
             controller: tripIdController,
             enabled: !submitted,
@@ -3366,9 +3373,7 @@ class _CityGoMyReviewsPageState
               border: OutlineInputBorder(),
             ),
           ),
-
           const SizedBox(height: 12),
-
           DropdownButtonFormField<String>(
             value: reviewerRole,
             decoration: const InputDecoration(
@@ -3395,21 +3400,16 @@ class _CityGoMyReviewsPageState
                     }
                   },
           ),
-
           const SizedBox(height: 18),
-
           starSelector(
             title: 'Driver rating',
             value: driverStars,
             onChanged: (value) {
-              if (!submitted) {
-                setState(() {
-                  driverStars = value;
-                });
-              }
+              setState(() {
+                driverStars = value;
+              });
             },
           ),
-
           TextField(
             controller: driverCommentController,
             enabled: !submitted,
@@ -3419,21 +3419,16 @@ class _CityGoMyReviewsPageState
               border: OutlineInputBorder(),
             ),
           ),
-
           const SizedBox(height: 18),
-
           starSelector(
             title: 'Vehicle rating',
             value: vehicleStars,
             onChanged: (value) {
-              if (!submitted) {
-                setState(() {
-                  vehicleStars = value;
-                });
-              }
+              setState(() {
+                vehicleStars = value;
+              });
             },
           ),
-
           TextField(
             controller: vehicleCommentController,
             enabled: !submitted,
@@ -3443,9 +3438,7 @@ class _CityGoMyReviewsPageState
               border: OutlineInputBorder(),
             ),
           ),
-
           const SizedBox(height: 20),
-
           if (submitted)
             const ListTile(
               leading: Icon(
