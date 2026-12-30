@@ -3283,8 +3283,9 @@ class _CityGoMyReviewsPageState
     );
   }
 }
-
   Future<void> submitReview() async {
+    if (submitted) return;
+
     if (tripIdController.text.trim().isEmpty ||
         driverStars == 0 ||
         vehicleStars == 0 ||
@@ -3313,7 +3314,9 @@ class _CityGoMyReviewsPageState
 
       if (!mounted) return;
 
-      setState(() => submitted = true);
+      setState(() {
+        submitted = true;
+      });
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -3324,7 +3327,9 @@ class _CityGoMyReviewsPageState
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
+        SnackBar(
+          content: Text('Could not save review: $error'),
+        ),
       );
     }
   }
@@ -3354,6 +3359,7 @@ class _CityGoMyReviewsPageState
             'treated as final in this interface.',
           ),
           const SizedBox(height: 18),
+
           TextField(
             controller: tripIdController,
             enabled: !submitted,
@@ -3362,7 +3368,9 @@ class _CityGoMyReviewsPageState
               border: OutlineInputBorder(),
             ),
           ),
+
           const SizedBox(height: 12),
+
           DropdownButtonFormField<String>(
             value: reviewerRole,
             decoration: const InputDecoration(
@@ -3383,17 +3391,27 @@ class _CityGoMyReviewsPageState
                 ? null
                 : (value) {
                     if (value != null) {
-                      setState(() => reviewerRole = value);
+                      setState(() {
+                        reviewerRole = value;
+                      });
                     }
                   },
           ),
+
           const SizedBox(height: 18),
+
           starSelector(
             title: 'Driver rating',
             value: driverStars,
-            onChanged: (value) =>
-                setState(() => driverStars = value),
+            onChanged: (value) {
+              if (!submitted) {
+                setState(() {
+                  driverStars = value;
+                });
+              }
+            },
           ),
+
           TextField(
             controller: driverCommentController,
             enabled: !submitted,
@@ -3403,13 +3421,21 @@ class _CityGoMyReviewsPageState
               border: OutlineInputBorder(),
             ),
           ),
+
           const SizedBox(height: 18),
+
           starSelector(
             title: 'Vehicle rating',
             value: vehicleStars,
-            onChanged: (value) =>
-                setState(() => vehicleStars = value),
+            onChanged: (value) {
+              if (!submitted) {
+                setState(() {
+                  vehicleStars = value;
+                });
+              }
+            },
           ),
+
           TextField(
             controller: vehicleCommentController,
             enabled: !submitted,
@@ -3419,10 +3445,15 @@ class _CityGoMyReviewsPageState
               border: OutlineInputBorder(),
             ),
           ),
+
           const SizedBox(height: 20),
+
           if (submitted)
             const ListTile(
-              leading: Icon(Icons.lock, color: green),
+              leading: Icon(
+                Icons.lock,
+                color: green,
+              ),
               title: Text('Review submitted'),
               subtitle: Text(
                 'This local demo does not allow editing after submission.',
@@ -3452,13 +3483,28 @@ class CityGoSafetyPage extends StatefulWidget {
   const CityGoSafetyPage({super.key});
 
   @override
-  State<CityGoSafetyPage> createState() => _CityGoSafetyPageState();
+  State<CityGoSafetyPage> createState() =>
+      _CityGoSafetyPageState();
 }
 
 class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
+  static const String reportsStorageKey =
+      'city_go_addis_safety_reports';
+
   final reportController = TextEditingController();
+
   String reportType = 'Safety concern';
+
   final List<Map<String, String>> reports = [];
+
+  bool reportsLoading = true;
+  bool reportSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    loadReports();
+  }
 
   @override
   void dispose() {
@@ -3466,7 +3512,46 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
     super.dispose();
   }
 
-  void submitReport() {
+  Future<void> loadReports() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final raw = prefs.getString(reportsStorageKey);
+
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+
+        if (decoded is List) {
+          reports
+            ..clear()
+            ..addAll(
+              decoded
+                  .whereType<Map>()
+                  .map(
+                    (item) => item.map(
+                      (key, value) => MapEntry(
+                        key.toString(),
+                        value.toString(),
+                      ),
+                    ),
+                  ),
+            );
+        }
+      }
+    } catch (error) {
+      debugPrint('Safety reports loading error: $error');
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      reportsLoading = false;
+    });
+  }
+
+  Future<void> submitReport() async {
+    if (reportSaving) return;
+
     if (reportController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -3477,21 +3562,63 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
     }
 
     setState(() {
-      reports.insert(0, {
-        'type': reportType,
-        'description': reportController.text.trim(),
-        'date': DateTime.now().toString(),
-      });
-      reportController.clear();
+      reportSaving = true;
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Report saved on this device. Emergency services were not contacted.',
+    final newReport = <String, String>{
+      'type': reportType,
+      'description': reportController.text.trim(),
+      'date': DateTime.now().toIso8601String(),
+      'status': 'Submitted locally',
+    };
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final updatedReports = [
+        newReport,
+        ...reports,
+      ];
+
+      final encoded = jsonEncode(updatedReports);
+
+      final saved = await prefs.setString(
+        reportsStorageKey,
+        encoded,
+      );
+
+      if (!mounted) return;
+
+      if (!saved) {
+        throw Exception('The report could not be saved.');
+      }
+
+      setState(() {
+        reports.insert(0, newReport);
+        reportController.clear();
+        reportSaving = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Report saved on this device. Emergency services were not contacted.',
+          ),
         ),
-      ),
-    );
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        reportSaving = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not save report: $error'),
+        ),
+      );
+    }
   }
 
   Widget safetyCard(
@@ -3504,11 +3631,16 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: brightBlue.withOpacity(0.10),
-          child: Icon(icon, color: brightBlue),
+          child: Icon(
+            icon,
+            color: brightBlue,
+          ),
         ),
         title: Text(
           title,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
         ),
         subtitle: Text(description),
       ),
@@ -3553,33 +3685,42 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
                 Text(
                   'Use the safety guidance and report concerns '
                   'related to your CITY GO ADDIS trip.',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(
+                    color: Colors.white70,
+                  ),
                 ),
               ],
             ),
           ),
+
           const SizedBox(height: 18),
+
           safetyCard(
             Icons.phone_locked,
             'Contact privacy',
             'Your phone number should remain private until a ride is accepted.',
           ),
+
           safetyCard(
             Icons.location_on_outlined,
             'Location privacy',
             'Precise trip location should be shared only when the trip workflow allows it.',
           ),
+
           safetyCard(
             Icons.verified_user_outlined,
             'Identity and driver checks',
             'Identity and driving documents require proper verification before service access.',
           ),
+
           safetyCard(
             Icons.warning_amber_rounded,
             'SOS / Emergency report',
             'The SOS report below is a local report log only. It does not call emergency services.',
           ),
+
           const SizedBox(height: 12),
+
           const Text(
             'Submit a safety report',
             style: TextStyle(
@@ -3588,7 +3729,9 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
               color: navy,
             ),
           ),
+
           const SizedBox(height: 10),
+
           DropdownButtonFormField<String>(
             value: reportType,
             decoration: const InputDecoration(
@@ -3617,28 +3760,48 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
                 child: Text('Other'),
               ),
             ],
-            onChanged: (value) {
-              if (value != null) {
-                setState(() => reportType = value);
-              }
-            },
+            onChanged: reportSaving
+                ? null
+                : (value) {
+                    if (value != null) {
+                      setState(() {
+                        reportType = value;
+                      });
+                    }
+                  },
           ),
+
           const SizedBox(height: 10),
+
           TextField(
             controller: reportController,
+            enabled: !reportSaving,
             maxLines: 4,
             decoration: const InputDecoration(
               hintText: 'Describe what happened...',
               border: OutlineInputBorder(),
             ),
           ),
+
           const SizedBox(height: 12),
+
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: submitReport,
-              icon: const Icon(Icons.report_outlined),
-              label: const Text('Submit report'),
+              onPressed: reportSaving ? null : submitReport,
+              icon: reportSaving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.report_outlined),
+              label: Text(
+                reportSaving ? 'Saving report...' : 'Submit report',
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: coral,
                 foregroundColor: Colors.white,
@@ -3646,8 +3809,17 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
               ),
             ),
           ),
-          if (reports.isNotEmpty) ...[
+
+          if (reportsLoading)
+            const Padding(
+              padding: EdgeInsets.all(18),
+              child: Center(
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (reports.isNotEmpty) ...[
             const SizedBox(height: 20),
+
             const Text(
               'Reports saved on this device',
               style: TextStyle(
@@ -3655,16 +3827,22 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
                 color: navy,
               ),
             ),
+
             const SizedBox(height: 8),
+
             ...reports.map(
               (report) => Card(
                 child: ListTile(
-                  title: Text(report['type'] ?? ''),
-                  subtitle: Text(report['description'] ?? ''),
-                  trailing: const Icon(
+                  leading: const Icon(
                     Icons.save_outlined,
                     color: green,
                   ),
+                  title: Text(report['type'] ?? ''),
+                  subtitle: Text(
+                    '${report['description'] ?? ''}\n'
+                    '${report['date'] ?? ''}',
+                  ),
+                  isThreeLine: true,
                 ),
               ),
             ),
@@ -3674,11 +3852,13 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
     );
   }
 }
+
 class CityGoProfilePage extends StatefulWidget {
   const CityGoProfilePage({super.key});
 
   @override
-  State<CityGoProfilePage> createState() => _CityGoProfilePageState();
+  State<CityGoProfilePage> createState() =>
+      _CityGoProfilePageState();
 }
 
 class _CityGoProfilePageState extends State<CityGoProfilePage> {
@@ -3692,8 +3872,10 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
 
   String accountType = 'Passenger';
   String language = 'English';
+
   bool hasOwnVehicle = false;
   bool profileLoading = true;
+  bool profileSaving = false;
 
   @override
   void initState() {
@@ -3712,26 +3894,58 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   }
 
   Future<void> loadProfile() async {
-    final prefs = await SharedPreferences.getInstance();
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-    nameController.text = prefs.getString('profile_name') ?? '';
-    phoneController.text = prefs.getString('profile_phone') ?? '';
-    emailController.text = prefs.getString('profile_email') ?? '';
-    faydaController.text = prefs.getString('profile_fayda') ?? '';
-    licenseController.text = prefs.getString('profile_license') ?? '';
+      if (!mounted) return;
 
-    if (!mounted) return;
+      nameController.text =
+          prefs.getString('profile_name') ?? '';
 
-    setState(() {
-      accountType =
-          prefs.getString('profile_account_type') ?? 'Passenger';
-      language = prefs.getString('profile_language') ?? 'English';
-      hasOwnVehicle = prefs.getBool('profile_own_vehicle') ?? false;
-      profileLoading = false;
-    });
+      phoneController.text =
+          prefs.getString('profile_phone') ?? '';
+
+      emailController.text =
+          prefs.getString('profile_email') ?? '';
+
+      faydaController.text =
+          prefs.getString('profile_fayda') ?? '';
+
+      licenseController.text =
+          prefs.getString('profile_license') ?? '';
+
+      setState(() {
+        accountType =
+            prefs.getString('profile_account_type') ?? 'Passenger';
+
+        language =
+            prefs.getString('profile_language') ?? 'English';
+
+        hasOwnVehicle =
+            prefs.getBool('profile_own_vehicle') ?? false;
+
+        profileLoading = false;
+      });
+
+      CityGoLanguage.currentLanguage = language;
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        profileLoading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not load profile: $error'),
+        ),
+      );
+    }
   }
 
   Future<void> saveProfile() async {
+    if (profileSaving) return;
+
     if (nameController.text.trim().isEmpty ||
         phoneController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -3746,35 +3960,101 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
         licenseController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('A driver license is required for driver mode.'),
+          content: Text(
+            'A driver license is required for driver mode.',
+          ),
         ),
       );
       return;
     }
 
-    final prefs = await SharedPreferences.getInstance();
+    final email = emailController.text.trim();
 
-    await prefs.setString('profile_name', nameController.text.trim());
-    await prefs.setString('profile_phone', phoneController.text.trim());
-    await prefs.setString('profile_email', emailController.text.trim());
-    await prefs.setString('profile_fayda', faydaController.text.trim());
-    await prefs.setString(
-      'profile_license',
-      licenseController.text.trim(),
-    );
-    await prefs.setString('profile_account_type', accountType);
-    await prefs.setString('profile_language', language);
-    await prefs.setBool('profile_own_vehicle', hasOwnVehicle);
-
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Profile saved on this device. Identity verification is not connected.',
+    if (email.isNotEmpty &&
+        !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid email address.'),
         ),
-      ),
-    );
+      );
+      return;
+    }
+
+    setState(() {
+      profileSaving = true;
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      await prefs.setString(
+        'profile_name',
+        nameController.text.trim(),
+      );
+
+      await prefs.setString(
+        'profile_phone',
+        phoneController.text.trim(),
+      );
+
+      await prefs.setString(
+        'profile_email',
+        email,
+      );
+
+      await prefs.setString(
+        'profile_fayda',
+        faydaController.text.trim(),
+      );
+
+      await prefs.setString(
+        'profile_license',
+        licenseController.text.trim(),
+      );
+
+      await prefs.setString(
+        'profile_account_type',
+        accountType,
+      );
+
+      await prefs.setString(
+        'profile_language',
+        language,
+      );
+
+      await prefs.setBool(
+        'profile_own_vehicle',
+        hasOwnVehicle,
+      );
+
+      if (!mounted) return;
+
+      CityGoLanguage.currentLanguage = language;
+
+      setState(() {
+        profileSaving = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Profile saved on this device. Identity verification is not connected.',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        profileSaving = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not save profile: $error'),
+        ),
+      );
+    }
   }
 
   Widget profileField(
@@ -3801,14 +4081,18 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   void openPage(Widget page) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => page),
+      MaterialPageRoute(
+        builder: (_) => page,
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     if (profileLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
     }
 
     return Scaffold(
@@ -3843,12 +4127,16 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
                 ),
                 const Text(
                   'Your city. Your journey.',
-                  style: TextStyle(color: Colors.black54),
+                  style: TextStyle(
+                    color: Colors.black54,
+                  ),
                 ),
               ],
             ),
           ),
+
           const SizedBox(height: 22),
+
           const Text(
             'Personal information',
             style: TextStyle(
@@ -3857,26 +4145,45 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
               fontWeight: FontWeight.bold,
             ),
           ),
+
           const SizedBox(height: 12),
-          profileField('Full name', nameController, required: true),
+
+          profileField(
+            'Full name',
+            nameController,
+            required: true,
+          ),
+
           profileField(
             'Phone number',
             phoneController,
             keyboardType: TextInputType.phone,
             required: true,
           ),
+
           profileField(
             'Email address',
             emailController,
             keyboardType: TextInputType.emailAddress,
           ),
-          profileField('Fayda ID', faydaController),
+
+          profileField(
+            'Fayda ID',
+            faydaController,
+            keyboardType: TextInputType.text,
+          ),
+
           const SizedBox(height: 8),
+
           const Text(
             'Account type',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+            ),
           ),
+
           const SizedBox(height: 6),
+
           DropdownButtonFormField<String>(
             value: accountType,
             decoration: const InputDecoration(
@@ -3892,19 +4199,26 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
                 child: Text('Driver'),
               ),
             ],
-            onChanged: (value) {
-              if (value != null) {
-                setState(() => accountType = value);
-              }
-            },
+            onChanged: profileSaving
+                ? null
+                : (value) {
+                    if (value != null) {
+                      setState(() {
+                        accountType = value;
+                      });
+                    }
+                  },
           ),
+
           if (accountType == 'Driver') ...[
             const SizedBox(height: 14),
+
             profileField(
               'Driver license number',
               licenseController,
               required: true,
             ),
+
             const Text(
               'Driver license verification must be completed before driver services are activated.',
               style: TextStyle(
@@ -3913,7 +4227,9 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
               ),
             ),
           ],
+
           const SizedBox(height: 16),
+
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('I own the vehicle'),
@@ -3921,11 +4237,17 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
               'Vehicle information may be requested when applicable.',
             ),
             value: hasOwnVehicle,
-            onChanged: (value) {
-              setState(() => hasOwnVehicle = value);
-            },
+            onChanged: profileSaving
+                ? null
+                : (value) {
+                    setState(() {
+                      hasOwnVehicle = value;
+                    });
+                  },
           ),
+
           const Divider(height: 28),
+
           const Text(
             'Language / ቋንቋ',
             style: TextStyle(
@@ -3934,7 +4256,9 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
               fontSize: 17,
             ),
           ),
+
           const SizedBox(height: 8),
+
           DropdownButtonFormField<String>(
             value: language,
             decoration: const InputDecoration(
@@ -3950,19 +4274,36 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
                 child: Text('አማርኛ'),
               ),
             ],
-            onChanged: (value) {
-              if (value != null) {
-                setState(() => language = value);
-              }
-            },
+            onChanged: profileSaving
+                ? null
+                : (value) {
+                    if (value != null) {
+                      setState(() {
+                        language = value;
+                      });
+                    }
+                  },
           ),
+
           const SizedBox(height: 20),
+
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: saveProfile,
-              icon: const Icon(Icons.save),
-              label: const Text('Save profile'),
+              onPressed: profileSaving ? null : saveProfile,
+              icon: profileSaving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.save),
+              label: Text(
+                profileSaving ? 'Saving...' : 'Save profile',
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: navy,
                 foregroundColor: Colors.white,
@@ -3970,7 +4311,9 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
               ),
             ),
           ),
+
           const SizedBox(height: 20),
+
           const Text(
             'More services',
             style: TextStyle(
@@ -3979,39 +4322,74 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
               fontWeight: FontWeight.bold,
             ),
           ),
+
           const SizedBox(height: 8),
+
           ListTile(
-            leading: const Icon(Icons.star, color: gold),
+            leading: const Icon(
+              Icons.star,
+              color: gold,
+            ),
             title: const Text('Ratings & Reviews'),
-            subtitle: const Text('View driver and vehicle reviews'),
+            subtitle: const Text(
+              'View driver and vehicle reviews',
+            ),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => openPage(const CityGoReviewsPage()),
+            onTap: () => openPage(
+              const CityGoReviewsPage(),
+            ),
           ),
+
           ListTile(
-            leading: const Icon(Icons.rate_review, color: brightBlue),
+            leading: const Icon(
+              Icons.rate_review,
+              color: brightBlue,
+            ),
             title: const Text('Submit a review'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => openPage(const CityGoMyReviewsPage()),
+            onTap: () => openPage(
+              const CityGoMyReviewsPage(),
+            ),
           ),
+
           ListTile(
-            leading: const Icon(Icons.directions_car, color: navy),
+            leading: const Icon(
+              Icons.directions_car,
+              color: navy,
+            ),
             title: const Text('Intercity transport'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => openPage(const CityGoIntercityPage()),
+            onTap: () => openPage(
+              const CityGoIntercityPage(),
+            ),
           ),
+
           ListTile(
-            leading: const Icon(Icons.notifications, color: coral),
+            leading: const Icon(
+              Icons.notifications,
+              color: coral,
+            ),
             title: const Text('Notifications'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => openPage(const CityGoNotificationCenter()),
+            onTap: () => openPage(
+              const CityGoNotificationCenter(),
+            ),
           ),
+
           ListTile(
-            leading: const Icon(Icons.language, color: green),
+            leading: const Icon(
+              Icons.language,
+              color: green,
+            ),
             title: const Text('Language settings'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => openPage(const CityGoLanguagePage()),
+            onTap: () => openPage(
+              const CityGoLanguagePage(),
+            ),
           ),
+
           const SizedBox(height: 14),
+
           const Text(
             'Security note: Fayda identity verification, email verification, '
             'phone OTP, and driver license checks are not yet connected. '
@@ -4035,13 +4413,17 @@ class CityGoIntercityPage extends StatefulWidget {
       _CityGoIntercityPageState();
 }
 
-class _CityGoIntercityPageState extends State<CityGoIntercityPage> {
+class _CityGoIntercityPageState
+    extends State<CityGoIntercityPage> {
   final pickupController = TextEditingController();
   final destinationController = TextEditingController();
+  final otherDestinationController = TextEditingController();
   final passengerController = TextEditingController(text: '1');
   final notesController = TextEditingController();
 
-  DateTime travelDate = DateTime.now().add(const Duration(days: 1));
+  DateTime travelDate =
+      DateTime.now().add(const Duration(days: 1));
+
   String vehicleType = 'Sedan';
 
   static const List<String> destinations = [
@@ -4062,31 +4444,96 @@ class _CityGoIntercityPageState extends State<CityGoIntercityPage> {
   void dispose() {
     pickupController.dispose();
     destinationController.dispose();
+    otherDestinationController.dispose();
     passengerController.dispose();
     notesController.dispose();
     super.dispose();
   }
 
   Future<void> chooseTravelDate() async {
+    final today = DateTime.now();
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: travelDate,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 180)),
+      initialDate: travelDate.isBefore(today)
+          ? today
+          : travelDate,
+      firstDate: today,
+      lastDate: today.add(
+        const Duration(days: 180),
+      ),
     );
 
     if (picked != null && mounted) {
-      setState(() => travelDate = picked);
+      setState(() {
+        travelDate = picked;
+      });
     }
   }
 
   void submitRequest() {
-    if (pickupController.text.trim().isEmpty ||
-        destinationController.text.trim().isEmpty ||
-        passengerController.text.trim().isEmpty) {
+    final pickup = pickupController.text.trim();
+
+    final destination = destinationController.text == 'Other'
+        ? otherDestinationController.text.trim()
+        : destinationController.text.trim();
+
+    final passengerCount =
+        int.tryParse(passengerController.text.trim());
+
+    if (pickup.isEmpty || destination.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please complete the required trip details.'),
+          content: Text(
+            'Please enter both departure and destination.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (pickup.toLowerCase() == destination.toLowerCase()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Departure and destination cannot be the same.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (passengerCount == null || passengerCount < 1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Enter a valid number of passengers.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final today = DateTime.now();
+
+    final selectedDate = DateTime(
+      travelDate.year,
+      travelDate.month,
+      travelDate.day,
+    );
+
+    final currentDate = DateTime(
+      today.year,
+      today.month,
+      today.day,
+    );
+
+    if (selectedDate.isBefore(currentDate)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Travel date cannot be in the past.',
+          ),
         ),
       );
       return;
@@ -4094,15 +4541,22 @@ class _CityGoIntercityPageState extends State<CityGoIntercityPage> {
 
     showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Intercity request'),
-        content: const Text(
+        content: Text(
+          'Departure: $pickup\n'
+          'Destination: $destination\n'
+          'Vehicle: $vehicleType\n'
+          'Passengers: $passengerCount\n'
+          'Travel date: ${travelDate.day}/${travelDate.month}/${travelDate.year}\n\n'
           'Your request is prepared in this local demo. '
           'Driver matching and booking confirmation are not connected yet.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              Navigator.pop(dialogContext);
+            },
             child: const Text('OK'),
           ),
         ],
@@ -4125,7 +4579,10 @@ class _CityGoIntercityPageState extends State<CityGoIntercityPage> {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [navy, brightBlue],
+                colors: [
+                  navy,
+                  brightBlue,
+                ],
               ),
               borderRadius: BorderRadius.circular(18),
             ),
@@ -4148,12 +4605,16 @@ class _CityGoIntercityPageState extends State<CityGoIntercityPage> {
                 ),
                 Text(
                   'Book a separate intercity journey.',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(
+                    color: Colors.white70,
+                  ),
                 ),
               ],
             ),
           ),
+
           const SizedBox(height: 18),
+
           TextField(
             controller: pickupController,
             decoration: const InputDecoration(
@@ -4162,7 +4623,9 @@ class _CityGoIntercityPageState extends State<CityGoIntercityPage> {
               prefixIcon: Icon(Icons.trip_origin),
             ),
           ),
+
           const SizedBox(height: 12),
+
           DropdownButtonFormField<String>(
             value: destinationController.text.isEmpty
                 ? null
@@ -4184,11 +4647,29 @@ class _CityGoIntercityPageState extends State<CityGoIntercityPage> {
               if (value != null) {
                 setState(() {
                   destinationController.text = value;
+
+                  if (value != 'Other') {
+                    otherDestinationController.clear();
+                  }
                 });
               }
             },
           ),
+
+          if (destinationController.text == 'Other') ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: otherDestinationController,
+              decoration: const InputDecoration(
+                labelText: 'Enter destination city',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.edit_location_alt),
+              ),
+            ),
+          ],
+
           const SizedBox(height: 12),
+
           DropdownButtonFormField<String>(
             value: vehicleType,
             decoration: const InputDecoration(
@@ -4223,11 +4704,15 @@ class _CityGoIntercityPageState extends State<CityGoIntercityPage> {
             ],
             onChanged: (value) {
               if (value != null) {
-                setState(() => vehicleType = value);
+                setState(() {
+                  vehicleType = value;
+                });
               }
             },
           ),
+
           const SizedBox(height: 12),
+
           TextField(
             controller: passengerController,
             keyboardType: TextInputType.number,
@@ -4236,10 +4721,15 @@ class _CityGoIntercityPageState extends State<CityGoIntercityPage> {
               border: OutlineInputBorder(),
             ),
           ),
+
           const SizedBox(height: 12),
+
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.calendar_month, color: navy),
+            leading: const Icon(
+              Icons.calendar_month,
+              color: navy,
+            ),
             title: const Text('Travel date'),
             subtitle: Text(
               '${travelDate.day}/${travelDate.month}/${travelDate.year}',
@@ -4247,7 +4737,9 @@ class _CityGoIntercityPageState extends State<CityGoIntercityPage> {
             trailing: const Icon(Icons.edit_calendar),
             onTap: chooseTravelDate,
           ),
+
           const SizedBox(height: 12),
+
           TextField(
             controller: notesController,
             maxLines: 3,
@@ -4256,7 +4748,9 @@ class _CityGoIntercityPageState extends State<CityGoIntercityPage> {
               border: OutlineInputBorder(),
             ),
           ),
+
           const SizedBox(height: 18),
+
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -4270,7 +4764,9 @@ class _CityGoIntercityPageState extends State<CityGoIntercityPage> {
               ),
             ),
           ),
+
           const SizedBox(height: 12),
+
           const Text(
             'Intercity destinations are kept separate from the Addis Ababa '
             'local service-area selector. This request is not yet sent to a live driver.',
@@ -4309,7 +4805,9 @@ class _CityGoNotificationCenterState
   ];
 
   void clearNotifications() {
-    setState(() => notifications.clear());
+    setState(() {
+      notifications.clear();
+    });
   }
 
   @override
@@ -4417,32 +4915,103 @@ class CityGoLanguagePage extends StatefulWidget {
       _CityGoLanguagePageState();
 }
 
-class _CityGoLanguagePageState extends State<CityGoLanguagePage> {
+class _CityGoLanguagePageState
+    extends State<CityGoLanguagePage> {
   String selectedLanguage = CityGoLanguage.currentLanguage;
 
+  bool languageLoading = true;
+  bool languageSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    loadLanguage();
+  }
+
+  Future<void> loadLanguage() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final savedLanguage =
+          prefs.getString('profile_language') ?? 'English';
+
+      if (!mounted) return;
+
+      setState(() {
+        selectedLanguage =
+            savedLanguage == 'Amharic' ? 'Amharic' : 'English';
+
+        languageLoading = false;
+      });
+
+      CityGoLanguage.currentLanguage = selectedLanguage;
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        languageLoading = false;
+      });
+    }
+  }
+
   Future<void> saveLanguage(String language) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('profile_language', language);
+    if (languageSaving) return;
 
-    CityGoLanguage.currentLanguage = language;
+    setState(() {
+      languageSaving = true;
+    });
 
-    if (!mounted) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-    setState(() => selectedLanguage = language);
+      await prefs.setString(
+        'profile_language',
+        language,
+      );
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          language == 'Amharic'
-              ? 'የቋንቋ ምርጫዎ ተቀምጧል።'
-              : 'Language preference saved.',
+      if (!mounted) return;
+
+      CityGoLanguage.currentLanguage = language;
+
+      setState(() {
+        selectedLanguage = language;
+        languageSaving = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            language == 'Amharic'
+                ? 'የቋንቋ ምርጫዎ ተቀምጧል።'
+                : 'Language preference saved.',
+          ),
         ),
-      ),
-    );
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        languageSaving = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not save language: $error'),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (languageLoading) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Language / ቋንቋ'),
@@ -4460,26 +5029,47 @@ class _CityGoLanguagePageState extends State<CityGoLanguagePage> {
               color: navy,
             ),
           ),
+
           const SizedBox(height: 14),
+
           RadioListTile<String>(
             value: 'English',
             groupValue: selectedLanguage,
             title: const Text('English'),
             subtitle: const Text('English interface'),
-            onChanged: (value) {
-              if (value != null) saveLanguage(value);
-            },
+            onChanged: languageSaving
+                ? null
+                : (value) {
+                    if (value != null) {
+                      saveLanguage(value);
+                    }
+                  },
           ),
+
           RadioListTile<String>(
             value: 'Amharic',
             groupValue: selectedLanguage,
             title: const Text('አማርኛ'),
             subtitle: const Text('የአማርኛ ቋንቋ'),
-            onChanged: (value) {
-              if (value != null) saveLanguage(value);
-            },
+            onChanged: languageSaving
+                ? null
+                : (value) {
+                    if (value != null) {
+                      saveLanguage(value);
+                    }
+                  },
           ),
+
+          if (languageSaving)
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Center(
+                child: CircularProgressIndicator(),
+              ),
+            ),
+
           const SizedBox(height: 14),
+
           const Text(
             'This is the language-selection foundation. '
             'All screens still need to be connected to the translation system '
@@ -4518,9 +5108,12 @@ class CityGoTripMessages {
     'destination': 'ወደ መድረሻዎ ደርሰዋል።',
   };
 
-  static String get(String key, {String language = 'English'}) {
+  static String get(
+    String key, {
+    String language = 'English',
+  }) {
     if (language == 'Amharic') {
-      return amharic[key] ?? key;
+      return amharic[key] ?? english[key] ?? key;
     }
 
     return english[key] ?? key;
@@ -4530,3 +5123,4 @@ class CityGoTripMessages {
     return 'እንኳን አደረሳችሁ';
   }
 }
+  
