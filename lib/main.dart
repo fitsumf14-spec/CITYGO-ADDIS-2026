@@ -4376,3 +4376,1084 @@ class _CityGoNotificationsPageState
 
 // END PART 9 / 12
 // NEXT: PART 10 — LANGUAGE • REVIEWS
+// ==========================================================
+// PART 10 / 12
+// LANGUAGE SETTINGS
+// ==========================================================
+
+class CityGoLanguagePage extends StatefulWidget {
+  const CityGoLanguagePage({super.key});
+
+  @override
+  State<CityGoLanguagePage> createState() =>
+      _CityGoLanguagePageState();
+}
+
+class _CityGoLanguagePageState
+    extends State<CityGoLanguagePage> {
+  CityGoLanguage selectedLanguage = CityGoLanguage.english;
+
+  @override
+  void initState() {
+    super.initState();
+    loadLanguage();
+  }
+
+  Future<void> loadLanguage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(savedLanguageKey);
+
+    if (!mounted) return;
+
+    setState(() {
+      selectedLanguage = saved == 'amharic'
+          ? CityGoLanguage.amharic
+          : CityGoLanguage.english;
+    });
+  }
+
+  Future<void> changeLanguage(CityGoLanguage language) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString(
+      savedLanguageKey,
+      language == CityGoLanguage.amharic
+          ? 'amharic'
+          : 'english',
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      selectedLanguage = language;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          language == CityGoLanguage.amharic
+              ? 'ቋንቋው ወደ አማርኛ ተቀይሯል።'
+              : 'Language changed to English.',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Language / ቋንቋ'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            const Icon(
+              Icons.language,
+              size: 64,
+              color: CityGoColors.blue,
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Choose your language',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: CityGoColors.navy,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Card(
+              child: RadioListTile<CityGoLanguage>(
+                value: CityGoLanguage.amharic,
+                groupValue: selectedLanguage,
+                title: const Text('አማርኛ'),
+                subtitle: const Text('Amharic'),
+                onChanged: (value) {
+                  if (value != null) changeLanguage(value);
+                },
+              ),
+            ),
+            Card(
+              child: RadioListTile<CityGoLanguage>(
+                value: CityGoLanguage.english,
+                groupValue: selectedLanguage,
+                title: const Text('English'),
+                subtitle: const Text('English language'),
+                onChanged: (value) {
+                  if (value != null) changeLanguage(value);
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Your language preference is saved on this device.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: CityGoColors.greyText,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==========================================================
+// RATINGS & REVIEWS
+// ==========================================================
+
+class CityGoMyReviewsPage extends StatefulWidget {
+  const CityGoMyReviewsPage({super.key});
+
+  @override
+  State<CityGoMyReviewsPage> createState() =>
+      _CityGoMyReviewsPageState();
+}
+
+class _CityGoMyReviewsPageState
+    extends State<CityGoMyReviewsPage> {
+  List<Map<String, dynamic>> reviews = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadReviews();
+  }
+
+  Future<void> loadReviews() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(savedReviewsKey);
+
+    if (saved != null && saved.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(saved) as List;
+
+        reviews = decoded.map((item) {
+          return Map<String, dynamic>.from(item as Map);
+        }).toList();
+      } catch (_) {
+        reviews = [];
+      }
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+  }
+
+  String formatReviewDate(dynamic value) {
+    if (value == null) return '';
+
+    try {
+      final date = DateTime.parse(value.toString()).toLocal();
+
+      return '${date.day}/${date.month}/${date.year}';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Widget starDisplay(int rating) {
+    return Row(
+      children: List.generate(5, (index) {
+        return Icon(
+          index < rating ? Icons.star : Icons.star_border,
+          color: CityGoColors.gold,
+          size: 20,
+        );
+      }),
+    );
+  }
+
+  Widget reviewCard(Map<String, dynamic> review) {
+    final int rating =
+        (review['rating'] as num?)?.toInt() ?? 0;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    review['reviewType']?.toString() ??
+                        'Trip review',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: CityGoColors.navy,
+                    ),
+                  ),
+                ),
+                Text(
+                  formatReviewDate(review['date']),
+                  style: const TextStyle(
+                    color: CityGoColors.greyText,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            starDisplay(rating),
+            const SizedBox(height: 8),
+            Text(
+              review['comment']?.toString() ?? '',
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Submitted review',
+              style: TextStyle(
+                color: CityGoColors.green,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Ratings & Reviews'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : reviews.isEmpty
+              ? const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.rate_review_outlined,
+                          size: 60,
+                          color: CityGoColors.greyText,
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'You have not submitted any reviews yet.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: reviews.map(reviewCard).toList(),
+                ),
+    );
+  }
+}
+
+// ==========================================================
+// REVIEW SUBMISSION
+// ==========================================================
+
+class CityGoReviewForm extends StatefulWidget {
+  final String rideId;
+  final String reviewType;
+  final String reviewedPersonOrVehicle;
+
+  const CityGoReviewForm({
+    super.key,
+    required this.rideId,
+    required this.reviewType,
+    required this.reviewedPersonOrVehicle,
+  });
+
+  @override
+  State<CityGoReviewForm> createState() =>
+      _CityGoReviewFormState();
+}
+
+class _CityGoReviewFormState extends State<CityGoReviewForm> {
+  int rating = 5;
+  bool isSubmitting = false;
+
+  final TextEditingController commentController =
+      TextEditingController();
+
+  @override
+  void dispose() {
+    commentController.dispose();
+    super.dispose();
+  }
+
+  Future<void> submitReview() async {
+    if (rating < 1 || rating > 5) return;
+
+    setState(() {
+      isSubmitting = true;
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final saved = prefs.getString(savedReviewsKey);
+      List<dynamic> existing = [];
+
+      if (saved != null && saved.isNotEmpty) {
+        try {
+          existing = jsonDecode(saved) as List<dynamic>;
+        } catch (_) {
+          existing = [];
+        }
+      }
+
+      final alreadyReviewed = existing.any((item) {
+        return item is Map &&
+            item['rideId'] == widget.rideId &&
+            item['reviewType'] == widget.reviewType;
+      });
+
+      if (alreadyReviewed) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('You have already reviewed this trip.'),
+          ),
+        );
+        return;
+      }
+
+      existing.insert(0, {
+        'rideId': widget.rideId,
+        'reviewType': widget.reviewType,
+        'reviewedPersonOrVehicle':
+            widget.reviewedPersonOrVehicle,
+        'rating': rating,
+        'comment': commentController.text.trim(),
+        'date': DateTime.now().toIso8601String(),
+      });
+
+      await prefs.setString(
+        savedReviewsKey,
+        jsonEncode(existing),
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Thank you for your review.'),
+        ),
+      );
+
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not submit review.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSubmitting = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Write a Review'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          Text(
+            'Review ${widget.reviewedPersonOrVehicle}',
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: CityGoColors.navy,
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'Your rating',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(5, (index) {
+              return IconButton(
+                onPressed: () {
+                  setState(() {
+                    rating = index + 1;
+                  });
+                },
+                icon: Icon(
+                  index < rating
+                      ? Icons.star
+                      : Icons.star_border,
+                  color: CityGoColors.gold,
+                  size: 36,
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 18),
+          TextField(
+            controller: commentController,
+            maxLines: 5,
+            maxLength: 500,
+            decoration: const InputDecoration(
+              labelText: 'Comment (optional)',
+              hintText: 'Share your experience...',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: isSubmitting ? null : submitReview,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: CityGoColors.gold,
+                foregroundColor: CityGoColors.navy,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              child: Text(
+                isSubmitting ? 'Submitting...' : 'Submit review',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// END PART 10 / 12
+// NEXT: PART 11 — TRIP MESSAGES • TRIP PIN
+// ==========================================================
+// PART 11 / 12
+// TRIP MESSAGES • TRIP PIN
+// ==========================================================
+
+class CityGoTripMessages extends StatefulWidget {
+  final String rideId;
+  final String otherUserName;
+
+  const CityGoTripMessages({
+    super.key,
+    required this.rideId,
+    this.otherUserName = 'Trip participant',
+  });
+
+  @override
+  State<CityGoTripMessages> createState() =>
+      _CityGoTripMessagesState();
+}
+
+class _CityGoTripMessagesState
+    extends State<CityGoTripMessages> {
+  final TextEditingController messageController =
+      TextEditingController();
+
+  List<Map<String, dynamic>> messages = [];
+  bool isLoading = true;
+  bool isSending = false;
+
+  String get currentUid =>
+      CityGoFirebase.auth.currentUser?.uid ?? '';
+
+  @override
+  void initState() {
+    super.initState();
+    loadMessages();
+  }
+
+  @override
+  void dispose() {
+    messageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> loadMessages() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(savedMessagesKey);
+
+    if (saved != null && saved.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(saved) as List;
+
+        messages = decoded
+            .where(
+              (item) =>
+                  item is Map &&
+                  item['rideId'] == widget.rideId,
+            )
+            .map(
+              (item) => Map<String, dynamic>.from(item as Map),
+            )
+            .toList();
+      } catch (_) {
+        messages = [];
+      }
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+  }
+
+  Future<void> sendMessage() async {
+    final message = messageController.text.trim();
+
+    if (message.isEmpty) return;
+
+    setState(() {
+      isSending = true;
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(savedMessagesKey);
+
+      List<dynamic> allMessages = [];
+
+      if (saved != null && saved.isNotEmpty) {
+        try {
+          allMessages = jsonDecode(saved) as List<dynamic>;
+        } catch (_) {
+          allMessages = [];
+        }
+      }
+
+      final newMessage = <String, dynamic>{
+        'rideId': widget.rideId,
+        'senderUid': currentUid,
+        'message': message,
+        'createdAt': DateTime.now().toIso8601String(),
+      };
+
+      allMessages.add(newMessage);
+
+      await prefs.setString(
+        savedMessagesKey,
+        jsonEncode(allMessages),
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        messages.add(newMessage);
+        messageController.clear();
+      });
+    } catch (e) {
+      showMessage('Could not send message.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSending = false;
+        });
+      }
+    }
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Widget messageBubble(Map<String, dynamic> item) {
+    final bool isMine = item['senderUid'] == currentUid;
+
+    return Align(
+      alignment:
+          isMine ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 290),
+        margin: const EdgeInsets.symmetric(vertical: 5),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isMine
+              ? CityGoColors.navy
+              : CityGoColors.background,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              item['message']?.toString() ?? '',
+              style: TextStyle(
+                color: isMine ? Colors.white : CityGoColors.darkText,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              item['createdAt']?.toString() ?? '',
+              style: TextStyle(
+                fontSize: 9,
+                color: isMine ? Colors.white70 : CityGoColors.greyText,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.otherUserName),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: isLoading
+                ? const Center(
+                    child: CircularProgressIndicator(),
+                  )
+                : messages.isEmpty
+                    ? const Center(
+                        child: Text('No messages yet.'),
+                      )
+                    : ListView(
+                        reverse: false,
+                        padding: const EdgeInsets.all(14),
+                        children: messages.map(messageBubble).toList(),
+                      ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: messageController,
+                      minLines: 1,
+                      maxLines: 4,
+                      decoration: const InputDecoration(
+                        hintText: 'Type a message...',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    onPressed: isSending ? null : sendMessage,
+                    icon: const Icon(
+                      Icons.send,
+                      color: CityGoColors.blue,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ==========================================================
+// FOUR-DIGIT TRIP PIN
+// ==========================================================
+
+class CityGoTripPinPage extends StatefulWidget {
+  final String rideId;
+  final String? expectedPin;
+
+  const CityGoTripPinPage({
+    super.key,
+    required this.rideId,
+    this.expectedPin,
+  });
+
+  @override
+  State<CityGoTripPinPage> createState() =>
+      _CityGoTripPinPageState();
+}
+
+class _CityGoTripPinPageState
+    extends State<CityGoTripPinPage> {
+  final TextEditingController pinController =
+      TextEditingController();
+
+  bool isChecking = false;
+
+  @override
+  void dispose() {
+    pinController.dispose();
+    super.dispose();
+  }
+
+  void verifyPin() {
+    final enteredPin = pinController.text.trim();
+
+    if (!RegExp(r'^\d{4}$').hasMatch(enteredPin)) {
+      showMessage('Enter a valid four-digit PIN.');
+      return;
+    }
+
+    if (widget.expectedPin == null) {
+      showMessage(
+        'Trip PIN verification requires a secure backend.',
+      );
+      return;
+    }
+
+    setState(() {
+      isChecking = true;
+    });
+
+    final bool isCorrect = enteredPin == widget.expectedPin;
+
+    setState(() {
+      isChecking = false;
+    });
+
+    if (isCorrect) {
+      Navigator.pop(context, true);
+    } else {
+      showMessage('Incorrect PIN. Try again.');
+    }
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Trip PIN Verification'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.lock_outline,
+                size: 64,
+                color: CityGoColors.blue,
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Enter your 4-digit Trip PIN',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: CityGoColors.navy,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Confirm your trip securely before starting.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 22),
+              TextField(
+                controller: pinController,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                obscureText: true,
+                textAlign: TextAlign.center,
+                decoration: const InputDecoration(
+                  counterText: '',
+                  hintText: '••••',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: isChecking ? null : verifyPin,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: CityGoColors.gold,
+                    foregroundColor: CityGoColors.navy,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  child: const Text('Verify PIN'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// END PART 11 / 12
+// NEXT: PART 12 — FINAL APP INTEGRATION
+// ==========================================================
+// PART 12 / 12
+// FINAL APP INTEGRATION • APP HELPERS
+// ==========================================================
+
+// ----------------------------------------------------------
+// COMMON MESSAGE HELPER
+// ----------------------------------------------------------
+
+void cityGoShowMessage(
+  BuildContext context,
+  String message,
+) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(message),
+      behavior: SnackBarBehavior.floating,
+    ),
+  );
+}
+
+// ----------------------------------------------------------
+// CITY GO EMPTY STATE
+// ----------------------------------------------------------
+
+class CityGoEmptyState extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String message;
+
+  const CityGoEmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 58,
+              color: CityGoColors.greyText,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+                color: CityGoColors.navy,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: CityGoColors.greyText,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ----------------------------------------------------------
+// CITY GO SECTION HEADER
+// ----------------------------------------------------------
+
+class CityGoSectionHeader extends StatelessWidget {
+  final String title;
+  final VoidCallback? onSeeAll;
+
+  const CityGoSectionHeader({
+    super.key,
+    required this.title,
+    this.onSeeAll,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: CityGoColors.navy,
+            ),
+          ),
+        ),
+        if (onSeeAll != null)
+          TextButton(
+            onPressed: onSeeAll,
+            child: const Text('See all'),
+          ),
+      ],
+    );
+  }
+}
+
+// ----------------------------------------------------------
+// CITY GO CONFIRMATION DIALOG
+// ----------------------------------------------------------
+
+Future<bool> cityGoConfirmAction({
+  required BuildContext context,
+  required String title,
+  required String message,
+  String confirmText = 'Confirm',
+}) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, false);
+            },
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, true);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: CityGoColors.gold,
+              foregroundColor: CityGoColors.navy,
+            ),
+            child: Text(confirmText),
+          ),
+        ],
+      );
+    },
+  );
+
+  return result ?? false;
+}
+
+// ----------------------------------------------------------
+// CITY GO APP VERSION INFORMATION
+// ----------------------------------------------------------
+
+class CityGoAboutPage extends StatelessWidget {
+  const CityGoAboutPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('About CITY GO ADDIS'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const SizedBox(height: 20),
+          const Icon(
+            Icons.directions_car_filled,
+            size: 76,
+            color: CityGoColors.blue,
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'CITY GO ADDIS',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 25,
+              fontWeight: FontWeight.bold,
+              color: CityGoColors.navy,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Your city. Your journey.',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 5),
+          const Text(
+            'Ride smart. Travel safe.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: CityGoColors.greyText,
+            ),
+          ),
+          const SizedBox(height: 28),
+          const ListTile(
+            leading: Icon(Icons.location_on_outlined),
+            title: Text('ADDIS ABABA • ETHIOPIA'),
+          ),
+          const Divider(),
+          const ListTile(
+            leading: Icon(Icons.language),
+            title: Text('Amharic | English'),
+          ),
+          const Divider(),
+          const ListTile(
+            leading: Icon(Icons.verified_user_outlined),
+            title: Text('CITY GO ADDIS'),
+            subtitle: Text('Ride smart. Travel safe.'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ----------------------------------------------------------
+// END PART 12 / 12
+// ==========================================================
