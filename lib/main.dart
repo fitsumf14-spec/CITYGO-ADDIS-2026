@@ -1,7 +1,10 @@
 // ============================================================
-// BRAND COLORS
+// CITY GO ADDIS
+// PART 1 / 12
+// APP FOUNDATION • COLORS • FIREBASE
 // ============================================================
 
+import 'dart:convert';
 const Color navy = Color(0xFF082B70);
 const Color blue = Color(0xFF063B91);
 const Color brightBlue = Color(0xFF0864E8);
