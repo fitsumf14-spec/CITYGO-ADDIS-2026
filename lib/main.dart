@@ -36,6 +36,220 @@ class CityGoColors {
 }
 // ============================================================
 // CITY GO ADDIS
+// PART 1 / 12
+// APP FOUNDATION • COLORS • FIREBASE
+// ============================================================
+
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:video_player/video_player.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+// ============================================================
+// BRAND COLORS
+// ============================================================
+
+const Color navy = Color(0xFF082B70);
+const Color blue = Color(0xFF063B91);
+const Color brightBlue = Color(0xFF0864E8);
+const Color gold = Color(0xFFFFC928);
+const Color coral = Color(0xFFE92732);
+const Color appBackground = Color(0xFFF2F4F8);
+const Color appGreen = Color(0xFF159447);
+
+const Color white = Colors.white;
+const Color darkText = Color(0xFF172033);
+const Color greyText = Color(0xFF687386);
+const Color lightBorder = Color(0xFFE0E6EF);
+
+const Color green = appGreen;
+
+// Existing shared color aliases used by earlier pages.
+const Color bg = appBackground;
+const Color teal = brightBlue;
+
+// ============================================================
+// CITY GO COLORS — SHARED COLOR REFERENCES
+// ============================================================
+
+class CityGoColors {
+  static const Color navy = Color(0xFF082B70);
+  static const Color blue = Color(0xFF063B91);
+  static const Color brightBlue = Color(0xFF0864E8);
+  static const Color gold = Color(0xFFFFC928);
+  static const Color coral = Color(0xFFE92732);
+  static const Color background = Color(0xFFF2F4F8);
+  static const Color green = Color(0xFF159447);
+  static const Color white = Colors.white;
+  static const Color darkText = Color(0xFF172033);
+  static const Color greyText = Color(0xFF687386);
+  static const Color lightBorder = Color(0xFFE0E6EF);
+}
+
+// ============================================================
+// CITY GO ADDIS FIREBASE SERVICES
+// ============================================================
+
+class CityGoFirebase {
+  static final FirebaseAuth auth = FirebaseAuth.instance;
+  static final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  static User? get currentUser => auth.currentUser;
+
+  // Anonymous sign-in for initial testing.
+  static Future<UserCredential> signInAnonymously() async {
+    return await auth.signInAnonymously();
+  }
+
+  // Create a ride request.
+  static Future<String> createRide({
+    required String pickup,
+    required String destination,
+    required double fare,
+  }) async {
+    final user = auth.currentUser;
+
+    if (user == null) {
+      throw Exception('User is not signed in');
+    }
+
+    if (pickup.trim().isEmpty || destination.trim().isEmpty) {
+      throw Exception('Pickup and destination are required');
+    }
+
+    if (fare <= 0) {
+      throw Exception('Fare must be greater than zero');
+    }
+
+    final ride = await db.collection('rides').add({
+      'passengerUid': user.uid,
+      'pickup': pickup.trim(),
+      'destination': destination.trim(),
+      'fare': fare,
+      'commission': fare * 0.05,
+      'driverReceives': fare * 0.95,
+      'status': 'requested',
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+
+    return ride.id;
+  }
+
+  // Listen to ride status updates.
+  static Stream<DocumentSnapshot<Map<String, dynamic>>> watchRide(
+    String rideId,
+  ) {
+    return db.collection('rides').doc(rideId).snapshots();
+  }
+
+  // Driver accepts a ride.
+  static Future<void> acceptRide(String rideId) async {
+    final user = auth.currentUser;
+
+    if (user == null) {
+      throw Exception('Driver is not signed in');
+    }
+
+    if (rideId.trim().isEmpty) {
+      throw Exception('Ride ID is required');
+    }
+
+    final rideRef = db.collection('rides').doc(rideId);
+
+    await db.runTransaction((transaction) async {
+      final snapshot = await transaction.get(rideRef);
+
+      if (!snapshot.exists) {
+        throw Exception('Ride not found');
+      }
+
+      final data = snapshot.data();
+
+      if (data == null || data['status'] != 'requested') {
+        throw Exception('This ride is no longer available');
+      }
+
+      transaction.update(rideRef, {
+        'driverUid': user.uid,
+        'status': 'accepted',
+        'acceptedAt': FieldValue.serverTimestamp(),
+      });
+    });
+  }
+}
+
+// ============================================================
+// MAIN
+// ============================================================
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: const FirebaseOptions(
+      apiKey: 'AIzaSyA6mqTtfJdkywh6dDtaCwEFYaV6wvQdeY4',
+      appId: '1:712963456401:web:3c92da973cd5fac4ddae30',
+      messagingSenderId: '712963456401',
+      projectId: 'city-go-addis-new',
+      authDomain: 'city-go-addis-new.firebaseapp.com',
+      storageBucket: 'city-go-addis-new.firebasestorage.app',
+    ),
+  );
+
+  try {
+    if (FirebaseAuth.instance.currentUser == null) {
+      await FirebaseAuth.instance.signInAnonymously();
+    }
+  } catch (e) {
+    debugPrint('Firebase sign-in error: $e');
+  }
+
+  runApp(const CityGoAddisApp());
+}
+
+// ============================================================
+// APP ROOT
+// ============================================================
+
+class CityGoAddisApp extends StatelessWidget {
+  const CityGoAddisApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'CITY GO ADDIS',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        scaffoldBackgroundColor: bg,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: navy,
+          primary: navy,
+          secondary: brightBlue,
+          surface: Colors.white,
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: navy,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          centerTitle: false,
+        ),
+      ),
+      home: const CityGoHomeEntry(),
+    );
+  }
+}
+// ============================================================
+// CITY GO ADDIS
 // PART 2 / 12
 // HOME PAGE • HERO • SERVICE CARDS • BOTTOM NAVIGATION
 // ============================================================
