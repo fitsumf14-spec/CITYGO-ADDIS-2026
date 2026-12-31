@@ -741,7 +741,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     );
   }
 
-  // ==========================================================
+    // ==========================================================
   // MORE SERVICES
   // ==========================================================
 
@@ -770,24 +770,24 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
             childAspectRatio: 1.25,
             children: [
               serviceCard(
-                title: CityGoStrings.machinery,
-                subtitle: 'Machinery Rental',
-                image: 'assets/images/excavator.png',
-                icon: Icons.construction,
+                title: CityGoStrings.minibus,
+                subtitle: 'Minibus Transport',
+                image: 'assets/images/minibus.png',
+                icon: Icons.airport_shuttle,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
-                    service: 'Machinery',
+                    service: 'Minibus',
                   ),
                 ),
               ),
               serviceCard(
-                title: CityGoStrings.heavyTrucks,
-                subtitle: 'Heavy Truck Rental',
-                image: 'assets/images/tipper_truck.png',
-                icon: Icons.fire_truck,
+                title: CityGoStrings.sharedRide,
+                subtitle: 'Shared Ride',
+                image: 'assets/images/shared_ride.png',
+                icon: Icons.people_alt,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
-                    service: 'Heavy Trucks',
+                    service: 'Shared Ride',
                   ),
                 ),
               ),
@@ -810,31 +810,6 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
                     service: 'Intercity',
-                  ),
-                ),
-              ),
-              serviceCard(
-                title: CityGoStrings.sharedRide,
-                subtitle: 'Shared Ride',
-                image: 'assets/images/shared_ride.png',
-                icon: Icons.people_alt,
-                onTap: () => openPage(
-                  const CityGoServiceCategoryPage(
-                    service: 'Shared Ride',
-                  ),
-                ),
-              ),
-              serviceCard(
-                title: CityGoStrings.text(
-                  'የኮንትራት መኪና',
-                  'Contract Vehicles',
-                ),
-                subtitle: 'Daily / Regional',
-                image: 'assets/images/contract_vehicle.png',
-                icon: Icons.car_rental,
-                onTap: () => openPage(
-                  const CityGoServiceCategoryPage(
-                    service: 'Contract Vehicles',
                   ),
                 ),
               ),
