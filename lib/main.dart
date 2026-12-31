@@ -162,6 +162,9 @@ const String savedMessagesKey =
 
 const double machineryListingFee = 1000.0;
 
+const double defaultRideFare = 200.0;
+
+
 // ============================================================
 // CITY GO ADDIS FIREBASE SERVICES
 // ============================================================
