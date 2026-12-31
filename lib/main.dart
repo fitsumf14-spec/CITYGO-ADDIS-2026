@@ -1,3 +1,4 @@
+
 // ============================================================
 // CITY GO ADDIS
 // PART 1 / 12
@@ -2323,7 +2324,7 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
 
   double get fare {
     return double.tryParse(fareController.text.trim()) ??
-        CityGoRules.defaultRideFare;
+        defaultRideFare;
   }
 
   double get commission => fare * 0.05;
@@ -2356,7 +2357,7 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
       lastDate: now.add(const Duration(days: 4)),
     );
 
-    if (selected == null) return;
+    if (selected == null || !mounted) return;
 
     setState(() {
       bookingDate = selected;
@@ -2370,35 +2371,52 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
       return;
     }
 
-    if (fare <= 0) {
+    final parsedFare = double.tryParse(fareController.text.trim());
+
+    if (parsedFare == null ||
+        !parsedFare.isFinite ||
+        parsedFare <= 0) {
       showMessage('Enter a valid fare.');
       return;
     }
 
-    if (bookingDate.isAfter(
-      DateTime.now().add(const Duration(days: 4)),
-    )) {
+    final DateTime now = DateTime.now();
+
+    if (bookingDate.isBefore(
+          DateTime(now.year, now.month, now.day),
+        ) ||
+        bookingDate.isAfter(
+          now.add(const Duration(days: 4)),
+        )) {
       showMessage('Advance booking is limited to 4 days.');
       return;
     }
+
+    if (isSubmitting) return;
 
     setState(() {
       isSubmitting = true;
     });
 
     try {
-      final String rideId = await CityGoFirebase.createRide(
+      final String? rideId = await CityGoFirebase.createRide(
         pickup: pickupController.text.trim(),
         destination: destinationController.text.trim(),
-        fare: fare,
-        bookingDate: Timestamp.fromDate(bookingDate),
+        fare: parsedFare,
+        bookingDate: bookingDate,
       );
 
       if (!mounted) return;
 
+      if (rideId == null || rideId.isEmpty) {
+        showMessage('Could not create ride request.');
+        return;
+      }
+
       setState(() {
         activeRideId = rideId;
-        activePassengerUid = CityGoFirebase.auth.currentUser?.uid;
+        activePassengerUid =
+            CityGoFirebase.auth.currentUser?.uid;
         rideStatus = 'requested';
       });
 
@@ -2415,6 +2433,11 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
   }
 
   Future<void> acceptRide(String rideId) async {
+    if (rideId.trim().isEmpty) {
+      showMessage('Invalid ride request.');
+      return;
+    }
+
     try {
       await CityGoFirebase.acceptRide(rideId);
 
@@ -2422,7 +2445,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
 
       setState(() {
         activeRideId = rideId;
-        activeDriverUid = CityGoFirebase.auth.currentUser?.uid;
+        activeDriverUid =
+            CityGoFirebase.auth.currentUser?.uid;
         rideStatus = 'accepted';
       });
 
@@ -2435,6 +2459,17 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
   Future<void> updateRide(String status) async {
     if (activeRideId == null) {
       showMessage('There is no active ride.');
+      return;
+    }
+
+    const allowedStatuses = {
+      'arrived',
+      'started',
+      'completed',
+    };
+
+    if (!allowedStatuses.contains(status)) {
+      showMessage('Invalid ride status.');
       return;
     }
 
@@ -2461,10 +2496,15 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
   }
 
   Future<void> cancelActiveRide() async {
-    if (activeRideId == null) return;
+    if (activeRideId == null) {
+      showMessage('There is no active ride.');
+      return;
+    }
+
+    final rideId = activeRideId!;
 
     try {
-      await CityGoFirebase.cancelRide(activeRideId!);
+      await CityGoFirebase.cancelRide(rideId);
 
       if (!mounted) return;
 
