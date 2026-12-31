@@ -662,7 +662,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     );
   }
 
-  // ==========================================================
+    // ==========================================================
   // MAIN SERVICES
   // ==========================================================
 
@@ -688,42 +688,49 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
             childAspectRatio: 1.25,
             children: [
               serviceCard(
-                title: CityGoStrings.ride,
-                subtitle: 'Ride',
-                image: 'assets/images/sedan.png',
-                icon: Icons.local_taxi,
-                onTap: openRide,
-              ),
-              serviceCard(
-                title: 'SUV',
-                subtitle: CityGoStrings.text('ኤስዩቪ', 'SUV'),
-                image: 'assets/images/suv.png',
-                icon: Icons.directions_car,
+                title: CityGoStrings.machinery,
+                subtitle: 'Machinery Rental',
+                image: 'assets/images/excavator.png',
+                icon: Icons.construction,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
-                    service: 'Light Vehicles',
+                    service: 'Machinery',
                   ),
                 ),
               ),
               serviceCard(
-                title: CityGoStrings.minibus,
-                subtitle: 'Minibus',
-                image: 'assets/images/minibus.png',
-                icon: Icons.airport_shuttle,
+                title: CityGoStrings.heavyTrucks,
+                subtitle: 'Heavy Truck Rental',
+                image: 'assets/images/tipper_truck.png',
+                icon: Icons.fire_truck,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
-                    service: 'Minibus',
+                    service: 'Heavy Trucks',
                   ),
                 ),
               ),
               serviceCard(
                 title: CityGoStrings.cargo,
-                subtitle: 'Cargo',
+                subtitle: 'Cargo Transport',
                 image: 'assets/images/small_cargo.png',
                 icon: Icons.local_shipping,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
                     service: 'Cargo',
+                  ),
+                ),
+              ),
+              serviceCard(
+                title: CityGoStrings.text(
+                  'ቀላል ተሽከርካሪዎች',
+                  'Light Vehicles',
+                ),
+                subtitle: 'Sedan • SUV • 4x4',
+                image: 'assets/images/suv.png',
+                icon: Icons.directions_car,
+                onTap: () => openPage(
+                  const CityGoServiceCategoryPage(
+                    service: 'Light Vehicles',
                   ),
                 ),
               ),
