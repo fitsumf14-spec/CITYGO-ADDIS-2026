@@ -1,39 +1,3 @@
-
-// ============================================================
-// CITY GO ADDIS
-// PART 1 / 12
-// APP FOUNDATION • COLORS • LANGUAGE • FIREBASE
-// ============================================================
-
-import 'dart:async';
-import 'dart:convert';
-import 'dart:math';
-
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart';
-
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:video_player/video_player.dart';
-import 'package:geolocator/geolocator.dart';
-
-// ============================================================
-// CITY GO ADDIS — BRAND
-// ============================================================
-
-const String appName = 'CITY GO ADDIS';
-const String appTagline = 'Your city. Your journey.';
-const String appMotto = 'Ride smart. Travel safe.';
-const String appLocation = 'ADDIS ABABA • ETHIOPIA';
-
-const String appAmharicName = 'ሲቲ ጎ አዲስ';
-const String appAmharicMotto = 'በደህንነት ይጓዙ።';
-
 // ============================================================
 // BRAND COLORS
 // ============================================================
@@ -54,379 +18,22 @@ const Color lightBorder = Color(0xFFE0E6EF);
 const Color green = appGreen;
 
 // ============================================================
-// BUSINESS RULES
+// CITY GO COLORS — SHARED COLOR REFERENCES
 // ============================================================
 
-const double defaultRideFare = 200.0;
-
-const double rideCommissionRate = 0.05;
-const double driverPaymentRate = 0.95;
-
-const int machineryListingFee = 1000;
-const int maximumVideoSeconds = 60;
-const int maximumAdvanceBookingDays = 4;
-
-const int minimumRating = 1;
-const int maximumRating = 5;
-
-// ============================================================
-// LOCAL STORAGE KEYS
-// ============================================================
-
-const String pendingReviewsKey = 'citygo_pending_reviews';
-const String savedReviewsKey = 'citygo_saved_reviews';
-
-const String savedListingsKey = 'citygo_saved_listings';
-const String savedNotificationsKey = 'citygo_saved_notifications';
-const String savedLanguageKey = 'citygo_saved_language';
-
-const String savedRideHistoryKey = 'citygo_saved_ride_history';
-const String savedRideRequestsKey = 'citygo_saved_ride_requests';
-
-const String savedMessagesKey = 'citygo_saved_messages';
-const String savedFavoritesKey = 'citygo_saved_favorites';
-
-const String savedEmergencyContactKey =
-    'citygo_saved_emergency_contact';
-
-// ============================================================
-// LANGUAGE SYSTEM
-// ============================================================
-
-enum CityGoLanguage {
-  amharic,
-  english,
+class CityGoColors {
+  static const Color navy = Color(0xFF082B70);
+  static const Color blue = Color(0xFF063B91);
+  static const Color brightBlue = Color(0xFF0864E8);
+  static const Color gold = Color(0xFFFFC928);
+  static const Color coral = Color(0xFFE92732);
+  static const Color background = Color(0xFFF2F4F8);
+  static const Color green = Color(0xFF159447);
+  static const Color white = Colors.white;
+  static const Color darkText = Color(0xFF172033);
+  static const Color greyText = Color(0xFF687386);
+  static const Color lightBorder = Color(0xFFE0E6EF);
 }
-
-class CityGoStrings {
-  static CityGoLanguage currentLanguage = CityGoLanguage.amharic;
-
-  static String text(String am, String en) {
-    return currentLanguage == CityGoLanguage.amharic ? am : en;
-  }
-
-  static String get home => text('መነሻ', 'Home');
-
-  static String get ride => text('ጉዞ', 'Ride');
-
-  static String get calendar => text('ቀን መቁጠሪያ', 'Calendar');
-
-  static String get history => text('የጉዞ ታሪክ', 'History');
-
-  static String get safety => text('ደህንነት', 'Safety');
-
-  static String get profile => text('መገለጫ', 'Profile');
-
-  static String get services => text('አገልግሎቶች', 'Services');
-
-  static String get machinery => text('ማሽነሪ', 'Machinery');
-
-  static String get heavyTrucks => text('ከባድ መኪናዎች', 'Heavy Trucks');
-
-  static String get cargo => text('ጭነት', 'Cargo');
-
-  static String get lightVehicles => text('ቀላል መኪናዎች', 'Light Vehicles');
-
-  static String get intercity => text('ከተማ አቋራጭ', 'Intercity');
-
-  static String get peopleTransport => text('የሰዎች ትራንስፖርት', 'People Transport');
-
-  static String get sharedRide => text('የጋራ ጉዞ', 'Shared Ride');
-
-  static String get minibus => text('ሚኒባስ', 'Minibus');
-
-  static String get pickup => text('መነሻ', 'Pickup');
-
-  static String get destination => text('መድረሻ', 'Destination');
-
-  static String get bookRide => text('ጉዞ ይጠይቁ', 'Book a Ride');
-
-  static String get chooseLocation => text('ቦታ ይምረጡ', 'Choose Location');
-
-  static String get price => text('ዋጋ', 'Price');
-
-  static String get rentalPeriod => text('የኪራይ ጊዜ', 'Rental Period');
-
-  static String get uploadPhotos => text('ፎቶዎችን ይጫኑ', 'Upload Photos');
-
-  static String get uploadVideo => text('ቪዲዮ ይጫኑ', 'Upload Video');
-
-  static String get listingFee => text('የማስታወቂያ ክፍያ', 'Listing Fee');
-
-  static String get reviews => text('ግምገማዎች', 'Ratings & Reviews');
-
-  static String get settings => text('ቅንብሮች', 'Settings');
-
-  static String get notifications => text('ማሳወቂያዎች', 'Notifications');
-
-  static String get language => text('ቋንቋ', 'Language');
-
-  static String get cancel => text('ይቅር', 'Cancel');
-
-  static String get save => text('አስቀምጥ', 'Save');
-
-  static String get search => text('ፈልግ', 'Search');
-
-  static String get confirm => text('አረጋግጥ', 'Confirm');
-
-  static String get contact => text('ግንኙነት', 'Contact');
-
-  static String get location => text('አካባቢ', 'Location');
-
-  static String get loading => text('በመጫን ላይ...', 'Loading...');
-
-  static String get error => text('ስህተት', 'Error');
-
-  static String get success => text('ተሳክቷል', 'Success');
-}
-
-// ============================================================
-// APP THEME
-// ============================================================
-
-ThemeData cityGoTheme() {
-  return ThemeData(
-    useMaterial3: true,
-    scaffoldBackgroundColor: appBackground,
-    primaryColor: navy,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: navy,
-      primary: navy,
-      secondary: gold,
-      surface: white,
-      error: coral,
-    ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: navy,
-      foregroundColor: white,
-      elevation: 0,
-      centerTitle: false,
-      titleTextStyle: TextStyle(
-        color: white,
-        fontSize: 20,
-        fontWeight: FontWeight.bold,
-      ),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: gold,
-        foregroundColor: navy,
-        minimumSize: const Size(48, 52),
-        textStyle: const TextStyle(
-          fontWeight: FontWeight.bold,
-          fontSize: 16,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
-      ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: white,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 15,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: lightBorder),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: lightBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: brightBlue, width: 2),
-      ),
-    ),
-    cardTheme: CardThemeData(
-      color: white,
-      elevation: 2,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
-    ),
-  );
-}
-
-// ============================================================
-// FIREBASE SERVICE
-// ============================================================
-
-class CityGoFirebase {
-  static FirebaseAuth? _auth;
-  static FirebaseFirestore? _firestore;
-
-  static bool isInitialized = false;
-
-  static FirebaseAuth? get auth => _auth;
-
-  static FirebaseFirestore? get firestore => _firestore;
-
-  static String? get currentUid => _auth?.currentUser?.uid;
-
-  static bool get isSignedIn => _auth?.currentUser != null;
-
-  static Future<void> initialize() async {
-    try {
-      if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp();
-      }
-
-      _auth = FirebaseAuth.instance;
-      _firestore = FirebaseFirestore.instance;
-
-      isInitialized = true;
-    } catch (e) {
-      debugPrint('CITY GO ADDIS Firebase initialization: $e');
-      isInitialized = false;
-    }
-  }
-
-  static Future<bool> signInAnonymously() async {
-    try {
-      if (!isInitialized || _auth == null) {
-        return false;
-      }
-
-      if (_auth!.currentUser != null) {
-        return true;
-      }
-
-      await _auth!.signInAnonymously();
-      return true;
-    } catch (e) {
-      debugPrint('Anonymous sign-in error: $e');
-      return false;
-    }
-  }
-
-  static Future<String?> createRide({
-    required String pickup,
-    required String destination,
-    required double fare,
-    DateTime? bookingDate,
-  }) async {
-    try {
-      if (_firestore == null || currentUid == null) {
-        return null;
-      }
-
-      final doc = await _firestore!.collection('rides').add({
-        'passengerUid': currentUid,
-        'pickup': pickup,
-        'destination': destination,
-        'fare': fare,
-        'commission': fare * rideCommissionRate,
-        'driverPayment': fare * driverPaymentRate,
-        'bookingDate': bookingDate?.toIso8601String(),
-        'status': 'requested',
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-
-      return doc.id;
-    } catch (e) {
-      debugPrint('Create ride error: $e');
-      return null;
-    }
-  }
-
-  static Stream<DocumentSnapshot<Map<String, dynamic>>>? watchRide(
-    String rideId,
-  ) {
-    if (_firestore == null) return null;
-
-    return _firestore!
-        .collection('rides')
-        .doc(rideId)
-        .snapshots();
-  }
-
-  static Future<bool> acceptRide(String rideId) async {
-    try {
-      if (_firestore == null || currentUid == null) {
-        return false;
-      }
-
-      await _firestore!.collection('rides').doc(rideId).update({
-        'driverUid': currentUid,
-        'status': 'accepted',
-        'acceptedAt': FieldValue.serverTimestamp(),
-      });
-
-      return true;
-    } catch (e) {
-      debugPrint('Accept ride error: $e');
-      return false;
-    }
-  }
-
-  static Future<bool> updateRideStatus({
-    required String rideId,
-    required String status,
-  }) async {
-    try {
-      if (_firestore == null) return false;
-
-      await _firestore!.collection('rides').doc(rideId).update({
-        'status': status,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-
-      return true;
-    } catch (e) {
-      debugPrint('Ride status update error: $e');
-      return false;
-    }
-  }
-
-  static Future<bool> cancelRide(String rideId) async {
-    return updateRideStatus(
-      rideId: rideId,
-      status: 'cancelled',
-    );
-  }
-}
-
-// ============================================================
-// APP INITIALIZATION
-// ============================================================
-
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  await CityGoFirebase.initialize();
-
-  await CityGoFirebase.signInAnonymously();
-
-  runApp(const CityGoAddisApp());
-}
-
-// ============================================================
-// ROOT APP
-// ============================================================
-
-class CityGoAddisApp extends StatelessWidget {
-  const CityGoAddisApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: appName,
-      debugShowCheckedModeBanner: false,
-      theme: cityGoTheme(),
-      home: const CityGoHomeEntry(),
-    );
-  }
-}
-
-// ============================================================
-// END PART 1
-// NEXT: PART 2 — HOME PAGE / HERO / SERVICES / NAVIGATION
-// ============================================================
 // ============================================================
 // CITY GO ADDIS
 // PART 2 / 12
@@ -491,6 +98,8 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
       ),
     );
 
+    controller.dispose();
+
     if (result != null && result.isNotEmpty && mounted) {
       setState(() {
         if (pickup) {
@@ -503,10 +112,25 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
   }
 
   void openRide() {
+    if (pickupLocation.trim().isEmpty ||
+        destinationLocation.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            CityGoStrings.text(
+              'እባክዎ የመነሻና የመድረሻ ቦታ ይምረጡ።',
+              'Please select pickup and destination.',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
     openPage(
       CityGoRidePage(
-        initialPickup: pickupLocation,
-        initialDestination: destinationLocation,
+        pickup: pickupLocation,
+        destination: destinationLocation,
       ),
     );
   }
@@ -1551,16 +1175,12 @@ class CityGoServiceCategoryPage extends StatelessWidget {
 // END PART 3
 // NEXT: PART 4 — LISTING / RENTAL AD / PHOTO & VIDEO UPLOAD
 // ============================================================
-// ============================================================
-// CITY GO ADDIS
-// PART 4 / 12
-// RENTAL LISTING • PHOTOS • VIDEO • LISTING FEE
-// ============================================================
 
-import 'dart:io';
-
-// Note: Keep this import in PART 1 with the other imports.
-// Do not place imports in the middle of main.dart.
+ // ============================================================
+ // CITY GO ADDIS
+ // PART 4 / 12
+ // RENTAL LISTING • PHOTOS • VIDEO • LISTING FEE
+ // ============================================================
 
 class CityGoServiceItemPage extends StatefulWidget {
   final String service;
@@ -1581,30 +1201,24 @@ class _CityGoServiceItemPageState
     extends State<CityGoServiceItemPage> {
   final ImagePicker picker = ImagePicker();
 
+  late final TextEditingController vehicleNameController;
   final TextEditingController priceController =
       TextEditingController();
-
   final TextEditingController locationController =
       TextEditingController();
-
   final TextEditingController rentalPeriodController =
       TextEditingController();
-
   final TextEditingController descriptionController =
       TextEditingController();
-
   final TextEditingController ownerPhoneController =
       TextEditingController();
-
   final TextEditingController ownerAddressController =
       TextEditingController();
 
   final List<XFile> selectedPhotos = [];
-
   XFile? selectedVideo;
 
   DateTime? rentalDate;
-
   bool hasOperator = false;
   bool isSubmitting = false;
 
@@ -1614,13 +1228,20 @@ class _CityGoServiceItemPageState
 
   bool get requiresVideo => requiresListingFee;
 
+  @override
+  void initState() {
+    super.initState();
+    vehicleNameController =
+        TextEditingController(text: widget.item);
+  }
+
   Future<void> selectPhotos() async {
     try {
       final images = await picker.pickMultiImage(
         imageQuality: 85,
       );
 
-      if (!mounted) return;
+      if (!mounted || images.isEmpty) return;
 
       setState(() {
         selectedPhotos.addAll(images);
@@ -1637,7 +1258,7 @@ class _CityGoServiceItemPageState
         maxDuration: const Duration(seconds: 60),
       );
 
-      if (video == null) return;
+      if (!mounted || video == null) return;
 
       setState(() {
         selectedVideo = video;
@@ -1685,6 +1306,20 @@ class _CityGoServiceItemPageState
       return;
     }
 
+    final price = double.tryParse(
+      priceController.text.trim(),
+    );
+
+    if (price == null || price <= 0) {
+      showMessage(
+        CityGoStrings.text(
+          'ትክክለኛ ዋጋ ያስገቡ',
+          'Enter a valid price',
+        ),
+      );
+      return;
+    }
+
     if (selectedPhotos.isEmpty) {
       showMessage(
         CityGoStrings.text(
@@ -1716,17 +1351,31 @@ class _CityGoServiceItemPageState
           prefs.getStringList(savedListingsKey) ?? [];
 
       final listing = <String, dynamic>{
-        'id': DateTime.now().millisecondsSinceEpoch.toString(),
+        'id': DateTime.now()
+            .millisecondsSinceEpoch
+            .toString(),
         'service': widget.service,
         'vehicleName': widget.item,
-        'price': priceController.text.trim(),
-        'rentalPeriod': rentalPeriodController.text.trim(),
+        'price': price,
+        'rentalPeriod':
+            rentalPeriodController.text.trim(),
         'location': locationController.text.trim(),
-        'description': descriptionController.text.trim(),
-        'ownerPhone': ownerPhoneController.text.trim(),
-        'ownerAddress': ownerAddressController.text.trim(),
-        'photoPaths': selectedPhotos.map((e) => e.path).toList(),
+        'description':
+            descriptionController.text.trim(),
+
+        // Private owner information:
+        // Do not display these fields in public listing cards.
+        'ownerPhone':
+            ownerPhoneController.text.trim(),
+        'ownerAddress':
+            ownerAddressController.text.trim(),
+
+        // Local device paths only.
+        // Backend upload is still required for public access.
+        'photoPaths':
+            selectedPhotos.map((e) => e.path).toList(),
         'videoPath': selectedVideo?.path,
+
         'hasOperator': hasOperator,
         'rentalDate': rentalDate?.toIso8601String(),
         'listingFee': requiresListingFee
@@ -1767,6 +1416,7 @@ class _CityGoServiceItemPageState
 
   @override
   void dispose() {
+    vehicleNameController.dispose();
     priceController.dispose();
     locationController.dispose();
     rentalPeriodController.dispose();
@@ -1839,9 +1489,7 @@ class _CityGoServiceItemPageState
           ),
 
           field(
-            controller: TextEditingController(
-              text: widget.item,
-            ),
+            controller: vehicleNameController,
             label: widget.item,
             icon: Icons.directions_car,
             readOnly: true,
@@ -1879,7 +1527,10 @@ class _CityGoServiceItemPageState
               'Price in ETB',
             ),
             icon: Icons.payments,
-            keyboardType: TextInputType.number,
+            keyboardType:
+                const TextInputType.numberWithOptions(
+              decimal: true,
+            ),
           ),
 
           const SizedBox(height: 12),
@@ -1904,7 +1555,10 @@ class _CityGoServiceItemPageState
                       'የሚጀምርበትን ቀን ይምረጡ',
                       'Choose rental start date',
                     )
-                  : rentalDate!.toString().split(' ').first,
+                  : rentalDate!
+                      .toString()
+                      .split(' ')
+                      .first,
             ),
           ),
 
@@ -1990,7 +1644,8 @@ class _CityGoServiceItemPageState
           SizedBox(
             height: 55,
             child: ElevatedButton.icon(
-              onPressed: isSubmitting ? null : submitListing,
+              onPressed:
+                  isSubmitting ? null : submitListing,
               icon: const Icon(Icons.publish),
               label: Text(
                 CityGoStrings.text(
@@ -2058,8 +1713,11 @@ class _CityGoServiceItemPageState
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: selectPhotos,
-              icon: const Icon(Icons.add_photo_alternate),
+              onPressed:
+                  isSubmitting ? null : selectPhotos,
+              icon: const Icon(
+                Icons.add_photo_alternate,
+              ),
               label: Text(
                 CityGoStrings.text(
                   'ፎቶ ይምረጡ',
@@ -2068,6 +1726,7 @@ class _CityGoServiceItemPageState
               ),
             ),
           ),
+
           if (selectedPhotos.isNotEmpty)
             SizedBox(
               height: 115,
@@ -2079,10 +1738,12 @@ class _CityGoServiceItemPageState
 
                   return Container(
                     width: 110,
-                    margin: const EdgeInsets.only(right: 8),
+                    margin:
+                        const EdgeInsets.only(right: 8),
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius:
+                          BorderRadius.circular(12),
                     ),
                     child: Stack(
                       fit: StackFit.expand,
@@ -2097,20 +1758,33 @@ class _CityGoServiceItemPageState
                               );
                             }
 
+                            if (snapshot.hasError) {
+                              return const Center(
+                                child: Icon(
+                                  Icons.broken_image,
+                                ),
+                              );
+                            }
+
                             return const Center(
-                              child: CircularProgressIndicator(),
+                              child:
+                                  CircularProgressIndicator(),
                             );
                           },
                         ),
+
                         Positioned(
                           top: 4,
                           right: 4,
                           child: IconButton(
-                            onPressed: () {
-                              setState(() {
-                                selectedPhotos.removeAt(index);
-                              });
-                            },
+                            onPressed: isSubmitting
+                                ? null
+                                : () {
+                                    setState(() {
+                                      selectedPhotos
+                                          .removeAt(index);
+                                    });
+                                  },
                             icon: const Icon(
                               Icons.close,
                               color: white,
@@ -2132,69 +1806,66 @@ class _CityGoServiceItemPageState
   }
 
   Widget videoUploadCard() {
-  return Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: white,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: lightBorder),
-    ),
-    child: Column(
-      children: [
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: isSubmitting ? null : selectVideo,
-            icon: const Icon(Icons.video_library),
-            label: Text(
-              CityGoStrings.text(
-                'ቪዲዮ ይምረጡ',
-                'Choose Video',
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: lightBorder),
+      ),
+      child: Column(
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed:
+                  isSubmitting ? null : selectVideo,
+              icon: const Icon(Icons.video_library),
+              label: Text(
+                CityGoStrings.text(
+                  'ቪዲዮ ይምረጡ',
+                  'Choose Video',
+                ),
               ),
             ),
           ),
-        ),
-        if (selectedVideo != null)
-          ListTile(
-            leading: const Icon(
-              Icons.video_file,
-              color: brightBlue,
-              size: 35,
-            ),
-            title: Text(
-              selectedVideo!.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Text(
-              CityGoStrings.text(
-                'ቪዲዮ ተመርጧል',
-                'Video selected',
+
+          if (selectedVideo != null)
+            ListTile(
+              leading: const Icon(
+                Icons.video_file,
+                color: brightBlue,
+                size: 35,
+              ),
+              title: Text(
+                selectedVideo!.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(
+                CityGoStrings.text(
+                  'ቪዲዮ ተመርጧል',
+                  'Video selected',
+                ),
+              ),
+              trailing: IconButton(
+                onPressed: isSubmitting
+                    ? null
+                    : () {
+                        setState(() {
+                          selectedVideo = null;
+                        });
+                      },
+                icon: const Icon(
+                  Icons.close,
+                  color: coral,
+                ),
               ),
             ),
-            trailing: IconButton(
-              onPressed: isSubmitting
-                  ? null
-                  : () {
-                      setState(() {
-                        selectedVideo = null;
-                      });
-                    },
-              icon: const Icon(
-                Icons.close,
-                color: coral,
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-
-  // ==========================================================
-  // LISTING FEE INFORMATION
-  // ==========================================================
+        ],
+      ),
+    );
+  }
 
   Widget feeInformationCard() {
     return Container(
@@ -2208,7 +1879,8 @@ class _CityGoServiceItemPageState
         ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
         children: [
           Row(
             children: [
@@ -2233,7 +1905,9 @@ class _CityGoServiceItemPageState
               ),
             ],
           ),
+
           const SizedBox(height: 12),
+
           Text(
             requiresListingFee
                 ? 'ETB $machineryListingFee'
@@ -2247,7 +1921,9 @@ class _CityGoServiceItemPageState
               fontWeight: FontWeight.w900,
             ),
           ),
+
           const SizedBox(height: 8),
+
           Text(
             CityGoStrings.text(
               'የማሽነሪና ከባድ መኪና ማስታወቂያ ከመታተሙ በፊት ክፍያው በአስተዳደር መረጋገጥ አለበት።',
@@ -2259,8 +1935,10 @@ class _CityGoServiceItemPageState
               height: 1.5,
             ),
           ),
+
           const SizedBox(height: 10),
           const Divider(color: gold),
+
           Text(
             CityGoStrings.text(
               'ማሳሰቢያ፦ ይህ ክፍያ ከጉዞ 5% ኮሚሽን የተለየ ነው።',
@@ -2282,10 +1960,11 @@ class _CityGoServiceItemPageState
 // END PART 4
 // NEXT: PART 5 — RIDE BOOKING / DRIVER & PASSENGER
 // ============================================================
-   // ==========================================================
+
+// ============================================================
 // PART 5 / 12
 // RIDE BOOKING • DRIVER & PASSENGER
-// ==========================================================
+// ============================================================
 
 class CityGoRidePage extends StatefulWidget {
   final String pickup;
@@ -2298,11 +1977,13 @@ class CityGoRidePage extends StatefulWidget {
   });
 
   @override
-  State<CityGoRidePage> createState() => _CityGoRidePageState();
+  State<CityGoRidePage> createState() =>
+      _CityGoRidePageState();
 }
 
 class _CityGoRidePageState extends State<CityGoRidePage> {
-  final TextEditingController pickupController = TextEditingController();
+  final TextEditingController pickupController =
+      TextEditingController();
   final TextEditingController destinationController =
       TextEditingController();
   final TextEditingController fareController =
@@ -2322,10 +2003,9 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
   String? activeDriverUid;
   String? activePassengerUid;
 
-  double get fare {
-    return double.tryParse(fareController.text.trim()) ??
-        defaultRideFare;
-  }
+  double get fare =>
+      double.tryParse(fareController.text.trim()) ??
+      defaultRideFare;
 
   double get commission => fare * 0.05;
 
@@ -2349,12 +2029,16 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
 
   Future<void> chooseBookingDate() async {
     final DateTime now = DateTime.now();
+    final DateTime today =
+        DateTime(now.year, now.month, now.day);
 
     final DateTime? selected = await showDatePicker(
       context: context,
-      initialDate: bookingDate.isBefore(now) ? now : bookingDate,
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 4)),
+      initialDate: bookingDate.isBefore(today)
+          ? today
+          : bookingDate,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 4)),
     );
 
     if (selected == null || !mounted) return;
@@ -2367,11 +2051,14 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
   Future<void> requestRide() async {
     if (pickupController.text.trim().isEmpty ||
         destinationController.text.trim().isEmpty) {
-      showMessage('Please enter pickup and destination.');
+      showMessage(
+        'Please enter pickup and destination.',
+      );
       return;
     }
 
-    final parsedFare = double.tryParse(fareController.text.trim());
+    final parsedFare =
+        double.tryParse(fareController.text.trim());
 
     if (parsedFare == null ||
         !parsedFare.isFinite ||
@@ -2381,14 +2068,16 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     }
 
     final DateTime now = DateTime.now();
+    final DateTime today =
+        DateTime(now.year, now.month, now.day);
+    final DateTime lastAllowed =
+        today.add(const Duration(days: 4));
 
-    if (bookingDate.isBefore(
-          DateTime(now.year, now.month, now.day),
-        ) ||
-        bookingDate.isAfter(
-          now.add(const Duration(days: 4)),
-        )) {
-      showMessage('Advance booking is limited to 4 days.');
+    if (bookingDate.isBefore(today) ||
+        bookingDate.isAfter(lastAllowed)) {
+      showMessage(
+        'Advance booking is limited to 4 days.',
+      );
       return;
     }
 
@@ -2399,7 +2088,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     });
 
     try {
-      final String? rideId = await CityGoFirebase.createRide(
+      final String? rideId =
+          await CityGoFirebase.createRide(
         pickup: pickupController.text.trim(),
         destination: destinationController.text.trim(),
         fare: parsedFare,
@@ -2409,20 +2099,24 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
       if (!mounted) return;
 
       if (rideId == null || rideId.isEmpty) {
-        showMessage('Could not create ride request.');
+        showMessage(
+          'Could not create ride request. Check connection and sign-in.',
+        );
         return;
       }
 
       setState(() {
         activeRideId = rideId;
         activePassengerUid =
-            CityGoFirebase.auth.currentUser?.uid;
+            CityGoFirebase.auth?.currentUser?.uid;
         rideStatus = 'requested';
       });
 
       showMessage('Ride request submitted successfully.');
     } catch (e) {
-      showMessage('Could not submit ride request. Please try again.');
+      showMessage(
+        'Could not submit ride request. Please try again.',
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -2439,14 +2133,20 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     }
 
     try {
-      await CityGoFirebase.acceptRide(rideId);
+      final bool accepted =
+          await CityGoFirebase.acceptRide(rideId);
 
       if (!mounted) return;
+
+      if (!accepted) {
+        showMessage('Could not accept this ride.');
+        return;
+      }
 
       setState(() {
         activeRideId = rideId;
         activeDriverUid =
-            CityGoFirebase.auth.currentUser?.uid;
+            CityGoFirebase.auth?.currentUser?.uid;
         rideStatus = 'accepted';
       });
 
@@ -2474,12 +2174,18 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     }
 
     try {
-      await CityGoFirebase.updateRideStatus(
-        activeRideId!,
-        status,
+      final bool updated =
+          await CityGoFirebase.updateRideStatus(
+        rideId: activeRideId!,
+        status: status,
       );
 
       if (!mounted) return;
+
+      if (!updated) {
+        showMessage('Could not update ride status.');
+        return;
+      }
 
       setState(() {
         rideStatus = status;
@@ -2501,12 +2207,18 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
       return;
     }
 
-    final rideId = activeRideId!;
+    final String rideId = activeRideId!;
 
     try {
-      await CityGoFirebase.cancelRide(rideId);
+      final bool cancelled =
+          await CityGoFirebase.cancelRide(rideId);
 
       if (!mounted) return;
+
+      if (!cancelled) {
+        showMessage('Could not cancel ride.');
+        return;
+      }
 
       setState(() {
         rideStatus = 'cancelled';
@@ -2538,7 +2250,10 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
       keyboardType: keyboardType,
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon, color: CityGoColors.blue),
+        prefixIcon: Icon(
+          icon,
+          color: CityGoColors.blue,
+        ),
         filled: true,
         fillColor: Colors.white,
         border: OutlineInputBorder(
@@ -2572,27 +2287,38 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
             ),
             const SizedBox(height: 10),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment:
+                  MainAxisAlignment.spaceBetween,
               children: [
                 const Text('Total fare'),
-                Text('${fare.toStringAsFixed(2)} ETB'),
+                Text(
+                  '${fare.toStringAsFixed(2)} ETB',
+                ),
               ],
             ),
             const SizedBox(height: 6),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment:
+                  MainAxisAlignment.spaceBetween,
               children: [
-                const Text('CITY GO ADDIS commission (5%)'),
-                Text('${commission.toStringAsFixed(2)} ETB'),
+                const Text(
+                  'CITY GO ADDIS commission (5%)',
+                ),
+                Text(
+                  '${commission.toStringAsFixed(2)} ETB',
+                ),
               ],
             ),
             const Divider(height: 18),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment:
+                  MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
                   'Driver receives (95%)',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 Text(
                   '${driverPayment.toStringAsFixed(2)} ETB',
@@ -2676,6 +2402,11 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
           setState(() {
             isOnline = value;
           });
+          showMessage(
+            isOnline
+                ? 'Online status is currently local only; server matching is pending.'
+                : 'You are offline.',
+          );
         },
       ),
     );
@@ -2688,7 +2419,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
           children: [
             const Text(
               'Current ride status',
@@ -2749,12 +2481,15 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
               child: const Text('Complete trip'),
             ),
           ),
-        if (rideStatus != 'completed' && rideStatus != 'cancelled')
+        if (rideStatus != 'completed' &&
+            rideStatus != 'cancelled')
           TextButton(
             onPressed: cancelActiveRide,
             child: const Text(
               'Cancel ride',
-              style: TextStyle(color: CityGoColors.coral),
+              style: TextStyle(
+                color: CityGoColors.coral,
+              ),
             ),
           ),
       ],
@@ -2781,7 +2516,8 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
           label: 'Fare (ETB)',
           controller: fareController,
           icon: Icons.payments,
-          keyboardType: const TextInputType.numberWithOptions(
+          keyboardType:
+              const TextInputType.numberWithOptions(
             decimal: true,
           ),
         ),
@@ -2793,15 +2529,20 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
-            onPressed: isSubmitting ? null : requestRide,
+            onPressed:
+                isSubmitting ? null : requestRide,
             icon: const Icon(Icons.local_taxi),
             label: Text(
-              isSubmitting ? 'Submitting...' : 'Request a ride',
+              isSubmitting
+                  ? 'Submitting...'
+                  : 'Request a ride',
             ),
             style: ElevatedButton.styleFrom(
               backgroundColor: CityGoColors.gold,
               foregroundColor: CityGoColors.navy,
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(
+                vertical: 16,
+              ),
             ),
           ),
         ),
@@ -2816,9 +2557,11 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
         driverOnlineCard(),
         const SizedBox(height: 12),
         const Text(
-          'Ride requests will appear here when driver search '
-          'and request matching are connected.',
-          style: TextStyle(color: CityGoColors.greyText),
+          'Ride requests will appear here when driver '
+          'search and request matching are connected.',
+          style: TextStyle(
+            color: CityGoColors.greyText,
+          ),
         ),
       ],
     );
@@ -2853,8 +2596,10 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
   }
 }
 
-// END PART 5 / 12
+// ============================================================
+// END PART 5
 // NEXT: PART 6 — CALENDAR • RIDE HISTORY
+// ============================================================
 
 // ==========================================================
 // PART 6 / 12
@@ -2869,7 +2614,8 @@ class CityGoCalendarPage extends StatefulWidget {
       _CityGoCalendarPageState();
 }
 
-class _CityGoCalendarPageState extends State<CityGoCalendarPage> {
+class _CityGoCalendarPageState
+    extends State<CityGoCalendarPage> {
   DateTime selectedDate = DateTime.now();
 
   final List<Map<String, String>> events = [
@@ -2923,7 +2669,7 @@ class _CityGoCalendarPageState extends State<CityGoCalendarPage> {
       lastDate: DateTime(2040),
     );
 
-    if (date == null) return;
+    if (date == null || !mounted) return;
 
     setState(() {
       selectedDate = date;
@@ -2942,10 +2688,18 @@ class _CityGoCalendarPageState extends State<CityGoCalendarPage> {
       final month = int.parse(parts[0]);
       final day = int.parse(parts[1]);
 
-      final date = DateTime(selectedDate.year, month, day);
+      final date = DateTime(
+        selectedDate.year,
+        month,
+        day,
+      );
 
       return !date.isBefore(
-        DateTime(selectedDate.year, selectedDate.month, selectedDate.day),
+        DateTime(
+          selectedDate.year,
+          selectedDate.month,
+          selectedDate.day,
+        ),
       );
     }).toList();
   }
@@ -3025,7 +2779,8 @@ class CityGoHistoryPage extends StatefulWidget {
       _CityGoHistoryPageState();
 }
 
-class _CityGoHistoryPageState extends State<CityGoHistoryPage> {
+class _CityGoHistoryPageState
+    extends State<CityGoHistoryPage> {
   List<Map<String, dynamic>> history = [];
   bool isLoading = true;
 
@@ -3036,19 +2791,20 @@ class _CityGoHistoryPageState extends State<CityGoHistoryPage> {
   }
 
   Future<void> loadHistory() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(savedRideHistoryKey);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(savedRideHistoryKey);
 
-    if (saved != null && saved.isNotEmpty) {
-      try {
+      if (saved != null && saved.isNotEmpty) {
         final decoded = jsonDecode(saved) as List;
 
         history = decoded.map((item) {
           return Map<String, dynamic>.from(item as Map);
         }).toList();
-      } catch (_) {
-        history = [];
       }
+    } catch (e) {
+      history = [];
+      debugPrint('Ride history load error: $e');
     }
 
     if (!mounted) return;
@@ -3092,7 +2848,9 @@ class _CityGoHistoryPageState extends State<CityGoHistoryPage> {
     if (value == null) return '';
 
     try {
-      final date = DateTime.parse(value.toString()).toLocal();
+      final date = DateTime.parse(
+        value.toString(),
+      ).toLocal();
 
       return '${date.day}/${date.month}/${date.year} '
           '${date.hour.toString().padLeft(2, '0')}:'
@@ -3119,7 +2877,9 @@ class _CityGoHistoryPageState extends State<CityGoHistoryPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    item['status']?.toString().toUpperCase() ??
+                    item['status']
+                            ?.toString()
+                            .toUpperCase() ??
                         'RIDE',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
@@ -3139,7 +2899,9 @@ class _CityGoHistoryPageState extends State<CityGoHistoryPage> {
             const Divider(height: 20),
             Text('Pickup: ${item['pickup'] ?? ''}'),
             const SizedBox(height: 6),
-            Text('Destination: ${item['destination'] ?? ''}'),
+            Text(
+              'Destination: ${item['destination'] ?? ''}',
+            ),
             const SizedBox(height: 8),
             Text(
               displayDate(item['date']),
@@ -3163,7 +2925,9 @@ class _CityGoHistoryPageState extends State<CityGoHistoryPage> {
         foregroundColor: Colors.white,
       ),
       body: isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
           : history.isEmpty
               ? const Center(
                   child: Padding(
@@ -3187,14 +2951,19 @@ class _CityGoHistoryPageState extends State<CityGoHistoryPage> {
                 )
               : ListView(
                   padding: const EdgeInsets.all(16),
-                  children: history.map(historyCard).toList(),
+                  children: history
+                      .map(historyCard)
+                      .toList(),
                 ),
     );
   }
 }
 
+// ==========================================================
 // END PART 6 / 12
 // NEXT: PART 7 — SAFETY • EMERGENCY CONTACT
+// ==========================================================
+
 // ==========================================================
 // PART 7 / 12
 // SAFETY • EMERGENCY CONTACT
@@ -3231,21 +3000,25 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
   }
 
   Future<void> loadEmergencyContact() async {
-    final prefs = await SharedPreferences.getInstance();
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-    contactNameController.text =
-        prefs.getString('citygo_emergency_contact_name') ?? '';
+      contactNameController.text =
+          prefs.getString('citygo_emergency_contact_name') ?? '';
 
-    contactPhoneController.text =
-        prefs.getString('citygo_emergency_contact_phone') ?? '';
+      contactPhoneController.text =
+          prefs.getString('citygo_emergency_contact_phone') ?? '';
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      hasEmergencyContact =
-          contactNameController.text.isNotEmpty &&
-          contactPhoneController.text.isNotEmpty;
-    });
+      setState(() {
+        hasEmergencyContact =
+            contactNameController.text.isNotEmpty &&
+            contactPhoneController.text.isNotEmpty;
+      });
+    } catch (e) {
+      debugPrint('Emergency contact load error: $e');
+    }
   }
 
   Future<void> saveEmergencyContact() async {
@@ -3264,8 +3037,14 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      await prefs.setString('citygo_emergency_contact_name', name);
-      await prefs.setString('citygo_emergency_contact_phone', phone);
+      await prefs.setString(
+        'citygo_emergency_contact_name',
+        name,
+      );
+      await prefs.setString(
+        'citygo_emergency_contact_phone',
+        phone,
+      );
 
       if (!mounted) return;
 
@@ -3286,21 +3065,25 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
   }
 
   Future<void> deleteEmergencyContact() async {
-    final prefs = await SharedPreferences.getInstance();
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-    await prefs.remove('citygo_emergency_contact_name');
-    await prefs.remove('citygo_emergency_contact_phone');
+      await prefs.remove('citygo_emergency_contact_name');
+      await prefs.remove('citygo_emergency_contact_phone');
 
-    contactNameController.clear();
-    contactPhoneController.clear();
+      contactNameController.clear();
+      contactPhoneController.clear();
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      hasEmergencyContact = false;
-    });
+      setState(() {
+        hasEmergencyContact = false;
+      });
 
-    showMessage('Emergency contact removed.');
+      showMessage('Emergency contact removed.');
+    } catch (e) {
+      showMessage('Could not remove emergency contact.');
+    }
   }
 
   void showMessage(String message) {
@@ -3321,11 +3104,16 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: CityGoColors.background,
-          child: Icon(icon, color: CityGoColors.blue),
+          child: Icon(
+            icon,
+            color: CityGoColors.blue,
+          ),
         ),
         title: Text(
           title,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
         ),
         subtitle: Text(description),
       ),
@@ -3350,6 +3138,7 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
             const SizedBox(height: 12),
             TextField(
               controller: contactNameController,
+              textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
                 labelText: 'Contact name',
                 prefixIcon: Icon(Icons.person),
@@ -3370,15 +3159,20 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed:
-                    isSaving ? null : saveEmergencyContact,
+                onPressed: isSaving
+                    ? null
+                    : saveEmergencyContact,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: CityGoColors.navy,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                  ),
                 ),
                 child: Text(
-                  isSaving ? 'Saving...' : 'Save emergency contact',
+                  isSaving
+                      ? 'Saving...'
+                      : 'Save emergency contact',
                 ),
               ),
             ),
@@ -3386,14 +3180,18 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton.icon(
-                  onPressed: deleteEmergencyContact,
+                  onPressed: isSaving
+                      ? null
+                      : deleteEmergencyContact,
                   icon: const Icon(
                     Icons.delete_outline,
                     color: CityGoColors.coral,
                   ),
                   label: const Text(
                     'Remove contact',
-                    style: TextStyle(color: CityGoColors.coral),
+                    style: TextStyle(
+                      color: CityGoColors.coral,
+                    ),
                   ),
                 ),
               ),
@@ -3413,12 +3211,16 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
             'require a verified emergency service integration.',
           );
         },
-        icon: const Icon(Icons.warning_amber_rounded),
+        icon: const Icon(
+          Icons.warning_amber_rounded,
+        ),
         label: const Text('EMERGENCY / SOS'),
         style: ElevatedButton.styleFrom(
           backgroundColor: CityGoColors.coral,
           foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 17),
+          padding: const EdgeInsets.symmetric(
+            vertical: 17,
+          ),
         ),
       ),
     );
@@ -3461,7 +3263,9 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
                 SizedBox(height: 6),
                 Text(
                   'Ride smart. Travel safe.',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(
+                    color: Colors.white70,
+                  ),
                 ),
               ],
             ),
@@ -3520,13 +3324,15 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
   }
 }
 
+// ==========================================================
 // END PART 7 / 12
 // NEXT: PART 8 — PROFILE • SETTINGS
+// ==========================================================
+
 // ==========================================================
 // PART 8 / 12
 // PROFILE • SETTINGS
 // ==========================================================
-
 
 class CityGoProfilePage extends StatefulWidget {
   const CityGoProfilePage({super.key});
@@ -3550,7 +3356,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   bool isSaving = false;
 
   bool get isOwner {
-    final user = CityGoFirebase.auth.currentUser;
+    final user = CityGoFirebase.auth?.currentUser;
 
     return user != null &&
         !user.isAnonymous &&
@@ -3572,20 +3378,26 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   }
 
   Future<void> loadProfile() async {
-    final prefs = await SharedPreferences.getInstance();
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-    nameController.text =
-        prefs.getString('citygo_profile_name') ?? '';
-    phoneController.text =
-        prefs.getString('citygo_profile_phone') ?? '';
-    emailController.text =
-        prefs.getString('citygo_profile_email') ?? '';
+      nameController.text =
+          prefs.getString('citygo_profile_name') ?? '';
+      phoneController.text =
+          prefs.getString('citygo_profile_phone') ?? '';
+      emailController.text =
+          prefs.getString('citygo_profile_email') ?? '';
 
-    if (!mounted) return;
-    setState(() {});
+      if (!mounted) return;
+      setState(() {});
+    } catch (e) {
+      debugPrint('Profile load error: $e');
+    }
   }
 
   Future<void> saveProfile() async {
+    if (isSaving) return;
+
     setState(() {
       isSaving = true;
     });
@@ -3640,7 +3452,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   }
 
   Widget profileHeader() {
-    final user = CityGoFirebase.auth.currentUser;
+    final user = CityGoFirebase.auth?.currentUser;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -3675,7 +3487,9 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
             user?.isAnonymous == true
                 ? 'Guest account'
                 : (user?.email ?? 'CITY GO ADDIS member'),
-            style: const TextStyle(color: Colors.white70),
+            style: const TextStyle(
+              color: Colors.white70,
+            ),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -3792,6 +3606,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
             TextField(
               controller: nameController,
               enabled: isEditing,
+              textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
                 labelText: 'Full name',
                 prefixIcon: Icon(Icons.person_outline),
@@ -3910,7 +3725,14 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     if (confirm != true) return;
 
     try {
-      await CityGoFirebase.auth.signOut();
+      final auth = CityGoFirebase.auth;
+
+      if (auth == null) {
+        showMessage('Authentication is not available.');
+        return;
+      }
+
+      await auth.signOut();
 
       if (!mounted) return;
 
@@ -4036,9 +3858,11 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   }
 }
 
-
+// ==========================================================
 // END PART 8 / 12
 // NEXT: PART 9 — INTERCITY • NOTIFICATIONS
+// ==========================================================
+
 // ==========================================================
 // PART 9 / 12
 // INTERCITY TRANSPORT
@@ -4095,7 +3919,7 @@ class _CityGoIntercityPageState
       ),
     );
 
-    if (selected == null) return;
+    if (selected == null || !mounted) return;
 
     setState(() {
       travelDate = selected;
@@ -4111,9 +3935,18 @@ class _CityGoIntercityPageState
   }
 
   Future<void> submitIntercityRequest() async {
-    if (fromController.text.trim().isEmpty ||
-        toController.text.trim().isEmpty) {
+    if (isSubmitting) return;
+
+    final from = fromController.text.trim();
+    final to = toController.text.trim();
+
+    if (from.isEmpty || to.isEmpty) {
       showMessage('Enter departure and destination.');
+      return;
+    }
+
+    if (from.toLowerCase() == to.toLowerCase()) {
+      showMessage('Departure and destination must be different.');
       return;
     }
 
@@ -4132,20 +3965,25 @@ class _CityGoIntercityPageState
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      final saved = prefs.getString('citygo_intercity_requests');
+      final saved =
+          prefs.getString('citygo_intercity_requests');
+
       List<dynamic> requests = [];
 
       if (saved != null && saved.isNotEmpty) {
         try {
-          requests = jsonDecode(saved) as List<dynamic>;
+          final decoded = jsonDecode(saved);
+          if (decoded is List) {
+            requests = decoded;
+          }
         } catch (_) {
           requests = [];
         }
       }
 
       requests.insert(0, {
-        'from': fromController.text.trim(),
-        'to': toController.text.trim(),
+        'from': from,
+        'to': to,
         'passengers': passengers,
         'vehicle': selectedVehicle,
         'travelDate': travelDate.toIso8601String(),
@@ -4160,9 +3998,12 @@ class _CityGoIntercityPageState
 
       if (!mounted) return;
 
-      showMessage('Intercity request saved.');
+      showMessage(
+        'Intercity request saved locally. Booking is not confirmed.',
+      );
     } catch (e) {
       showMessage('Could not save your request.');
+      debugPrint('Intercity request error: $e');
     } finally {
       if (mounted) {
         setState(() {
@@ -4231,7 +4072,9 @@ class _CityGoIntercityPageState
                 SizedBox(height: 6),
                 Text(
                   'Book regional transport and contract vehicles.',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(
+                    color: Colors.white70,
+                  ),
                 ),
               ],
             ),
@@ -4278,7 +4121,7 @@ class _CityGoIntercityPageState
               );
             }).toList(),
             onChanged: (value) {
-              if (value == null) return;
+              if (value == null || !mounted) return;
 
               setState(() {
                 selectedVehicle = value;
@@ -4308,7 +4151,9 @@ class _CityGoIntercityPageState
               style: ElevatedButton.styleFrom(
                 backgroundColor: CityGoColors.gold,
                 foregroundColor: CityGoColors.navy,
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                ),
               ),
             ),
           ),
@@ -4351,45 +4196,58 @@ class _CityGoNotificationsPageState
   }
 
   Future<void> loadNotifications() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(savedNotificationsKey);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(savedNotificationsKey);
 
-    if (saved != null && saved.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(saved) as List;
+      if (saved != null && saved.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(saved);
 
-        notifications = decoded.map((item) {
-          return Map<String, dynamic>.from(item as Map);
-        }).toList();
-      } catch (_) {
-        notifications = [];
+          if (decoded is List) {
+            notifications = decoded.map((item) {
+              return Map<String, dynamic>.from(item as Map);
+            }).toList();
+          }
+        } catch (e) {
+          notifications = [];
+          debugPrint('Notifications decode error: $e');
+        }
       }
+
+      if (notifications.isEmpty) {
+        notifications = [
+          {
+            'title': 'Welcome to CITY GO ADDIS',
+            'message': 'Your city. Your journey.',
+            'date': DateTime.now().toIso8601String(),
+            'read': false,
+          },
+          {
+            'title': 'Travel safely',
+            'message': 'Remember to confirm your trip PIN.',
+            'date': DateTime.now().toIso8601String(),
+            'read': false,
+          },
+        ];
+
+        await saveNotifications();
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+    } catch (e) {
+      debugPrint('Notifications load error: $e');
+
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
     }
-
-    if (notifications.isEmpty) {
-      notifications = [
-        {
-          'title': 'Welcome to CITY GO ADDIS',
-          'message': 'Your city. Your journey.',
-          'date': DateTime.now().toIso8601String(),
-          'read': false,
-        },
-        {
-          'title': 'Travel safely',
-          'message': 'Remember to confirm your trip PIN.',
-          'date': DateTime.now().toIso8601String(),
-          'read': false,
-        },
-      ];
-
-      await saveNotifications();
-    }
-
-    if (!mounted) return;
-
-    setState(() {
-      isLoading = false;
-    });
   }
 
   Future<void> saveNotifications() async {
@@ -4402,6 +4260,8 @@ class _CityGoNotificationsPageState
   }
 
   Future<void> markAsRead(int index) async {
+    if (index < 0 || index >= notifications.length) return;
+
     notifications[index]['read'] = true;
 
     await saveNotifications();
@@ -4422,6 +4282,8 @@ class _CityGoNotificationsPageState
   }
 
   Future<void> deleteNotification(int index) async {
+    if (index < 0 || index >= notifications.length) return;
+
     notifications.removeAt(index);
 
     await saveNotifications();
@@ -4434,7 +4296,9 @@ class _CityGoNotificationsPageState
     if (value == null) return '';
 
     try {
-      final date = DateTime.parse(value.toString()).toLocal();
+      final date = DateTime.parse(
+        value.toString(),
+      ).toLocal();
 
       return '${date.day}/${date.month}/${date.year} '
           '${date.hour.toString().padLeft(2, '0')}:'
@@ -4476,7 +4340,9 @@ class _CityGoNotificationsPageState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 4),
-            Text(notification['message']?.toString() ?? ''),
+            Text(
+              notification['message']?.toString() ?? '',
+            ),
             const SizedBox(height: 5),
             Text(
               formatNotificationDate(notification['date']),
@@ -4517,7 +4383,9 @@ class _CityGoNotificationsPageState
         ],
       ),
       body: isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
           : notifications.isEmpty
               ? const Center(
                   child: Text('No notifications yet.'),
@@ -4536,8 +4404,11 @@ class _CityGoNotificationsPageState
   }
 }
 
+// ==========================================================
 // END PART 9 / 12
 // NEXT: PART 10 — LANGUAGE • REVIEWS
+// ==========================================================
+
 // ==========================================================
 // PART 10 / 12
 // LANGUAGE SETTINGS
@@ -4562,43 +4433,61 @@ class _CityGoLanguagePageState
   }
 
   Future<void> loadLanguage() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(savedLanguageKey);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(savedLanguageKey);
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      selectedLanguage = saved == 'amharic'
-          ? CityGoLanguage.amharic
-          : CityGoLanguage.english;
-    });
+      setState(() {
+        selectedLanguage = saved == 'amharic'
+            ? CityGoLanguage.amharic
+            : CityGoLanguage.english;
+      });
+    } catch (e) {
+      debugPrint('Language load error: $e');
+    }
   }
 
-  Future<void> changeLanguage(CityGoLanguage language) async {
-    final prefs = await SharedPreferences.getInstance();
+  Future<void> changeLanguage(
+    CityGoLanguage language,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-    await prefs.setString(
-      savedLanguageKey,
-      language == CityGoLanguage.amharic
-          ? 'amharic'
-          : 'english',
-    );
+      await prefs.setString(
+        savedLanguageKey,
+        language == CityGoLanguage.amharic
+            ? 'amharic'
+            : 'english',
+      );
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      selectedLanguage = language;
-    });
+      setState(() {
+        selectedLanguage = language;
+      });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          language == CityGoLanguage.amharic
-              ? 'ቋንቋው ወደ አማርኛ ተቀይሯል።'
-              : 'Language changed to English.',
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            language == CityGoLanguage.amharic
+                ? 'ቋንቋው ወደ አማርኛ ተቀይሯል።'
+                : 'Language changed to English.',
+          ),
         ),
-      ),
-    );
+      );
+    } catch (e) {
+      debugPrint('Language save error: $e');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not save language preference.'),
+        ),
+      );
+    }
   }
 
   @override
@@ -4635,7 +4524,9 @@ class _CityGoLanguagePageState
                 title: const Text('አማርኛ'),
                 subtitle: const Text('Amharic'),
                 onChanged: (value) {
-                  if (value != null) changeLanguage(value);
+                  if (value != null) {
+                    changeLanguage(value);
+                  }
                 },
               ),
             ),
@@ -4646,7 +4537,9 @@ class _CityGoLanguagePageState
                 title: const Text('English'),
                 subtitle: const Text('English language'),
                 onChanged: (value) {
-                  if (value != null) changeLanguage(value);
+                  if (value != null) {
+                    changeLanguage(value);
+                  }
                 },
               ),
             ),
@@ -4689,19 +4582,22 @@ class _CityGoMyReviewsPageState
   }
 
   Future<void> loadReviews() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(savedReviewsKey);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(savedReviewsKey);
 
-    if (saved != null && saved.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(saved) as List;
+      if (saved != null && saved.isNotEmpty) {
+        final decoded = jsonDecode(saved);
 
-        reviews = decoded.map((item) {
-          return Map<String, dynamic>.from(item as Map);
-        }).toList();
-      } catch (_) {
-        reviews = [];
+        if (decoded is List) {
+          reviews = decoded.map((item) {
+            return Map<String, dynamic>.from(item as Map);
+          }).toList();
+        }
       }
+    } catch (e) {
+      reviews = [];
+      debugPrint('Reviews load error: $e');
     }
 
     if (!mounted) return;
@@ -4715,7 +4611,9 @@ class _CityGoMyReviewsPageState
     if (value == null) return '';
 
     try {
-      final date = DateTime.parse(value.toString()).toLocal();
+      final date = DateTime.parse(
+        value.toString(),
+      ).toLocal();
 
       return '${date.day}/${date.month}/${date.year}';
     } catch (_) {
@@ -4724,10 +4622,14 @@ class _CityGoMyReviewsPageState
   }
 
   Widget starDisplay(int rating) {
+    final safeRating = rating.clamp(0, 5);
+
     return Row(
       children: List.generate(5, (index) {
         return Icon(
-          index < rating ? Icons.star : Icons.star_border,
+          index < safeRating
+              ? Icons.star
+              : Icons.star_border,
           color: CityGoColors.gold,
           size: 20,
         );
@@ -4771,6 +4673,13 @@ class _CityGoMyReviewsPageState
             starDisplay(rating),
             const SizedBox(height: 8),
             Text(
+              review['reviewedPersonOrVehicle']?.toString() ?? '',
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
               review['comment']?.toString() ?? '',
             ),
             const SizedBox(height: 8),
@@ -4797,7 +4706,9 @@ class _CityGoMyReviewsPageState
         foregroundColor: Colors.white,
       ),
       body: isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
           : reviews.isEmpty
               ? const Center(
                   child: Padding(
@@ -4848,7 +4759,8 @@ class CityGoReviewForm extends StatefulWidget {
       _CityGoReviewFormState();
 }
 
-class _CityGoReviewFormState extends State<CityGoReviewForm> {
+class _CityGoReviewFormState
+    extends State<CityGoReviewForm> {
   int rating = 5;
   bool isSubmitting = false;
 
@@ -4862,7 +4774,7 @@ class _CityGoReviewFormState extends State<CityGoReviewForm> {
   }
 
   Future<void> submitReview() async {
-    if (rating < 1 || rating > 5) return;
+    if (isSubmitting || rating < 1 || rating > 5) return;
 
     setState(() {
       isSubmitting = true;
@@ -4876,7 +4788,11 @@ class _CityGoReviewFormState extends State<CityGoReviewForm> {
 
       if (saved != null && saved.isNotEmpty) {
         try {
-          existing = jsonDecode(saved) as List<dynamic>;
+          final decoded = jsonDecode(saved);
+
+          if (decoded is List) {
+            existing = decoded;
+          }
         } catch (_) {
           existing = [];
         }
@@ -4890,9 +4806,12 @@ class _CityGoReviewFormState extends State<CityGoReviewForm> {
 
       if (alreadyReviewed) {
         if (!mounted) return;
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('You have already reviewed this trip.'),
+            content: Text(
+              'You have already reviewed this trip.',
+            ),
           ),
         );
         return;
@@ -4923,6 +4842,8 @@ class _CityGoReviewFormState extends State<CityGoReviewForm> {
 
       Navigator.pop(context, true);
     } catch (e) {
+      debugPrint('Review submission error: $e');
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -4961,18 +4882,22 @@ class _CityGoReviewFormState extends State<CityGoReviewForm> {
           const SizedBox(height: 18),
           const Text(
             'Your rating',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(5, (index) {
               return IconButton(
-                onPressed: () {
-                  setState(() {
-                    rating = index + 1;
-                  });
-                },
+                onPressed: isSubmitting
+                    ? null
+                    : () {
+                        setState(() {
+                          rating = index + 1;
+                        });
+                      },
                 icon: Icon(
                   index < rating
                       ? Icons.star
@@ -5002,11 +4927,26 @@ class _CityGoReviewFormState extends State<CityGoReviewForm> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: CityGoColors.gold,
                 foregroundColor: CityGoColors.navy,
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                ),
               ),
               child: Text(
-                isSubmitting ? 'Submitting...' : 'Submit review',
+                isSubmitting
+                    ? 'Submitting...'
+                    : 'Submit review',
               ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Reviews are currently stored on this device. '
+            'Server-side review verification and permanent protection '
+            'against duplicate submissions require backend integration.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: CityGoColors.greyText,
+              fontSize: 12,
             ),
           ),
         ],
@@ -5015,8 +4955,11 @@ class _CityGoReviewFormState extends State<CityGoReviewForm> {
   }
 }
 
+// ==========================================================
 // END PART 10 / 12
 // NEXT: PART 11 — TRIP MESSAGES • TRIP PIN
+// ==========================================================
+
 // ==========================================================
 // PART 11 / 12
 // TRIP MESSAGES • TRIP PIN
@@ -5047,7 +4990,7 @@ class _CityGoTripMessagesState
   bool isSending = false;
 
   String get currentUid =>
-      CityGoFirebase.auth.currentUser?.uid ?? '';
+      CityGoFirebase.auth?.currentUser?.uid ?? '';
 
   @override
   void initState() {
@@ -5062,26 +5005,30 @@ class _CityGoTripMessagesState
   }
 
   Future<void> loadMessages() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(savedMessagesKey);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(savedMessagesKey);
 
-    if (saved != null && saved.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(saved) as List;
+      if (saved != null && saved.isNotEmpty) {
+        final decoded = jsonDecode(saved);
 
-        messages = decoded
-            .where(
-              (item) =>
-                  item is Map &&
-                  item['rideId'] == widget.rideId,
-            )
-            .map(
-              (item) => Map<String, dynamic>.from(item as Map),
-            )
-            .toList();
-      } catch (_) {
-        messages = [];
+        if (decoded is List) {
+          messages = decoded
+              .where(
+                (item) =>
+                    item is Map &&
+                    item['rideId'] == widget.rideId,
+              )
+              .map(
+                (item) =>
+                    Map<String, dynamic>.from(item as Map),
+              )
+              .toList();
+        }
       }
+    } catch (e) {
+      messages = [];
+      debugPrint('Message loading error: $e');
     }
 
     if (!mounted) return;
@@ -5094,7 +5041,7 @@ class _CityGoTripMessagesState
   Future<void> sendMessage() async {
     final message = messageController.text.trim();
 
-    if (message.isEmpty) return;
+    if (message.isEmpty || isSending) return;
 
     setState(() {
       isSending = true;
@@ -5108,7 +5055,11 @@ class _CityGoTripMessagesState
 
       if (saved != null && saved.isNotEmpty) {
         try {
-          allMessages = jsonDecode(saved) as List<dynamic>;
+          final decoded = jsonDecode(saved);
+
+          if (decoded is List) {
+            allMessages = decoded;
+          }
         } catch (_) {
           allMessages = [];
         }
@@ -5135,6 +5086,7 @@ class _CityGoTripMessagesState
         messageController.clear();
       });
     } catch (e) {
+      debugPrint('Message sending error: $e');
       showMessage('Could not send message.');
     } finally {
       if (mounted) {
@@ -5154,7 +5106,8 @@ class _CityGoTripMessagesState
   }
 
   Widget messageBubble(Map<String, dynamic> item) {
-    final bool isMine = item['senderUid'] == currentUid;
+    final bool isMine =
+        item['senderUid'] == currentUid;
 
     return Align(
       alignment:
@@ -5175,7 +5128,9 @@ class _CityGoTripMessagesState
             Text(
               item['message']?.toString() ?? '',
               style: TextStyle(
-                color: isMine ? Colors.white : CityGoColors.darkText,
+                color: isMine
+                    ? Colors.white
+                    : CityGoColors.darkText,
               ),
             ),
             const SizedBox(height: 5),
@@ -5183,7 +5138,9 @@ class _CityGoTripMessagesState
               item['createdAt']?.toString() ?? '',
               style: TextStyle(
                 fontSize: 9,
-                color: isMine ? Colors.white70 : CityGoColors.greyText,
+                color: isMine
+                    ? Colors.white70
+                    : CityGoColors.greyText,
               ),
             ),
           ],
@@ -5212,9 +5169,9 @@ class _CityGoTripMessagesState
                         child: Text('No messages yet.'),
                       )
                     : ListView(
-                        reverse: false,
                         padding: const EdgeInsets.all(14),
-                        children: messages.map(messageBubble).toList(),
+                        children:
+                            messages.map(messageBubble).toList(),
                       ),
           ),
           SafeArea(
@@ -5284,6 +5241,8 @@ class _CityGoTripPinPageState
   }
 
   void verifyPin() {
+    if (isChecking) return;
+
     final enteredPin = pinController.text.trim();
 
     if (!RegExp(r'^\d{4}$').hasMatch(enteredPin)) {
@@ -5302,7 +5261,10 @@ class _CityGoTripPinPageState
       isChecking = true;
     });
 
-    final bool isCorrect = enteredPin == widget.expectedPin;
+    final bool isCorrect =
+        enteredPin == widget.expectedPin;
+
+    if (!mounted) return;
 
     setState(() {
       isChecking = false;
@@ -5374,11 +5336,14 @@ class _CityGoTripPinPageState
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: isChecking ? null : verifyPin,
+                  onPressed:
+                      isChecking ? null : verifyPin,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: CityGoColors.gold,
                     foregroundColor: CityGoColors.navy,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                    ),
                   ),
                   child: const Text('Verify PIN'),
                 ),
@@ -5391,12 +5356,248 @@ class _CityGoTripPinPageState
   }
 }
 
+// ==========================================================
 // END PART 11 / 12
 // NEXT: PART 12 — FINAL APP INTEGRATION
 // ==========================================================
-// PART 12 / 12
-// FINAL APP INTEGRATION • APP HELPERS
+
 // ==========================================================
+// PART 12 / 12
+// OWNER DASHBOARD • FINAL APP INTEGRATION • APP HELPERS
+// ==========================================================
+
+// ----------------------------------------------------------
+// OWNER CONTROL CENTER
+// ----------------------------------------------------------
+
+class CityGoOwnerControlCenterPage extends StatelessWidget {
+  const CityGoOwnerControlCenterPage({super.key});
+
+  static const String ownerEmail = 'fitsumf14@gmail.com';
+
+  bool get isOwner {
+    final user = CityGoFirebase.auth?.currentUser;
+
+    return user != null &&
+        !user.isAnonymous &&
+        user.email?.trim().toLowerCase() ==
+            ownerEmail.toLowerCase();
+  }
+
+  void showBackendPending(
+    BuildContext context,
+    String section,
+  ) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(section),
+          content: const Text(
+            'Backend integration is pending. '
+            'Live records and administrative actions '
+            'will appear after secure backend authorization '
+            'and database integration.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget dashboardItem({
+    required BuildContext context,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+  }) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 8,
+        ),
+        leading: CircleAvatar(
+          backgroundColor: CityGoColors.background,
+          child: Icon(
+            icon,
+            color: CityGoColors.navy,
+          ),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: CityGoColors.navy,
+          ),
+        ),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => showBackendPending(context, title),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isOwner) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Owner Dashboard'),
+          backgroundColor: CityGoColors.navy,
+          foregroundColor: Colors.white,
+        ),
+        body: const CityGoEmptyState(
+          icon: Icons.lock_outline,
+          title: 'Access restricted',
+          message:
+              'This area is available to the authorized owner account.',
+        ),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Owner Control Center'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: CityGoColors.navy,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.admin_panel_settings,
+                  color: CityGoColors.gold,
+                  size: 38,
+                ),
+                SizedBox(height: 12),
+                Text(
+                  'CITY GO ADDIS',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 5),
+                Text(
+                  'OWNER CONTROL CENTER',
+                  style: TextStyle(
+                    color: CityGoColors.gold,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 10),
+                Text(
+                  'Manage and monitor the platform.',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            'PLATFORM MANAGEMENT',
+            style: TextStyle(
+              color: CityGoColors.greyText,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
+          const SizedBox(height: 12),
+          dashboardItem(
+            context: context,
+            icon: Icons.inventory_2_outlined,
+            title: 'Listings Management',
+            subtitle: 'Review and manage service listings',
+          ),
+          dashboardItem(
+            context: context,
+            icon: Icons.payments_outlined,
+            title: 'Payments & Telebirr',
+            subtitle: 'Payment verification and receipts',
+          ),
+          dashboardItem(
+            context: context,
+            icon: Icons.people_outline,
+            title: 'Users Management',
+            subtitle: 'User accounts and access status',
+          ),
+          dashboardItem(
+            context: context,
+            icon: Icons.directions_car_outlined,
+            title: 'Rides Management',
+            subtitle: 'Ride requests and trip status',
+          ),
+          dashboardItem(
+            context: context,
+            icon: Icons.account_balance_wallet_outlined,
+            title: 'Commission & Revenue',
+            subtitle: 'Platform 5% commission and revenue',
+          ),
+          dashboardItem(
+            context: context,
+            icon: Icons.analytics_outlined,
+            title: 'Reports & Analytics',
+            subtitle: 'Platform activity and performance',
+          ),
+          dashboardItem(
+            context: context,
+            icon: Icons.security_outlined,
+            title: 'Security & Permissions',
+            subtitle: 'Owner access and administrative security',
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: CityGoColors.background,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: CityGoColors.lightBorder,
+              ),
+            ),
+            child: const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.info_outline,
+                  color: CityGoColors.blue,
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Backend pending: these dashboard sections '
+                    'are UI foundations. Live data, payment approval, '
+                    'user administration and financial actions must '
+                    'be connected to Firebase and protected by '
+                    'server-side authorization.',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 // ----------------------------------------------------------
 // COMMON MESSAGE HELPER
