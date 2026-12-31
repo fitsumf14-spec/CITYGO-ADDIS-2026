@@ -3795,10 +3795,10 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
 
   bool isEditing = false;
   bool isSaving = false;
+  bool isSigningOut = false;
 
   bool get isOwner {
     final user = CityGoFirebase.auth?.currentUser;
-
     return user != null &&
         !user.isAnonymous &&
         user.email?.trim().toLowerCase() == ownerEmail;
@@ -4137,6 +4137,8 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   }
 
   Future<void> signOut() async {
+    if (isSigningOut) return;
+
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -4163,7 +4165,11 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
       },
     );
 
-    if (confirm != true) return;
+    if (confirm != true || !mounted) return;
+
+    setState(() {
+      isSigningOut = true;
+    });
 
     try {
       final auth = CityGoFirebase.auth;
@@ -4177,11 +4183,18 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
 
       if (!mounted) return;
 
-      showMessage(
-        'You have signed out. Reopen the app to sign in again.',
-      );
+      Navigator.of(context).popUntil((route) => route.isFirst);
+
+      showMessage('You have signed out successfully.');
     } catch (e) {
-      showMessage('Could not sign out.');
+      debugPrint('Sign out error: $e');
+      showMessage('Could not sign out. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSigningOut = false;
+        });
+      }
     }
   }
 
@@ -4267,14 +4280,14 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: signOut,
+              onPressed: isSigningOut ? null : signOut,
               icon: const Icon(
                 Icons.logout,
                 color: CityGoColors.coral,
               ),
-              label: const Text(
-                'Sign out',
-                style: TextStyle(
+              label: Text(
+                isSigningOut ? 'Signing out...' : 'Sign out',
+                style: const TextStyle(
                   color: CityGoColors.coral,
                 ),
               ),
@@ -4298,6 +4311,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     );
   }
 }
+
 
 // ==========================================================
 // END PART 8 / 12
