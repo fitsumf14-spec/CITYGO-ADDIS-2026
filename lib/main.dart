@@ -745,7 +745,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
   // MORE SERVICES
   // ==========================================================
 
-  Widget moreServicesSection() {
+    Widget moreServicesSection() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
       child: Column(
@@ -772,7 +772,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
               serviceCard(
                 title: CityGoStrings.minibus,
                 subtitle: 'Minibus Transport',
-                image: 'assets/images/minibus.png',
+                image: 'assets/images/minibus.jpg',
                 icon: Icons.airport_shuttle,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
@@ -783,7 +783,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
               serviceCard(
                 title: CityGoStrings.sharedRide,
                 subtitle: 'Shared Ride',
-                image: 'assets/images/shared_ride.png',
+                image: 'assets/images/minibus.jpg',
                 icon: Icons.people_alt,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
@@ -794,7 +794,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
               serviceCard(
                 title: CityGoStrings.peopleTransport,
                 subtitle: 'People Transport',
-                image: 'assets/images/people_transport.png',
+                image: 'assets/images/minibus.jpg',
                 icon: Icons.groups,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
@@ -805,7 +805,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
               serviceCard(
                 title: CityGoStrings.intercity,
                 subtitle: 'Intercity Travel',
-                image: 'assets/images/intercity_bus.png',
+                image: 'assets/images/minibus.jpg',
                 icon: Icons.directions_bus,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
