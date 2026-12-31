@@ -2814,3 +2814,1565 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
 
 // END PART 5 / 12
 // NEXT: PART 6 — CALENDAR • RIDE HISTORY
+
+// ==========================================================
+// PART 6 / 12
+// CALENDAR • RIDE HISTORY
+// ==========================================================
+
+class CityGoCalendarPage extends StatefulWidget {
+  const CityGoCalendarPage({super.key});
+
+  @override
+  State<CityGoCalendarPage> createState() =>
+      _CityGoCalendarPageState();
+}
+
+class _CityGoCalendarPageState extends State<CityGoCalendarPage> {
+  DateTime selectedDate = DateTime.now();
+
+  final List<Map<String, String>> events = [
+    {
+      'title': 'Ethiopian New Year',
+      'date': '09-11',
+      'description': 'Ethiopian New Year celebration.',
+    },
+    {
+      'title': 'Meskel',
+      'date': '09-27',
+      'description': 'Finding of the True Cross.',
+    },
+    {
+      'title': 'Christmas (Genna)',
+      'date': '01-07',
+      'description': 'Ethiopian Christmas celebration.',
+    },
+    {
+      'title': 'Epiphany (Timket)',
+      'date': '01-19',
+      'description': 'Ethiopian Epiphany celebration.',
+    },
+    {
+      'title': 'Victory of Adwa',
+      'date': '03-02',
+      'description': 'Adwa Victory Day.',
+    },
+    {
+      'title': 'Labour Day',
+      'date': '05-01',
+      'description': 'International Workers’ Day.',
+    },
+    {
+      'title': 'Patriots’ Victory Day',
+      'date': '05-05',
+      'description': 'Ethiopian Patriots’ Victory Day.',
+    },
+    {
+      'title': 'Downfall of the Derg',
+      'date': '05-28',
+      'description': 'National celebration day.',
+    },
+  ];
+
+  Future<void> chooseDate() async {
+    final DateTime? date = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2040),
+    );
+
+    if (date == null) return;
+
+    setState(() {
+      selectedDate = date;
+    });
+  }
+
+  String formatDate(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/'
+        '${date.month.toString().padLeft(2, '0')}/'
+        '${date.year}';
+  }
+
+  List<Map<String, String>> get upcomingEvents {
+    return events.where((event) {
+      final parts = event['date']!.split('-');
+      final month = int.parse(parts[0]);
+      final day = int.parse(parts[1]);
+
+      final date = DateTime(selectedDate.year, month, day);
+
+      return !date.isBefore(
+        DateTime(selectedDate.year, selectedDate.month, selectedDate.day),
+      );
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Calendar & Holidays'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            child: ListTile(
+              leading: const Icon(
+                Icons.calendar_month,
+                color: CityGoColors.blue,
+              ),
+              title: const Text('Selected date'),
+              subtitle: Text(formatDate(selectedDate)),
+              trailing: const Icon(Icons.edit_calendar),
+              onTap: chooseDate,
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'Ethiopian public holidays',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: CityGoColors.navy,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...upcomingEvents.map((event) {
+            return Card(
+              child: ListTile(
+                leading: const Icon(
+                  Icons.event,
+                  color: CityGoColors.gold,
+                ),
+                title: Text(event['title']!),
+                subtitle: Text(event['description']!),
+                trailing: Text(event['date']!),
+              ),
+            );
+          }),
+          const SizedBox(height: 12),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(14),
+              child: Text(
+                'Holiday dates are shown as calendar reminders. '
+                'Official date confirmation and automatic notifications '
+                'require a connected holiday calendar and backend service.',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ==========================================================
+// RIDE HISTORY
+// ==========================================================
+
+class CityGoHistoryPage extends StatefulWidget {
+  const CityGoHistoryPage({super.key});
+
+  @override
+  State<CityGoHistoryPage> createState() =>
+      _CityGoHistoryPageState();
+}
+
+class _CityGoHistoryPageState extends State<CityGoHistoryPage> {
+  List<Map<String, dynamic>> history = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadHistory();
+  }
+
+  Future<void> loadHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(savedRideHistoryKey);
+
+    if (saved != null && saved.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(saved) as List;
+
+        history = decoded.map((item) {
+          return Map<String, dynamic>.from(item as Map);
+        }).toList();
+      } catch (_) {
+        history = [];
+      }
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+  }
+
+  Future<void> saveHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString(
+      savedRideHistoryKey,
+      jsonEncode(history),
+    );
+  }
+
+  Future<void> addHistoryRecord({
+    required String pickup,
+    required String destination,
+    required double fare,
+    required String status,
+  }) async {
+    history.insert(0, {
+      'pickup': pickup,
+      'destination': destination,
+      'fare': fare,
+      'status': status,
+      'date': DateTime.now().toIso8601String(),
+    });
+
+    await saveHistory();
+
+    if (!mounted) return;
+
+    setState(() {});
+  }
+
+  String displayDate(dynamic value) {
+    if (value == null) return '';
+
+    try {
+      final date = DateTime.parse(value.toString()).toLocal();
+
+      return '${date.day}/${date.month}/${date.year} '
+          '${date.hour.toString().padLeft(2, '0')}:'
+          '${date.minute.toString().padLeft(2, '0')}';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Widget historyCard(Map<String, dynamic> item) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.local_taxi,
+                  color: CityGoColors.blue,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    item['status']?.toString().toUpperCase() ??
+                        'RIDE',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: CityGoColors.navy,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${item['fare'] ?? 0} ETB',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: CityGoColors.green,
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 20),
+            Text('Pickup: ${item['pickup'] ?? ''}'),
+            const SizedBox(height: 6),
+            Text('Destination: ${item['destination'] ?? ''}'),
+            const SizedBox(height: 8),
+            Text(
+              displayDate(item['date']),
+              style: const TextStyle(
+                color: CityGoColors.greyText,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Ride History'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : history.isEmpty
+              ? const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.history,
+                          size: 60,
+                          color: CityGoColors.greyText,
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'No ride history yet.',
+                          style: TextStyle(fontSize: 16),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: history.map(historyCard).toList(),
+                ),
+    );
+  }
+}
+
+// END PART 6 / 12
+// NEXT: PART 7 — SAFETY • EMERGENCY CONTACT
+// ==========================================================
+// PART 7 / 12
+// SAFETY • EMERGENCY CONTACT
+// ==========================================================
+
+class CityGoSafetyPage extends StatefulWidget {
+  const CityGoSafetyPage({super.key});
+
+  @override
+  State<CityGoSafetyPage> createState() =>
+      _CityGoSafetyPageState();
+}
+
+class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
+  final TextEditingController contactNameController =
+      TextEditingController();
+  final TextEditingController contactPhoneController =
+      TextEditingController();
+
+  bool isSaving = false;
+  bool hasEmergencyContact = false;
+
+  @override
+  void initState() {
+    super.initState();
+    loadEmergencyContact();
+  }
+
+  @override
+  void dispose() {
+    contactNameController.dispose();
+    contactPhoneController.dispose();
+    super.dispose();
+  }
+
+  Future<void> loadEmergencyContact() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    contactNameController.text =
+        prefs.getString('citygo_emergency_contact_name') ?? '';
+
+    contactPhoneController.text =
+        prefs.getString('citygo_emergency_contact_phone') ?? '';
+
+    if (!mounted) return;
+
+    setState(() {
+      hasEmergencyContact =
+          contactNameController.text.isNotEmpty &&
+          contactPhoneController.text.isNotEmpty;
+    });
+  }
+
+  Future<void> saveEmergencyContact() async {
+    final name = contactNameController.text.trim();
+    final phone = contactPhoneController.text.trim();
+
+    if (name.isEmpty || phone.isEmpty) {
+      showMessage('Enter the contact name and phone number.');
+      return;
+    }
+
+    setState(() {
+      isSaving = true;
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      await prefs.setString('citygo_emergency_contact_name', name);
+      await prefs.setString('citygo_emergency_contact_phone', phone);
+
+      if (!mounted) return;
+
+      setState(() {
+        hasEmergencyContact = true;
+      });
+
+      showMessage('Emergency contact saved.');
+    } catch (e) {
+      showMessage('Could not save emergency contact.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
+    }
+  }
+
+  Future<void> deleteEmergencyContact() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.remove('citygo_emergency_contact_name');
+    await prefs.remove('citygo_emergency_contact_phone');
+
+    contactNameController.clear();
+    contactPhoneController.clear();
+
+    if (!mounted) return;
+
+    setState(() {
+      hasEmergencyContact = false;
+    });
+
+    showMessage('Emergency contact removed.');
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Widget safetyFeature({
+    required IconData icon,
+    required String title,
+    required String description,
+  }) {
+    return Card(
+      elevation: 0,
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: CityGoColors.background,
+          child: Icon(icon, color: CityGoColors.blue),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(description),
+      ),
+    );
+  }
+
+  Widget emergencyContactForm() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Emergency contact',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: CityGoColors.navy,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: contactNameController,
+              decoration: const InputDecoration(
+                labelText: 'Contact name',
+                prefixIcon: Icon(Icons.person),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: contactPhoneController,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Contact phone number',
+                prefixIcon: Icon(Icons.phone),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed:
+                    isSaving ? null : saveEmergencyContact,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: CityGoColors.navy,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                child: Text(
+                  isSaving ? 'Saving...' : 'Save emergency contact',
+                ),
+              ),
+            ),
+            if (hasEmergencyContact)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: deleteEmergencyContact,
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: CityGoColors.coral,
+                  ),
+                  label: const Text(
+                    'Remove contact',
+                    style: TextStyle(color: CityGoColors.coral),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget emergencyButton() {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: () {
+          showMessage(
+            'Emergency calling and live location sharing '
+            'require a verified emergency service integration.',
+          );
+        },
+        icon: const Icon(Icons.warning_amber_rounded),
+        label: const Text('EMERGENCY / SOS'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: CityGoColors.coral,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 17),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Safety Center'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: CityGoColors.navy,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.shield_outlined,
+                  color: CityGoColors.gold,
+                  size: 38,
+                ),
+                SizedBox(height: 10),
+                Text(
+                  'Your safety matters',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'Ride smart. Travel safe.',
+                  style: TextStyle(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          emergencyButton(),
+          const SizedBox(height: 18),
+          emergencyContactForm(),
+          const SizedBox(height: 18),
+          const Text(
+            'Safety features',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: CityGoColors.navy,
+            ),
+          ),
+          const SizedBox(height: 10),
+          safetyFeature(
+            icon: Icons.pin,
+            title: 'Trip PIN',
+            description:
+                'Use a four-digit PIN to confirm the start of your trip.',
+          ),
+          safetyFeature(
+            icon: Icons.location_on,
+            title: 'Trip location',
+            description:
+                'Live trip tracking requires GPS and backend integration.',
+          ),
+          safetyFeature(
+            icon: Icons.phone_android,
+            title: 'Privacy protection',
+            description:
+                'Keep personal contact details private during a trip.',
+          ),
+          safetyFeature(
+            icon: Icons.support_agent,
+            title: 'Customer support',
+            description:
+                'Support contact details will be added when the service is configured.',
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Important: The SOS button is currently a display action. '
+            'It does not place an emergency call or share your location. '
+            'For immediate danger, contact local emergency services.',
+            style: TextStyle(
+              color: CityGoColors.greyText,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// END PART 7 / 12
+// NEXT: PART 8 — PROFILE • SETTINGS
+// ==========================================================
+// PART 8 / 12
+// PROFILE • SETTINGS
+// ==========================================================
+
+class CityGoProfilePage extends StatefulWidget {
+  const CityGoProfilePage({super.key});
+
+  @override
+  State<CityGoProfilePage> createState() =>
+      _CityGoProfilePageState();
+}
+
+class _CityGoProfilePageState extends State<CityGoProfilePage> {
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController phoneController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+
+  bool isEditing = false;
+  bool isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    loadProfile();
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> loadProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    nameController.text =
+        prefs.getString('citygo_profile_name') ?? '';
+    phoneController.text =
+        prefs.getString('citygo_profile_phone') ?? '';
+    emailController.text =
+        prefs.getString('citygo_profile_email') ?? '';
+
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> saveProfile() async {
+    setState(() {
+      isSaving = true;
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      await prefs.setString(
+        'citygo_profile_name',
+        nameController.text.trim(),
+      );
+      await prefs.setString(
+        'citygo_profile_phone',
+        phoneController.text.trim(),
+      );
+      await prefs.setString(
+        'citygo_profile_email',
+        emailController.text.trim(),
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        isEditing = false;
+      });
+
+      showMessage('Profile saved.');
+    } catch (e) {
+      showMessage('Could not save profile.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
+    }
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  void openPage(Widget page) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => page),
+    );
+  }
+
+  Widget profileHeader() {
+    final user = CityGoFirebase.auth.currentUser;
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: CityGoColors.navy,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          const CircleAvatar(
+            radius: 42,
+            backgroundColor: Colors.white,
+            child: Icon(
+              Icons.person,
+              size: 48,
+              color: CityGoColors.navy,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            nameController.text.trim().isEmpty
+                ? 'CITY GO ADDIS User'
+                : nameController.text.trim(),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            user?.isAnonymous == true
+                ? 'Guest account'
+                : (user?.email ?? 'CITY GO ADDIS member'),
+            style: const TextStyle(color: Colors.white70),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Your city. Your journey.',
+            style: TextStyle(
+              color: CityGoColors.gold,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget profileForm() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Personal information',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: CityGoColors.navy,
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: nameController,
+              enabled: isEditing,
+              decoration: const InputDecoration(
+                labelText: 'Full name',
+                prefixIcon: Icon(Icons.person_outline),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: phoneController,
+              enabled: isEditing,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Phone number',
+                prefixIcon: Icon(Icons.phone_outlined),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: emailController,
+              enabled: isEditing,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Email address',
+                prefixIcon: Icon(Icons.email_outlined),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: isSaving
+                    ? null
+                    : isEditing
+                        ? saveProfile
+                        : () {
+                            setState(() {
+                              isEditing = true;
+                            });
+                          },
+                icon: Icon(
+                  isEditing ? Icons.save : Icons.edit,
+                ),
+                label: Text(
+                  isSaving
+                      ? 'Saving...'
+                      : isEditing
+                          ? 'Save profile'
+                          : 'Edit profile',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget settingsTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Card(
+      elevation: 0,
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: CityGoColors.background,
+          child: Icon(icon, color: CityGoColors.blue),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+
+  Future<void> signOut() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Sign out'),
+          content: const Text(
+            'Do you want to sign out of CITY GO ADDIS?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Sign out'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true) return;
+
+    try {
+      await CityGoFirebase.auth.signOut();
+
+      if (!mounted) return;
+
+      showMessage(
+        'You have signed out. Reopen the app to sign in again.',
+      );
+    } catch (e) {
+      showMessage('Could not sign out.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Profile'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          profileHeader(),
+          const SizedBox(height: 16),
+          profileForm(),
+          const SizedBox(height: 18),
+          const Text(
+            'My account',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: CityGoColors.navy,
+            ),
+          ),
+          const SizedBox(height: 8),
+          settingsTile(
+            icon: Icons.star_outline,
+            title: 'Ratings & Reviews',
+            subtitle: 'View your submitted ratings and reviews',
+            onTap: () => openPage(
+              const CityGoMyReviewsPage(),
+            ),
+          ),
+          settingsTile(
+            icon: Icons.notifications_outlined,
+            title: 'Notifications',
+            subtitle: 'View app notifications',
+            onTap: () => openPage(
+              const CityGoNotificationsPage(),
+            ),
+          ),
+          settingsTile(
+            icon: Icons.language,
+            title: 'Language',
+            subtitle: 'Amharic and English',
+            onTap: () => openPage(
+              const CityGoLanguagePage(),
+            ),
+          ),
+          settingsTile(
+            icon: Icons.directions_car_outlined,
+            title: 'Intercity transport',
+            subtitle: 'Explore regional transport services',
+            onTap: () => openPage(
+              const CityGoIntercityPage(),
+            ),
+          ),
+          settingsTile(
+            icon: Icons.history,
+            title: 'Ride history',
+            subtitle: 'See your previous trips',
+            onTap: () => openPage(
+              const CityGoHistoryPage(),
+            ),
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: signOut,
+              icon: const Icon(
+                Icons.logout,
+                color: CityGoColors.coral,
+              ),
+              label: const Text(
+                'Sign out',
+                style: TextStyle(color: CityGoColors.coral),
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Center(
+            child: Text(
+              'CITY GO ADDIS\nRide smart. Travel safe.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: CityGoColors.greyText,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// END PART 8 / 12
+// NEXT: PART 9 — INTERCITY • NOTIFICATIONS
+// ==========================================================
+// PART 9 / 12
+// INTERCITY TRANSPORT
+// ==========================================================
+
+class CityGoIntercityPage extends StatefulWidget {
+  const CityGoIntercityPage({super.key});
+
+  @override
+  State<CityGoIntercityPage> createState() =>
+      _CityGoIntercityPageState();
+}
+
+class _CityGoIntercityPageState
+    extends State<CityGoIntercityPage> {
+  final TextEditingController fromController =
+      TextEditingController(text: 'Addis Ababa');
+  final TextEditingController toController =
+      TextEditingController();
+  final TextEditingController passengerController =
+      TextEditingController(text: '1');
+
+  DateTime travelDate = DateTime.now();
+
+  String selectedVehicle = 'Minibus';
+  bool isSubmitting = false;
+
+  final List<String> vehicleTypes = [
+    'Minibus',
+    '12-seat Bus',
+    '24-seat Bus',
+    '54-seat Bus',
+    'Pickup',
+    'Land Cruiser V8',
+    'Contract Vehicle',
+    'Heavy Truck',
+  ];
+
+  @override
+  void dispose() {
+    fromController.dispose();
+    toController.dispose();
+    passengerController.dispose();
+    super.dispose();
+  }
+
+  Future<void> chooseTravelDate() async {
+    final DateTime? selected = await showDatePicker(
+      context: context,
+      initialDate: travelDate,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(
+        const Duration(days: 365),
+      ),
+    );
+
+    if (selected == null) return;
+
+    setState(() {
+      travelDate = selected;
+    });
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> submitIntercityRequest() async {
+    if (fromController.text.trim().isEmpty ||
+        toController.text.trim().isEmpty) {
+      showMessage('Enter departure and destination.');
+      return;
+    }
+
+    final int? passengers =
+        int.tryParse(passengerController.text.trim());
+
+    if (passengers == null || passengers < 1) {
+      showMessage('Enter a valid passenger number.');
+      return;
+    }
+
+    setState(() {
+      isSubmitting = true;
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final saved = prefs.getString('citygo_intercity_requests');
+      List<dynamic> requests = [];
+
+      if (saved != null && saved.isNotEmpty) {
+        try {
+          requests = jsonDecode(saved) as List<dynamic>;
+        } catch (_) {
+          requests = [];
+        }
+      }
+
+      requests.insert(0, {
+        'from': fromController.text.trim(),
+        'to': toController.text.trim(),
+        'passengers': passengers,
+        'vehicle': selectedVehicle,
+        'travelDate': travelDate.toIso8601String(),
+        'status': 'pending',
+        'createdAt': DateTime.now().toIso8601String(),
+      });
+
+      await prefs.setString(
+        'citygo_intercity_requests',
+        jsonEncode(requests),
+      );
+
+      if (!mounted) return;
+
+      showMessage('Intercity request saved.');
+    } catch (e) {
+      showMessage('Could not save your request.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSubmitting = false;
+        });
+      }
+    }
+  }
+
+  Widget intercityField({
+    required String label,
+    required TextEditingController controller,
+    required IconData icon,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(
+          icon,
+          color: CityGoColors.blue,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Intercity Transport'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: CityGoColors.navy,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.directions_bus,
+                  color: CityGoColors.gold,
+                  size: 38,
+                ),
+                SizedBox(height: 10),
+                Text(
+                  'Travel beyond Addis Ababa',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'Book regional transport and contract vehicles.',
+                  style: TextStyle(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          intercityField(
+            label: 'Departure location',
+            controller: fromController,
+            icon: Icons.my_location,
+          ),
+          const SizedBox(height: 12),
+          intercityField(
+            label: 'Destination',
+            controller: toController,
+            icon: Icons.location_on,
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(
+                Icons.calendar_month,
+                color: CityGoColors.blue,
+              ),
+              title: const Text('Travel date'),
+              subtitle: Text(
+                '${travelDate.day}/${travelDate.month}/${travelDate.year}',
+              ),
+              trailing: const Icon(Icons.edit_calendar),
+              onTap: chooseTravelDate,
+            ),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            value: selectedVehicle,
+            decoration: const InputDecoration(
+              labelText: 'Vehicle type',
+              prefixIcon: Icon(Icons.directions_bus),
+              border: OutlineInputBorder(),
+            ),
+            items: vehicleTypes.map((vehicle) {
+              return DropdownMenuItem<String>(
+                value: vehicle,
+                child: Text(vehicle),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value == null) return;
+
+              setState(() {
+                selectedVehicle = value;
+              });
+            },
+          ),
+          const SizedBox(height: 12),
+          intercityField(
+            label: 'Number of passengers',
+            controller: passengerController,
+            icon: Icons.people,
+            keyboardType: TextInputType.number,
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: isSubmitting
+                  ? null
+                  : submitIntercityRequest,
+              icon: const Icon(Icons.send),
+              label: Text(
+                isSubmitting
+                    ? 'Submitting...'
+                    : 'Submit transport request',
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: CityGoColors.gold,
+                foregroundColor: CityGoColors.navy,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Requests are saved locally. Driver matching, pricing, '
+            'availability and booking confirmation require backend integration.',
+            style: TextStyle(
+              color: CityGoColors.greyText,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ==========================================================
+// NOTIFICATIONS
+// ==========================================================
+
+class CityGoNotificationsPage extends StatefulWidget {
+  const CityGoNotificationsPage({super.key});
+
+  @override
+  State<CityGoNotificationsPage> createState() =>
+      _CityGoNotificationsPageState();
+}
+
+class _CityGoNotificationsPageState
+    extends State<CityGoNotificationsPage> {
+  List<Map<String, dynamic>> notifications = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadNotifications();
+  }
+
+  Future<void> loadNotifications() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(savedNotificationsKey);
+
+    if (saved != null && saved.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(saved) as List;
+
+        notifications = decoded.map((item) {
+          return Map<String, dynamic>.from(item as Map);
+        }).toList();
+      } catch (_) {
+        notifications = [];
+      }
+    }
+
+    if (notifications.isEmpty) {
+      notifications = [
+        {
+          'title': 'Welcome to CITY GO ADDIS',
+          'message': 'Your city. Your journey.',
+          'date': DateTime.now().toIso8601String(),
+          'read': false,
+        },
+        {
+          'title': 'Travel safely',
+          'message': 'Remember to confirm your trip PIN.',
+          'date': DateTime.now().toIso8601String(),
+          'read': false,
+        },
+      ];
+
+      await saveNotifications();
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+  }
+
+  Future<void> saveNotifications() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString(
+      savedNotificationsKey,
+      jsonEncode(notifications),
+    );
+  }
+
+  Future<void> markAsRead(int index) async {
+    notifications[index]['read'] = true;
+
+    await saveNotifications();
+
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> markAllAsRead() async {
+    for (final notification in notifications) {
+      notification['read'] = true;
+    }
+
+    await saveNotifications();
+
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> deleteNotification(int index) async {
+    notifications.removeAt(index);
+
+    await saveNotifications();
+
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  String formatNotificationDate(dynamic value) {
+    if (value == null) return '';
+
+    try {
+      final date = DateTime.parse(value.toString()).toLocal();
+
+      return '${date.day}/${date.month}/${date.year} '
+          '${date.hour.toString().padLeft(2, '0')}:'
+          '${date.minute.toString().padLeft(2, '0')}';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Widget notificationCard(
+    Map<String, dynamic> notification,
+    int index,
+  ) {
+    final bool isRead = notification['read'] == true;
+
+    return Card(
+      color: isRead
+          ? Colors.white
+          : CityGoColors.background,
+      margin: const EdgeInsets.only(bottom: 10),
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: CityGoColors.navy,
+          child: Icon(
+            isRead
+                ? Icons.notifications_none
+                : Icons.notifications_active,
+            color: CityGoColors.gold,
+          ),
+        ),
+        title: Text(
+          notification['title']?.toString() ?? '',
+          style: TextStyle(
+            fontWeight:
+                isRead ? FontWeight.normal : FontWeight.bold,
+          ),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 4),
+            Text(notification['message']?.toString() ?? ''),
+            const SizedBox(height: 5),
+            Text(
+              formatNotificationDate(notification['date']),
+              style: const TextStyle(
+                fontSize: 11,
+                color: CityGoColors.greyText,
+              ),
+            ),
+          ],
+        ),
+        onTap: () => markAsRead(index),
+        trailing: IconButton(
+          onPressed: () => deleteNotification(index),
+          icon: const Icon(
+            Icons.delete_outline,
+            color: CityGoColors.coral,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Notifications'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            tooltip: 'Mark all as read',
+            onPressed: notifications.isEmpty
+                ? null
+                : markAllAsRead,
+            icon: const Icon(Icons.done_all),
+          ),
+        ],
+      ),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : notifications.isEmpty
+              ? const Center(
+                  child: Text('No notifications yet.'),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: notifications.length,
+                  itemBuilder: (context, index) {
+                    return notificationCard(
+                      notifications[index],
+                      index,
+                    );
+                  },
+                ),
+    );
+  }
+}
+
+// END PART 9 / 12
+// NEXT: PART 10 — LANGUAGE • REVIEWS
