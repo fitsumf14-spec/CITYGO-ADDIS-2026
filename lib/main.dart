@@ -160,6 +160,8 @@ const String savedReviewsKey =
 const String savedMessagesKey =
     'citygo_saved_messages';
 
+const double machineryListingFee = 1000.0;
+
 // ============================================================
 // CITY GO ADDIS FIREBASE SERVICES
 // ============================================================
