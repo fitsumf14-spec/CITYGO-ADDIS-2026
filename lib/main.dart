@@ -1068,6 +1068,14 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
 // SERVICE CATEGORY • VEHICLE SELECTION
 // ============================================================
 
+class CityGoServiceCategoryPage extends StatelessWidget {
+  final String service;
+
+  const CityGoServiceCategoryPage({
+    super.key,
+    required this.service,
+  });
+
   List<Map<String, dynamic>> get items {
     switch (service) {
       case 'Machinery':
