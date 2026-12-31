@@ -620,6 +620,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
   // CITY GO ADDIS HERO
   // ==========================================================
 
+  
   Widget homeHero() {
     return Container(
       height: 300,
@@ -715,20 +716,20 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                         color: gold,
                         size: 40,
                       ),
-                      const Text(
+                      Text(
                         appName,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: white,
                           fontSize: 27,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 1,
                         ),
                       ),
-                      const Text(
+                      Text(
                         appMotto,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: white,
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -747,9 +748,9 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                     color: gold,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Text(
+                  child: Text(
                     appTagline,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: navy,
                       fontWeight: FontWeight.w900,
                       fontSize: 18,
@@ -757,9 +758,9 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   appLocation,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: white,
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -813,6 +814,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
       ),
     );
   }
+
 
   // ==========================================================
   // PICKUP AND DESTINATION
