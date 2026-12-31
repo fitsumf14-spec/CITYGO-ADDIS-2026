@@ -60,6 +60,107 @@ class CityGoColors {
 }
 
 // ============================================================
+// CITY GO ADDIS — LANGUAGE SETTINGS
+// ============================================================
+
+enum CityGoLanguage {
+  amharic,
+  english,
+}
+
+const String savedLanguageKey = 'citygo_saved_language';
+
+class CityGoStrings {
+  static CityGoLanguage currentLanguage =
+      CityGoLanguage.english;
+
+  static String text(
+    String amharic, [
+    String? english,
+  ]) {
+    return currentLanguage == CityGoLanguage.amharic
+        ? amharic
+        : (english ?? amharic);
+  }
+
+  static String get cancel =>
+      text('ሰርዝ', 'Cancel');
+
+  static String get confirm =>
+      text('አረጋግጥ', 'Confirm');
+
+  static String get pickup =>
+      text('የመነሻ ቦታ', 'Pickup');
+
+  static String get destination =>
+      text('የመድረሻ ቦታ', 'Destination');
+
+  static String get bookRide =>
+      text('ጉዞ ይጠይቁ', 'Book a Ride');
+
+  static String get services =>
+      text('አገልግሎቶች', 'Services');
+
+  static String get machinery =>
+      text('ማሽነሪ', 'Machinery');
+
+  static String get heavyTrucks =>
+      text('ከባድ መኪናዎች', 'Heavy Trucks');
+
+  static String get cargo =>
+      text('የጭነት አገልግሎት', 'Cargo');
+
+  static String get minibus =>
+      text('ሚኒባስ', 'Minibus');
+
+  static String get sharedRide =>
+      text('የጋራ ጉዞ', 'Shared Ride');
+
+  static String get peopleTransport =>
+      text('የሰው ማጓጓዣ', 'People Transport');
+
+  static String get intercity =>
+      text('ከከተማ ወደ ከተማ', 'Intercity');
+
+  static String get reviews =>
+      text('ደረጃዎችና አስተያየቶች', 'Ratings & Reviews');
+
+  static String get home =>
+      text('መነሻ', 'Home');
+
+  static String get calendar =>
+      text('ቀን መቁጠሪያ', 'Calendar');
+
+  static String get history =>
+      text('የጉዞ ታሪክ', 'History');
+
+  static String get safety =>
+      text('ደህንነት', 'Safety');
+
+  static String get profile =>
+      text('መገለጫ', 'Profile');
+}
+
+// ============================================================
+// CITY GO ADDIS — LOCAL STORAGE KEYS
+// ============================================================
+
+const String savedListingsKey =
+    'citygo_saved_listings';
+
+const String savedRideHistoryKey =
+    'citygo_saved_ride_history';
+
+const String savedNotificationsKey =
+    'citygo_saved_notifications';
+
+const String savedReviewsKey =
+    'citygo_saved_reviews';
+
+const String savedMessagesKey =
+    'citygo_saved_messages';
+
+// ============================================================
 // CITY GO ADDIS FIREBASE SERVICES
 // ============================================================
 
