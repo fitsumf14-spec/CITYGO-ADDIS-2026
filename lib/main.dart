@@ -155,26 +155,35 @@ class CityGoFirebase {
 // MAIN
 // ============================================================
 
+// ============================================================
+// MAIN — FIREBASE INITIALIZATION
+// ============================================================
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: const FirebaseOptions(
-      apiKey: 'AIzaSyA6mqTtfJdkywh6dDtaCwEFYaV6wvQdeY4',
-      appId: '1:712963456401:web:3c92da973cd5fac4ddae30',
-      messagingSenderId: '712963456401',
-      projectId: 'city-go-addis-new',
-      authDomain: 'city-go-addis-new.firebaseapp.com',
-      storageBucket: 'city-go-addis-new.firebasestorage.app',
-    ),
-  );
-
   try {
-    if (FirebaseAuth.instance.currentUser == null) {
-      await FirebaseAuth.instance.signInAnonymously();
+    await Firebase.initializeApp(
+      options: const FirebaseOptions(
+        apiKey: 'AIzaSyA6mqTtfJdkywh6dDtaCwEFYaV6wvQdeY4',
+        appId: '1:712963456401:web:3c92da973cd5fac4ddae30',
+        messagingSenderId: '712963456401',
+        projectId: 'city-go-addis-new',
+        authDomain: 'city-go-addis-new.firebaseapp.com',
+        storageBucket: 'city-go-addis-new.firebasestorage.app',
+      ),
+    );
+
+    try {
+      if (FirebaseAuth.instance.currentUser == null) {
+        await FirebaseAuth.instance.signInAnonymously();
+      }
+    } catch (e) {
+      debugPrint('Firebase authentication error: $e');
     }
-  } catch (e) {
-    debugPrint('Firebase sign-in error: $e');
+  } catch (e, stackTrace) {
+    debugPrint('Firebase initialization error: $e');
+    debugPrintStack(stackTrace: stackTrace);
   }
 
   runApp(const CityGoAddisApp());
