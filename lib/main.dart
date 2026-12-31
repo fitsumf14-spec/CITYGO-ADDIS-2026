@@ -2371,13 +2371,23 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
       return;
     }
 
-    final parsedFare =
+    final double? parsedFare =
         double.tryParse(fareController.text.trim());
 
     if (parsedFare == null ||
         !parsedFare.isFinite ||
         parsedFare <= 0) {
       showMessage('Enter a valid fare.');
+      return;
+    }
+
+    final String tripPin =
+        tripPinController.text.trim();
+
+    if (!RegExp(r'^\d{4}$').hasMatch(tripPin)) {
+      showMessage(
+        'Please enter a valid 4-digit Trip PIN.',
+      );
       return;
     }
 
@@ -2408,6 +2418,7 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
         destination: destinationController.text.trim(),
         fare: parsedFare,
         bookingDate: bookingDate,
+        tripPin: tripPin,
       );
 
       if (!mounted) return;
