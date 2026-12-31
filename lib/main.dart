@@ -22,6 +22,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 // BRAND COLORS
 // ============================================================
 
+
 const Color navy = Color(0xFF082B70);
 const Color blue = Color(0xFF063B91);
 const Color brightBlue = Color(0xFF0864E8);
@@ -40,6 +41,13 @@ const Color green = appGreen;
 // Existing shared color aliases used by earlier pages.
 const Color bg = appBackground;
 const Color teal = brightBlue;
+
+// CITY GO ADDIS BRAND TEXT
+const String appName = 'CITY GO ADDIS';
+const String appMotto = 'Ride smart. Travel safe.';
+const String appTagline = 'Your city. Your journey.';
+const String appLocation = 'ADDIS ABABA • ETHIOPIA';
+
 
 // ============================================================
 // CITY GO COLORS — SHARED COLOR REFERENCES
