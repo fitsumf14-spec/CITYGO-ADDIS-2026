@@ -3776,78 +3776,562 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
 // ==========================================================
 
 
-Future<void> signOut() async {
-  if (isSigningOut) return;
 
-  final confirm = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) {
-      return AlertDialog(
-        title: const Text('Sign out'),
-        content: const Text(
-          'Do you want to sign out of CITY GO ADDIS?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(dialogContext, false);
-            },
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(dialogContext, true);
-            },
-            child: const Text('Sign out'),
-          ),
-        ],
-      );
-    },
-  );
+// ==========================================================
+// PART 8 / 12
+// PROFILE • SETTINGS
+// ==========================================================
 
-  if (confirm != true || !mounted) return;
+class CityGoProfilePage extends StatefulWidget {
+  const CityGoProfilePage({super.key});
 
-  setState(() {
-    isSigningOut = true;
-  });
-
-  try {
-    final auth = CityGoFirebase.auth;
-
-    if (auth == null) {
-      showMessage('Authentication is not available.');
-      return;
-    }
-
-    await auth.signOut();
-
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.remove('citygo_profile_name');
-    await prefs.remove('citygo_profile_phone');
-    await prefs.remove('citygo_profile_email');
-
-    nameController.clear();
-    phoneController.clear();
-    emailController.clear();
-
-    if (!mounted) return;
-
-    Navigator.of(context).popUntil((route) => route.isFirst);
-
-    showMessage('Signed out successfully. Profile information cleared.');
-  } catch (e) {
-    debugPrint('Sign out error: $e');
-    showMessage('Could not sign out. Please try again.');
-  } finally {
-    if (mounted) {
-      setState(() {
-        isSigningOut = false;
-      });
-    }
-  }
+  @override
+  State<CityGoProfilePage> createState() =>
+      _CityGoProfilePageState();
 }
 
+class _CityGoProfilePageState extends State<CityGoProfilePage> {
+  static const String ownerEmail = 'fitsumf14@gmail.com';
+
+  final TextEditingController nameController =
+      TextEditingController();
+  final TextEditingController phoneController =
+      TextEditingController();
+  final TextEditingController emailController =
+      TextEditingController();
+
+  bool isEditing = false;
+  bool isSaving = false;
+  bool isSigningOut = false;
+
+  bool get isOwner {
+    final user = CityGoFirebase.auth?.currentUser;
+    return user != null &&
+        !user.isAnonymous &&
+        user.email?.trim().toLowerCase() == ownerEmail;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    loadProfile();
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> loadProfile() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      nameController.text =
+          prefs.getString('citygo_profile_name') ?? '';
+      phoneController.text =
+          prefs.getString('citygo_profile_phone') ?? '';
+      emailController.text =
+          prefs.getString('citygo_profile_email') ?? '';
+
+      if (!mounted) return;
+      setState(() {});
+    } catch (e) {
+      debugPrint('Profile load error: $e');
+    }
+  }
+
+  Future<void> saveProfile() async {
+    if (isSaving) return;
+
+    setState(() {
+      isSaving = true;
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      await prefs.setString(
+        'citygo_profile_name',
+        nameController.text.trim(),
+      );
+      await prefs.setString(
+        'citygo_profile_phone',
+        phoneController.text.trim(),
+      );
+      await prefs.setString(
+        'citygo_profile_email',
+        emailController.text.trim(),
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        isEditing = false;
+      });
+
+      showMessage('Profile saved.');
+    } catch (e) {
+      showMessage('Could not save profile.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
+    }
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  void openPage(Widget page) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => page),
+    );
+  }
+
+  Widget profileHeader() {
+    final user = CityGoFirebase.auth?.currentUser;
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: CityGoColors.navy,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          const CircleAvatar(
+            radius: 42,
+            backgroundColor: Colors.white,
+            child: Icon(
+              Icons.person,
+              size: 48,
+              color: CityGoColors.navy,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            nameController.text.trim().isEmpty
+                ? 'CITY GO ADDIS User'
+                : nameController.text.trim(),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            user?.isAnonymous == true
+                ? 'Guest account'
+                : (user?.email ?? 'CITY GO ADDIS member'),
+            style: const TextStyle(
+              color: Colors.white70,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Your city. Your journey.',
+            style: TextStyle(
+              color: CityGoColors.gold,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget ownerControlCard() {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: CityGoColors.navy,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: CityGoColors.gold,
+          width: 2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.admin_panel_settings,
+                color: CityGoColors.gold,
+                size: 34,
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'OWNER / SUPER ADMIN',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.verified_user,
+                color: CityGoColors.gold,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'CITY GO ADDIS OWNER CONTROL CENTER',
+            style: TextStyle(
+              color: CityGoColors.gold,
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Manage listings, payments, users, rides and app operations.',
+            style: TextStyle(
+              color: Colors.white,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: CityGoColors.gold,
+                foregroundColor: CityGoColors.navy,
+              ),
+              onPressed: () {
+                openPage(
+                  const CityGoOwnerControlCenterPage(),
+                );
+              },
+              icon: const Icon(Icons.dashboard),
+              label: const Text(
+                'OPEN OWNER DASHBOARD',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget profileForm() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Personal information',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: CityGoColors.navy,
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: nameController,
+              enabled: isEditing,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Full name',
+                prefixIcon: Icon(Icons.person_outline),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: phoneController,
+              enabled: isEditing,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Phone number',
+                prefixIcon: Icon(Icons.phone_outlined),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: emailController,
+              enabled: isEditing,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Email address',
+                prefixIcon: Icon(Icons.email_outlined),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: isSaving
+                    ? null
+                    : isEditing
+                        ? saveProfile
+                        : () {
+                            setState(() {
+                              isEditing = true;
+                            });
+                          },
+                icon: Icon(
+                  isEditing ? Icons.save : Icons.edit,
+                ),
+                label: Text(
+                  isSaving
+                      ? 'Saving...'
+                      : isEditing
+                          ? 'Save profile'
+                          : 'Edit profile',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget settingsTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Card(
+      elevation: 0,
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: CityGoColors.background,
+          child: Icon(
+            icon,
+            color: CityGoColors.blue,
+          ),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+
+  Future<void> signOut() async {
+    if (isSigningOut) return;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Sign out'),
+          content: const Text(
+            'Do you want to sign out of CITY GO ADDIS?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Sign out'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true || !mounted) return;
+
+    setState(() {
+      isSigningOut = true;
+    });
+
+    try {
+      final auth = CityGoFirebase.auth;
+
+      if (auth == null) {
+        showMessage('Authentication is not available.');
+        return;
+      }
+
+      final prefs = await SharedPreferences.getInstance();
+
+      await auth.signOut();
+
+      await prefs.remove('citygo_profile_name');
+      await prefs.remove('citygo_profile_phone');
+      await prefs.remove('citygo_profile_email');
+
+      nameController.clear();
+      phoneController.clear();
+      emailController.clear();
+
+      if (!mounted) return;
+
+      setState(() {
+        isEditing = false;
+      });
+
+      Navigator.of(context).popUntil((route) => route.isFirst);
+
+      showMessage('Signed out successfully. Profile information cleared.');
+    } catch (e) {
+      debugPrint('Sign out error: $e');
+      showMessage('Could not sign out. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSigningOut = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Profile'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          profileHeader(),
+          const SizedBox(height: 16),
+
+          if (isOwner) ...[
+            ownerControlCard(),
+            const SizedBox(height: 16),
+          ],
+
+          profileForm(),
+          const SizedBox(height: 18),
+
+          const Text(
+            'My account',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: CityGoColors.navy,
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          settingsTile(
+            icon: Icons.star_outline,
+            title: 'Ratings & Reviews',
+            subtitle: 'View your submitted ratings and reviews',
+            onTap: () => openPage(
+              const CityGoMyReviewsPage(),
+            ),
+          ),
+
+          settingsTile(
+            icon: Icons.notifications_outlined,
+            title: 'Notifications',
+            subtitle: 'View app notifications',
+            onTap: () => openPage(
+              const CityGoNotificationsPage(),
+            ),
+          ),
+
+          settingsTile(
+            icon: Icons.language,
+            title: 'Language',
+            subtitle: 'Amharic and English',
+            onTap: () => openPage(
+              const CityGoLanguagePage(),
+            ),
+          ),
+
+          settingsTile(
+            icon: Icons.directions_car_outlined,
+            title: 'Intercity transport',
+            subtitle: 'Explore regional transport services',
+            onTap: () => openPage(
+              const CityGoIntercityPage(),
+            ),
+          ),
+
+          settingsTile(
+            icon: Icons.history,
+            title: 'Ride history',
+            subtitle: 'See your previous trips',
+            onTap: () => openPage(
+              const CityGoHistoryPage(),
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: isSigningOut ? null : signOut,
+              icon: const Icon(
+                Icons.logout,
+                color: CityGoColors.coral,
+              ),
+              label: Text(
+                isSigningOut ? 'Signing out...' : 'Sign out',
+                style: const TextStyle(
+                  color: CityGoColors.coral,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          const Center(
+            child: Text(
+              'CITY GO ADDIS\nRide smart. Travel safe.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: CityGoColors.greyText,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 
 
