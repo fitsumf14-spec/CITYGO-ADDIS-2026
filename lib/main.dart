@@ -5,45 +5,6 @@
 // ============================================================
 
 import 'dart:convert';
-const Color navy = Color(0xFF082B70);
-const Color blue = Color(0xFF063B91);
-const Color brightBlue = Color(0xFF0864E8);
-const Color gold = Color(0xFFFFC928);
-const Color coral = Color(0xFFE92732);
-const Color appBackground = Color(0xFFF2F4F8);
-const Color appGreen = Color(0xFF159447);
-
-const Color white = Colors.white;
-const Color darkText = Color(0xFF172033);
-const Color greyText = Color(0xFF687386);
-const Color lightBorder = Color(0xFFE0E6EF);
-
-const Color green = appGreen;
-
-// ============================================================
-// CITY GO COLORS — SHARED COLOR REFERENCES
-// ============================================================
-
-class CityGoColors {
-  static const Color navy = Color(0xFF082B70);
-  static const Color blue = Color(0xFF063B91);
-  static const Color brightBlue = Color(0xFF0864E8);
-  static const Color gold = Color(0xFFFFC928);
-  static const Color coral = Color(0xFFE92732);
-  static const Color background = Color(0xFFF2F4F8);
-  static const Color green = Color(0xFF159447);
-  static const Color white = Colors.white;
-  static const Color darkText = Color(0xFF172033);
-  static const Color greyText = Color(0xFF687386);
-  static const Color lightBorder = Color(0xFFE0E6EF);
-}
-// ============================================================
-// CITY GO ADDIS
-// PART 1 / 12
-// APP FOUNDATION • COLORS • FIREBASE
-// ============================================================
-
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
