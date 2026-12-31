@@ -1068,110 +1068,102 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
 // SERVICE CATEGORY • VEHICLE SELECTION
 // ============================================================
 
-class CityGoServiceCategoryPage extends StatelessWidget {
-  final String service;
-
-  const CityGoServiceCategoryPage({
-    super.key,
-    required this.service,
-  });
-
   List<Map<String, dynamic>> get items {
     switch (service) {
       case 'Machinery':
         return [
-          {'name': 'Excavator', 'am': 'ኤክስካቫተር', 'image': 'assets/images/excavator.png'},
-          {'name': 'Bulldozer', 'am': 'ቡልዶዘር', 'image': 'assets/images/bulldozer.png'},
-          {'name': 'Wheel Loader', 'am': 'ዊል ሎደር', 'image': 'assets/images/wheel_loader.png'},
-          {'name': 'Grader', 'am': 'ግሬደር', 'image': 'assets/images/grader.png'},
-          {'name': 'Road Roller', 'am': 'ሮድ ሮለር', 'image': 'assets/images/road_roller.png'},
-          {'name': 'Crane', 'am': 'ክሬን', 'image': 'assets/images/crane.png'},
-          {'name': 'Forklift', 'am': 'ፎርክሊፍት', 'image': 'assets/images/forklift.png'},
-          {'name': 'Concrete Mixer', 'am': 'ኮንክሪት ሚክሰር', 'image': 'assets/images/concrete_mixer.png'},
-          {'name': 'Backhoe Loader', 'am': 'ባክሆ ሎደር', 'image': 'assets/images/backhoe.png'},
+          {'name': 'Excavator', 'am': 'ኤክስካቫተር', 'image': 'assets/images/excavator.jpg'},
+          {'name': 'Bulldozer', 'am': 'ቡልዶዘር', 'image': 'assets/images/bulldozer.jpg'},
+          {'name': 'Wheel Loader', 'am': 'ዊል ሎደር', 'image': 'assets/images/Wheel Loader.jpg'},
+          {'name': 'Grader', 'am': 'ግሬደር', 'image': 'assets/images/grader.jpg'},
+          {'name': 'Road Roller', 'am': 'ሮድ ሮለር', 'image': 'assets/images/road_roller.jpg'},
+          {'name': 'Crane', 'am': 'ክሬን', 'image': 'assets/images/crane.jpg'},
+          {'name': 'Forklift', 'am': 'ፎርክሊፍት', 'image': 'assets/images/forklift.jpg'},
+          {'name': 'Concrete Mixer', 'am': 'ኮንክሪት ሚክሰር', 'image': 'assets/images/concrete_mixer.jpg'},
+          {'name': 'Backhoe Loader', 'am': 'ባክሆ ሎደር', 'image': 'assets/images/backhoe_loader.jpg'},
         ];
 
       case 'Heavy Trucks':
         return [
-          {'name': 'Tipper Truck', 'am': 'ቲፐር ትራክ', 'image': 'assets/images/tipper_truck.png'},
-          {'name': 'Dump Truck', 'am': 'ዳምፕ ትራክ', 'image': 'assets/images/dump_truck.png'},
-          {'name': 'Trailer Truck', 'am': 'ትሬለር', 'image': 'assets/images/trailer_truck.png'},
-          {'name': 'Flatbed Truck', 'am': 'ፍላትቤድ', 'image': 'assets/images/flatbed_truck.png'},
-          {'name': 'Fuel Tanker', 'am': 'ነዳጅ ታንከር', 'image': 'assets/images/fuel_tanker.png'},
-          {'name': 'Water Tanker', 'am': 'ውሃ ታንከር', 'image': 'assets/images/water_tanker.png'},
-          {'name': 'Cement Truck', 'am': 'ሲሚንቶ ትራክ', 'image': 'assets/images/cement_truck.png'},
-          {'name': 'Container Truck', 'am': 'ኮንቴነር ትራክ', 'image': 'assets/images/container_truck.png'},
+          {'name': 'Tipper Truck', 'am': 'ቲፐር ትራክ', 'image': 'assets/images/tipper_truck.jpg'},
+          {'name': 'Dump Truck', 'am': 'ዳምፕ ትራክ', 'image': 'assets/images/large_cargo.jpg'},
+          {'name': 'Trailer Truck', 'am': 'ትሬለር', 'image': 'assets/images/trailer_truck.jpg'},
+          {'name': 'Flatbed Truck', 'am': 'ፍላትቤድ', 'image': 'assets/images/flatbed_truck.jpg'},
+          {'name': 'Fuel Tanker', 'am': 'ነዳጅ ታንከር', 'image': 'assets/images/fuel_tanker.jpg'},
+          {'name': 'Water Tanker', 'am': 'ውሃ ታንከር', 'image': 'assets/images/water_tanker.jpg'},
+          {'name': 'Cement Truck', 'am': 'ሲሚንቶ ትራክ', 'image': 'assets/images/concrete_mixer.jpg'},
+          {'name': 'Container Truck', 'am': 'ኮንቴነር ትራክ', 'image': 'assets/images/container_truck.jpg'},
         ];
 
       case 'Light Vehicles':
         return [
-          {'name': 'Sedan', 'am': 'ሴዳን', 'image': 'assets/images/sedan.png'},
-          {'name': 'SUV', 'am': 'ኤስዩቪ', 'image': 'assets/images/suv.png'},
-          {'name': '4x4', 'am': '4x4', 'image': 'assets/images/4x4.png'},
-          {'name': 'Pickup', 'am': 'ፒካፕ', 'image': 'assets/images/pickup.png'},
-          {'name': 'Station Wagon', 'am': 'ስቴሽን ዋገን', 'image': 'assets/images/station_wagon.png'},
-          {'name': 'Van', 'am': 'ቫን', 'image': 'assets/images/van.png'},
+          {'name': 'Sedan', 'am': 'ሴዳን', 'image': 'assets/images/sedan.jpg'},
+          {'name': 'SUV', 'am': 'ኤስዩቪ', 'image': 'assets/images/suv.jpg'},
+          {'name': '4x4', 'am': '4x4', 'image': 'assets/images/4x4.jpg'},
+          {'name': 'Pickup', 'am': 'ፒካፕ', 'image': 'assets/images/pickup.jpg'},
+          {'name': 'Station Wagon', 'am': 'ስቴሽን ዋገን', 'image': 'assets/images/van.jpg'},
+          {'name': 'Van', 'am': 'ቫን', 'image': 'assets/images/van.jpg'},
         ];
 
       case 'Cargo':
         return [
-          {'name': 'Small Cargo', 'am': 'ትንሽ ጭነት', 'image': 'assets/images/small_cargo.png'},
-          {'name': 'Isuzu Mini Truck', 'am': 'ኢሱዙ ሚኒ ትራክ', 'image': 'assets/images/isuzu_mini.png'},
-          {'name': 'Toyota Pickup', 'am': 'ቶዮታ ፒካፕ', 'image': 'assets/images/toyota_pickup.png'},
-          {'name': 'Suzuki Mini Cargo', 'am': 'ሱዙኪ ሚኒ ጭነት', 'image': 'assets/images/suzuki_cargo.png'},
-          {'name': 'Medium Cargo Truck', 'am': 'መካከለኛ ጭነት', 'image': 'assets/images/medium_cargo.png'},
-          {'name': 'Large Cargo Truck', 'am': 'ትልቅ ጭነት', 'image': 'assets/images/large_cargo.png'},
-          {'name': 'Delivery Van', 'am': 'ዴሊቨሪ ቫን', 'image': 'assets/images/delivery_van.png'},
+          {'name': 'Small Cargo', 'am': 'ትንሽ ጭነት', 'image': 'assets/images/small_cargo.jpg'},
+          {'name': 'Isuzu Mini Truck', 'am': 'ኢሱዙ ሚኒ ትራክ', 'image': 'assets/images/small_cargo.jpg'},
+          {'name': 'Toyota Pickup', 'am': 'ቶዮታ ፒካፕ', 'image': 'assets/images/pickup.jpg'},
+          {'name': 'Suzuki Mini Cargo', 'am': 'ሱዙኪ ሚኒ ጭነት', 'image': 'assets/images/small_cargo.jpg'},
+          {'name': 'Medium Cargo Truck', 'am': 'መካከለኛ ጭነት', 'image': 'assets/images/large_cargo.jpg'},
+          {'name': 'Large Cargo Truck', 'am': 'ትልቅ ጭነት', 'image': 'assets/images/large_cargo.jpg'},
+          {'name': 'Delivery Van', 'am': 'ዴሊቨሪ ቫን', 'image': 'assets/images/van.jpg'},
         ];
 
       case 'Minibus':
         return [
-          {'name': '14 Seat Minibus', 'am': '14 መቀመጫ', 'image': 'assets/images/minibus.png'},
-          {'name': '18 Seat Minibus', 'am': '18 መቀመጫ', 'image': 'assets/images/minibus.png'},
-          {'name': '22 Seat Minibus', 'am': '22 መቀመጫ', 'image': 'assets/images/minibus.png'},
-          {'name': '29 Seat Minibus', 'am': '29 መቀመጫ', 'image': 'assets/images/minibus.png'},
+          {'name': '14 Seat Minibus', 'am': '14 መቀመጫ', 'image': 'assets/images/minibus.jpg'},
+          {'name': '18 Seat Minibus', 'am': '18 መቀመጫ', 'image': 'assets/images/minibus.jpg'},
+          {'name': '22 Seat Minibus', 'am': '22 መቀመጫ', 'image': 'assets/images/minibus.jpg'},
+          {'name': '29 Seat Minibus', 'am': '29 መቀመጫ', 'image': 'assets/images/minibus.jpg'},
         ];
 
       case 'Shared Ride':
         return [
-          {'name': 'Shared City Ride', 'am': 'የከተማ የጋራ ጉዞ', 'image': 'assets/images/shared_ride.png'},
-          {'name': 'Airport Shared Ride', 'am': 'የአየር ማረፊያ የጋራ ጉዞ', 'image': 'assets/images/shared_ride.png'},
-          {'name': 'Daily Commute', 'am': 'ዕለታዊ የጋራ ጉዞ', 'image': 'assets/images/shared_ride.png'},
+          {'name': 'Shared City Ride', 'am': 'የከተማ የጋራ ጉዞ', 'image': 'assets/images/minibus.jpg'},
+          {'name': 'Airport Shared Ride', 'am': 'የአየር ማረፊያ የጋራ ጉዞ', 'image': 'assets/images/minibus.jpg'},
+          {'name': 'Daily Commute', 'am': 'ዕለታዊ የጋራ ጉዞ', 'image': 'assets/images/minibus.jpg'},
         ];
 
       case 'People Transport':
         return [
-          {'name': 'Staff Transport', 'am': 'የሰራተኞች ትራንስፖርት', 'image': 'assets/images/people_transport.png'},
-          {'name': 'School Transport', 'am': 'የትምህርት ቤት ትራንስፖርት', 'image': 'assets/images/people_transport.png'},
-          {'name': 'Event Transport', 'am': 'የዝግጅት ትራንስፖርት', 'image': 'assets/images/people_transport.png'},
-          {'name': 'Group Transport', 'am': 'የቡድን ትራንስፖርት', 'image': 'assets/images/people_transport.png'},
+          {'name': 'Staff Transport', 'am': 'የሰራተኞች ትራንስፖርት', 'image': 'assets/images/minibus.jpg'},
+          {'name': 'School Transport', 'am': 'የትምህርት ቤት ትራንስፖርት', 'image': 'assets/images/minibus.jpg'},
+          {'name': 'Event Transport', 'am': 'የዝግጅት ትራንስፖርት', 'image': 'assets/images/minibus.jpg'},
+          {'name': 'Group Transport', 'am': 'የቡድን ትራንስፖርት', 'image': 'assets/images/minibus.jpg'},
         ];
 
       case 'Intercity':
         return [
-          {'name': 'Addis Ababa – Adama', 'am': 'አዲስ አበባ – አዳማ', 'image': 'assets/images/intercity_bus.png'},
-          {'name': 'Addis Ababa – Hawassa', 'am': 'አዲስ አበባ – ሀዋሳ', 'image': 'assets/images/intercity_bus.png'},
-          {'name': 'Addis Ababa – Bahir Dar', 'am': 'አዲስ አበባ – ባህር ዳር', 'image': 'assets/images/intercity_bus.png'},
-          {'name': 'Addis Ababa – Dessie', 'am': 'አዲስ አበባ – ደሴ', 'image': 'assets/images/intercity_bus.png'},
-          {'name': 'Addis Ababa – Jimma', 'am': 'አዲስ አበባ – ጅማ', 'image': 'assets/images/intercity_bus.png'},
-          {'name': 'Addis Ababa – Dire Dawa', 'am': 'አዲስ አበባ – ድሬዳዋ', 'image': 'assets/images/intercity_bus.png'},
-          {'name': 'Other Route', 'am': 'ሌላ መዳረሻ', 'image': 'assets/images/intercity_bus.png'},
+          {'name': 'Addis Ababa – Adama', 'am': 'አዲስ አበባ – አዳማ', 'image': 'assets/images/minibus.jpg'},
+          {'name': 'Addis Ababa – Hawassa', 'am': 'አዲስ አበባ – ሀዋሳ', 'image': 'assets/images/minibus.jpg'},
+          {'name': 'Addis Ababa – Bahir Dar', 'am': 'አዲስ አበባ – ባህር ዳር', 'image': 'assets/images/minibus.jpg'},
+          {'name': 'Addis Ababa – Dessie', 'am': 'አዲስ አበባ – ደሴ', 'image': 'assets/images/minibus.jpg'},
+          {'name': 'Addis Ababa – Jimma', 'am': 'አዲስ አበባ – ጅማ', 'image': 'assets/images/minibus.jpg'},
+          {'name': 'Addis Ababa – Dire Dawa', 'am': 'አዲስ አበባ – ድሬዳዋ', 'image': 'assets/images/minibus.jpg'},
+          {'name': 'Other Route', 'am': 'ሌላ መዳረሻ', 'image': 'assets/images/minibus.jpg'},
         ];
 
       case 'Contract Vehicles':
         return [
-          {'name': 'Toyota Land Cruiser V8', 'am': 'ላንድክሩዘር V8', 'image': 'assets/images/land_cruiser_v8.png'},
-          {'name': 'Pickup Contract', 'am': 'ፒካፕ ኮንትራት', 'image': 'assets/images/pickup.png'},
-          {'name': '12 Seat Contract', 'am': '12 መቀመጫ', 'image': 'assets/images/minibus.png'},
-          {'name': '24 Seat Contract', 'am': '24 መቀመጫ', 'image': 'assets/images/minibus.png'},
-          {'name': '54 Seat Contract', 'am': '54 መቀመጫ', 'image': 'assets/images/intercity_bus.png'},
-          {'name': 'Heavy Truck Contract', 'am': 'ከባድ መኪና ኮንትራት', 'image': 'assets/images/heavy_truck.png'},
-          {'name': 'Other Contract Vehicle', 'am': 'ሌላ የኮንትራት መኪና', 'image': 'assets/images/contract_vehicle.png'},
+          {'name': 'Toyota Land Cruiser V8', 'am': 'ላንድክሩዘር V8', 'image': 'assets/images/4x4.jpg'},
+          {'name': 'Pickup Contract', 'am': 'ፒካፕ ኮንትራት', 'image': 'assets/images/pickup.jpg'},
+          {'name': '12 Seat Contract', 'am': '12 መቀመጫ', 'image': 'assets/images/minibus.jpg'},
+          {'name': '24 Seat Contract', 'am': '24 መቀመጫ', 'image': 'assets/images/minibus.jpg'},
+          {'name': '54 Seat Contract', 'am': '54 መቀመጫ', 'image': 'assets/images/minibus.jpg'},
+          {'name': 'Heavy Truck Contract', 'am': 'ከባድ መኪና ኮንትራት', 'image': 'assets/images/trailer_truck.jpg'},
+          {'name': 'Other Contract Vehicle', 'am': 'ሌላ የኮንትራት መኪና', 'image': 'assets/images/van.jpg'},
         ];
 
       default:
         return [
-          {'name': service, 'am': service, 'image': 'assets/images/sedan.png'},
+          {'name': service, 'am': service, 'image': 'assets/images/sedan.jpg'},
         ];
     }
   }
