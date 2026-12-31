@@ -2132,64 +2132,64 @@ class _CityGoServiceItemPageState
   }
 
   Widget videoUploadCard() {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: lightBorder),
-      ),
-      child: Column(
-        children: [
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: selectVideo,
-              icon: const Icon(Icons.video_library),
-              label: Text(
-                CityGoStrings.text(
-                  'ቪዲዮ ይምረጡ',
-                  'Choose Video',
-                ),
+  return Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: white,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: lightBorder),
+    ),
+    child: Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: isSubmitting ? null : selectVideo,
+            icon: const Icon(Icons.video_library),
+            label: Text(
+              CityGoStrings.text(
+                'ቪዲዮ ይምረጡ',
+                'Choose Video',
               ),
             ),
           ),
-          if (selectedVideo != null)
-            ListTile(
-              leading: const Icon(
-                Icons.video_file,
-                color: brightBlue,
-                size: 35,
-              ),
-              title: Text(
-                selectedVideo!.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Text(
-                CityGoStrings.text(
-                  'ቪዲዮ ተመርጧል',
-                  'Video selected',
-                ),
-              ),
-              trailing: IconButton(
-                onPressed: () {
-
-                         onPressed: () {
-                  setState(() {
-                    selectedVideo = null;
-                  });
-                },
-                icon: const Icon(
-                  Icons.close,
-                  color: coral,
-                ),
+        ),
+        if (selectedVideo != null)
+          ListTile(
+            leading: const Icon(
+              Icons.video_file,
+              color: brightBlue,
+              size: 35,
+            ),
+            title: Text(
+              selectedVideo!.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            subtitle: Text(
+              CityGoStrings.text(
+                'ቪዲዮ ተመርጧል',
+                'Video selected',
               ),
             ),
-        ],
-      ),
-    );
-  }
+            trailing: IconButton(
+              onPressed: isSubmitting
+                  ? null
+                  : () {
+                      setState(() {
+                        selectedVideo = null;
+                      });
+                    },
+              icon: const Icon(
+                Icons.close,
+                color: coral,
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
 
 
   // ==========================================================
@@ -3527,6 +3527,7 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
 // PROFILE • SETTINGS
 // ==========================================================
 
+
 class CityGoProfilePage extends StatefulWidget {
   const CityGoProfilePage({super.key});
 
@@ -3536,12 +3537,25 @@ class CityGoProfilePage extends StatefulWidget {
 }
 
 class _CityGoProfilePageState extends State<CityGoProfilePage> {
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController phoneController = TextEditingController();
-  final TextEditingController emailController = TextEditingController();
+  static const String ownerEmail = 'fitsumf14@gmail.com';
+
+  final TextEditingController nameController =
+      TextEditingController();
+  final TextEditingController phoneController =
+      TextEditingController();
+  final TextEditingController emailController =
+      TextEditingController();
 
   bool isEditing = false;
   bool isSaving = false;
+
+  bool get isOwner {
+    final user = CityGoFirebase.auth.currentUser;
+
+    return user != null &&
+        !user.isAnonymous &&
+        user.email?.trim().toLowerCase() == ownerEmail;
+  }
 
   @override
   void initState() {
@@ -3676,6 +3690,89 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     );
   }
 
+  Widget ownerControlCard() {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: CityGoColors.navy,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: CityGoColors.gold,
+          width: 2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.admin_panel_settings,
+                color: CityGoColors.gold,
+                size: 34,
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'OWNER / SUPER ADMIN',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.verified_user,
+                color: CityGoColors.gold,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'CITY GO ADDIS OWNER CONTROL CENTER',
+            style: TextStyle(
+              color: CityGoColors.gold,
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Manage listings, payments, users, rides and app operations.',
+            style: TextStyle(
+              color: Colors.white,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: CityGoColors.gold,
+                foregroundColor: CityGoColors.navy,
+              ),
+              onPressed: () {
+                openPage(
+                  const CityGoOwnerControlCenterPage(),
+                );
+              },
+              icon: const Icon(Icons.dashboard),
+              label: const Text(
+                'OPEN OWNER DASHBOARD',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget profileForm() {
     return Card(
       child: Padding(
@@ -3765,11 +3862,16 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: CityGoColors.background,
-          child: Icon(icon, color: CityGoColors.blue),
+          child: Icon(
+            icon,
+            color: CityGoColors.blue,
+          ),
         ),
         title: Text(
           title,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+          ),
         ),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right),
@@ -3833,8 +3935,15 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
         children: [
           profileHeader(),
           const SizedBox(height: 16),
+
+          if (isOwner) ...[
+            ownerControlCard(),
+            const SizedBox(height: 16),
+          ],
+
           profileForm(),
           const SizedBox(height: 18),
+
           const Text(
             'My account',
             style: TextStyle(
@@ -3844,6 +3953,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
             ),
           ),
           const SizedBox(height: 8),
+
           settingsTile(
             icon: Icons.star_outline,
             title: 'Ratings & Reviews',
@@ -3852,6 +3962,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
               const CityGoMyReviewsPage(),
             ),
           ),
+
           settingsTile(
             icon: Icons.notifications_outlined,
             title: 'Notifications',
@@ -3860,6 +3971,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
               const CityGoNotificationsPage(),
             ),
           ),
+
           settingsTile(
             icon: Icons.language,
             title: 'Language',
@@ -3868,6 +3980,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
               const CityGoLanguagePage(),
             ),
           ),
+
           settingsTile(
             icon: Icons.directions_car_outlined,
             title: 'Intercity transport',
@@ -3876,6 +3989,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
               const CityGoIntercityPage(),
             ),
           ),
+
           settingsTile(
             icon: Icons.history,
             title: 'Ride history',
@@ -3884,7 +3998,9 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
               const CityGoHistoryPage(),
             ),
           ),
+
           const SizedBox(height: 18),
+
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
@@ -3895,11 +4011,15 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
               ),
               label: const Text(
                 'Sign out',
-                style: TextStyle(color: CityGoColors.coral),
+                style: TextStyle(
+                  color: CityGoColors.coral,
+                ),
               ),
             ),
           ),
+
           const SizedBox(height: 18),
+
           const Center(
             child: Text(
               'CITY GO ADDIS\nRide smart. Travel safe.',
@@ -3915,6 +4035,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     );
   }
 }
+
 
 // END PART 8 / 12
 // NEXT: PART 9 — INTERCITY • NOTIFICATIONS
