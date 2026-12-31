@@ -63,6 +63,11 @@ class CityGoColors {
 // CITY GO ADDIS FIREBASE SERVICES
 // ============================================================
 
+
+// ============================================================
+// CITY GO ADDIS FIREBASE SERVICES
+// ============================================================
+
 class CityGoFirebase {
   static final FirebaseAuth auth = FirebaseAuth.instance;
   static final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -74,11 +79,13 @@ class CityGoFirebase {
     return await auth.signInAnonymously();
   }
 
-  // Create a ride request.
+  // Create a ride request with booking date and Trip PIN.
   static Future<String> createRide({
     required String pickup,
     required String destination,
     required double fare,
+    required DateTime bookingDate,
+    required String tripPin,
   }) async {
     final user = auth.currentUser;
 
@@ -86,12 +93,17 @@ class CityGoFirebase {
       throw Exception('User is not signed in');
     }
 
-    if (pickup.trim().isEmpty || destination.trim().isEmpty) {
+    if (pickup.trim().isEmpty ||
+        destination.trim().isEmpty) {
       throw Exception('Pickup and destination are required');
     }
 
-    if (fare <= 0) {
+    if (!fare.isFinite || fare <= 0) {
       throw Exception('Fare must be greater than zero');
+    }
+
+    if (!RegExp(r'^\d{4}$').hasMatch(tripPin)) {
+      throw Exception('Trip PIN must contain 4 digits');
     }
 
     final ride = await db.collection('rides').add({
@@ -101,6 +113,10 @@ class CityGoFirebase {
       'fare': fare,
       'commission': fare * 0.05,
       'driverReceives': fare * 0.95,
+      'bookingDate': Timestamp.fromDate(bookingDate),
+      'tripPin': tripPin,
+      'tripPinVerified': false,
+      'driverUid': null,
       'status': 'requested',
       'createdAt': FieldValue.serverTimestamp(),
     });
@@ -108,19 +124,29 @@ class CityGoFirebase {
     return ride.id;
   }
 
-  // Listen to ride status updates.
+  // Listen to one ride.
   static Stream<DocumentSnapshot<Map<String, dynamic>>> watchRide(
     String rideId,
   ) {
     return db.collection('rides').doc(rideId).snapshots();
   }
 
+  // Listen to available ride requests for drivers.
+  static Stream<QuerySnapshot<Map<String, dynamic>>>
+      watchOpenRideRequests() {
+    return db
+        .collection('rides')
+        .where('status', isEqualTo: 'requested')
+        .orderBy('createdAt', descending: true)
+        .snapshots();
+  }
+
   // Driver accepts a ride.
-  static Future<void> acceptRide(String rideId) async {
+  static Future<bool> acceptRide(String rideId) async {
     final user = auth.currentUser;
 
-    if (user == null) {
-      throw Exception('Driver is not signed in');
+    if (user == null || user.isAnonymous) {
+      throw Exception('A signed-in driver account is required');
     }
 
     if (rideId.trim().isEmpty) {
@@ -129,7 +155,7 @@ class CityGoFirebase {
 
     final rideRef = db.collection('rides').doc(rideId);
 
-    await db.runTransaction((transaction) async {
+    return await db.runTransaction<bool>((transaction) async {
       final snapshot = await transaction.get(rideRef);
 
       if (!snapshot.exists) {
@@ -138,7 +164,9 @@ class CityGoFirebase {
 
       final data = snapshot.data();
 
-      if (data == null || data['status'] != 'requested') {
+      if (data == null ||
+          data['status'] != 'requested' ||
+          data['passengerUid'] == user.uid) {
         throw Exception('This ride is no longer available');
       }
 
@@ -147,10 +175,130 @@ class CityGoFirebase {
         'status': 'accepted',
         'acceptedAt': FieldValue.serverTimestamp(),
       });
+
+      return true;
+    });
+  }
+
+  // Update ride status.
+  // Starting the trip requires the passenger's 4-digit PIN.
+  static Future<bool> updateRideStatus({
+    required String rideId,
+    required String status,
+    String? tripPin,
+  }) async {
+    final user = auth.currentUser;
+
+    if (user == null || user.isAnonymous) {
+      throw Exception('A signed-in driver account is required');
+    }
+
+    const allowedStatuses = {
+      'arrived',
+      'started',
+      'completed',
+    };
+
+    if (!allowedStatuses.contains(status)) {
+      throw Exception('Invalid ride status');
+    }
+
+    final rideRef = db.collection('rides').doc(rideId);
+
+    return await db.runTransaction<bool>((transaction) async {
+      final snapshot = await transaction.get(rideRef);
+
+      if (!snapshot.exists) {
+        throw Exception('Ride not found');
+      }
+
+      final data = snapshot.data();
+
+      if (data == null || data['driverUid'] != user.uid) {
+        throw Exception('You are not the assigned driver');
+      }
+
+      final currentStatus = data['status'];
+
+      if (status == 'arrived' && currentStatus != 'accepted') {
+        throw Exception('Ride must be accepted first');
+      }
+
+      if (status == 'started') {
+        if (currentStatus != 'arrived') {
+          throw Exception('Driver must arrive before starting');
+        }
+
+        if (tripPin == null ||
+            !RegExp(r'^\d{4}$').hasMatch(tripPin) ||
+            tripPin != data['tripPin']) {
+          throw Exception('Incorrect Trip PIN');
+        }
+
+        transaction.update(rideRef, {
+          'tripPinVerified': true,
+          'tripPinVerifiedAt': FieldValue.serverTimestamp(),
+        });
+      }
+
+      if (status == 'completed' && currentStatus != 'started') {
+        throw Exception('Trip must be started before completion');
+      }
+
+      transaction.update(rideRef, {
+        'status': status,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      return true;
+    });
+  }
+
+  // Cancel a ride that has not started.
+  static Future<bool> cancelRide(String rideId) async {
+    final user = auth.currentUser;
+
+    if (user == null) {
+      throw Exception('User is not signed in');
+    }
+
+    final rideRef = db.collection('rides').doc(rideId);
+
+    return await db.runTransaction<bool>((transaction) async {
+      final snapshot = await transaction.get(rideRef);
+
+      if (!snapshot.exists) {
+        throw Exception('Ride not found');
+      }
+
+      final data = snapshot.data();
+
+      if (data == null) {
+        throw Exception('Ride data is unavailable');
+      }
+
+      final isPassenger = data['passengerUid'] == user.uid;
+      final isDriver = data['driverUid'] == user.uid;
+
+      if (!isPassenger && !isDriver) {
+        throw Exception('You cannot cancel this ride');
+      }
+
+      if (data['status'] == 'started' ||
+          data['status'] == 'completed') {
+        throw Exception('This ride can no longer be cancelled');
+      }
+
+      transaction.update(rideRef, {
+        'status': 'cancelled',
+        'cancelledBy': user.uid,
+        'cancelledAt': FieldValue.serverTimestamp(),
+      });
+
+      return true;
     });
   }
 }
-
 
 // ============================================================
 // MAIN — FIREBASE INITIALIZATION
