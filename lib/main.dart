@@ -666,7 +666,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
   // MAIN SERVICES
   // ==========================================================
 
-  Widget servicesSection() {
+    Widget servicesSection() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
       child: Column(
@@ -690,7 +690,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
               serviceCard(
                 title: CityGoStrings.machinery,
                 subtitle: 'Machinery Rental',
-                image: 'assets/images/excavator.png',
+                image: 'assets/images/excavator.jpg',
                 icon: Icons.construction,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
@@ -701,7 +701,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
               serviceCard(
                 title: CityGoStrings.heavyTrucks,
                 subtitle: 'Heavy Truck Rental',
-                image: 'assets/images/tipper_truck.png',
+                image: 'assets/images/tipper_truck.jpg',
                 icon: Icons.fire_truck,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
@@ -712,7 +712,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
               serviceCard(
                 title: CityGoStrings.cargo,
                 subtitle: 'Cargo Transport',
-                image: 'assets/images/small_cargo.png',
+                image: 'assets/images/small_cargo.jpg',
                 icon: Icons.local_shipping,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
@@ -726,7 +726,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                   'Light Vehicles',
                 ),
                 subtitle: 'Sedan • SUV • 4x4',
-                image: 'assets/images/suv.png',
+                image: 'assets/images/suv.jpg',
                 icon: Icons.directions_car,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
