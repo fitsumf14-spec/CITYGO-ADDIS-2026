@@ -2280,4 +2280,537 @@ class _CityGoServiceItemPageState
 // END PART 4
 // NEXT: PART 5 — RIDE BOOKING / DRIVER & PASSENGER
 // ============================================================
-   
+   // ==========================================================
+// PART 5 / 12
+// RIDE BOOKING • DRIVER & PASSENGER
+// ==========================================================
+
+class CityGoRidePage extends StatefulWidget {
+  final String pickup;
+  final String destination;
+
+  const CityGoRidePage({
+    super.key,
+    this.pickup = '',
+    this.destination = '',
+  });
+
+  @override
+  State<CityGoRidePage> createState() => _CityGoRidePageState();
+}
+
+class _CityGoRidePageState extends State<CityGoRidePage> {
+  final TextEditingController pickupController = TextEditingController();
+  final TextEditingController destinationController =
+      TextEditingController();
+  final TextEditingController fareController =
+      TextEditingController(text: '200');
+  final TextEditingController tripPinController =
+      TextEditingController();
+
+  bool isDriver = false;
+  bool isOnline = false;
+  bool isSearching = false;
+  bool isSubmitting = false;
+
+  DateTime bookingDate = DateTime.now();
+
+  String rideStatus = 'No active ride';
+  String? activeRideId;
+  String? activeDriverUid;
+  String? activePassengerUid;
+
+  double get fare {
+    return double.tryParse(fareController.text.trim()) ??
+        CityGoRules.defaultRideFare;
+  }
+
+  double get commission => fare * 0.05;
+
+  double get driverPayment => fare * 0.95;
+
+  @override
+  void initState() {
+    super.initState();
+    pickupController.text = widget.pickup;
+    destinationController.text = widget.destination;
+  }
+
+  @override
+  void dispose() {
+    pickupController.dispose();
+    destinationController.dispose();
+    fareController.dispose();
+    tripPinController.dispose();
+    super.dispose();
+  }
+
+  Future<void> chooseBookingDate() async {
+    final DateTime now = DateTime.now();
+
+    final DateTime? selected = await showDatePicker(
+      context: context,
+      initialDate: bookingDate.isBefore(now) ? now : bookingDate,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 4)),
+    );
+
+    if (selected == null) return;
+
+    setState(() {
+      bookingDate = selected;
+    });
+  }
+
+  Future<void> requestRide() async {
+    if (pickupController.text.trim().isEmpty ||
+        destinationController.text.trim().isEmpty) {
+      showMessage('Please enter pickup and destination.');
+      return;
+    }
+
+    if (fare <= 0) {
+      showMessage('Enter a valid fare.');
+      return;
+    }
+
+    if (bookingDate.isAfter(
+      DateTime.now().add(const Duration(days: 4)),
+    )) {
+      showMessage('Advance booking is limited to 4 days.');
+      return;
+    }
+
+    setState(() {
+      isSubmitting = true;
+    });
+
+    try {
+      final String rideId = await CityGoFirebase.createRide(
+        pickup: pickupController.text.trim(),
+        destination: destinationController.text.trim(),
+        fare: fare,
+        bookingDate: Timestamp.fromDate(bookingDate),
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        activeRideId = rideId;
+        activePassengerUid = CityGoFirebase.auth.currentUser?.uid;
+        rideStatus = 'requested';
+      });
+
+      showMessage('Ride request submitted successfully.');
+    } catch (e) {
+      showMessage('Could not submit ride request. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSubmitting = false;
+        });
+      }
+    }
+  }
+
+  Future<void> acceptRide(String rideId) async {
+    try {
+      await CityGoFirebase.acceptRide(rideId);
+
+      if (!mounted) return;
+
+      setState(() {
+        activeRideId = rideId;
+        activeDriverUid = CityGoFirebase.auth.currentUser?.uid;
+        rideStatus = 'accepted';
+      });
+
+      showMessage('Ride accepted.');
+    } catch (e) {
+      showMessage('Could not accept this ride.');
+    }
+  }
+
+  Future<void> updateRide(String status) async {
+    if (activeRideId == null) {
+      showMessage('There is no active ride.');
+      return;
+    }
+
+    try {
+      await CityGoFirebase.updateRideStatus(
+        activeRideId!,
+        status,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        rideStatus = status;
+      });
+
+      if (status == 'completed') {
+        showMessage('Trip completed. Thank you!');
+      } else {
+        showMessage('Ride status updated.');
+      }
+    } catch (e) {
+      showMessage('Could not update ride status.');
+    }
+  }
+
+  Future<void> cancelActiveRide() async {
+    if (activeRideId == null) return;
+
+    try {
+      await CityGoFirebase.cancelRide(activeRideId!);
+
+      if (!mounted) return;
+
+      setState(() {
+        rideStatus = 'cancelled';
+        activeRideId = null;
+      });
+
+      showMessage('Ride cancelled.');
+    } catch (e) {
+      showMessage('Could not cancel ride.');
+    }
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Widget inputField({
+    required String label,
+    required TextEditingController controller,
+    required IconData icon,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon, color: CityGoColors.blue),
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(
+            color: CityGoColors.lightBorder,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget fareInformation() {
+    return Card(
+      elevation: 0,
+      color: CityGoColors.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Fare breakdown',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: CityGoColors.navy,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Total fare'),
+                Text('${fare.toStringAsFixed(2)} ETB'),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('CITY GO ADDIS commission (5%)'),
+                Text('${commission.toStringAsFixed(2)} ETB'),
+              ],
+            ),
+            const Divider(height: 18),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Driver receives (95%)',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  '${driverPayment.toStringAsFixed(2)} ETB',
+                  style: const TextStyle(
+                    color: CityGoColors.green,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget bookingDateCard() {
+    return Card(
+      elevation: 0,
+      child: ListTile(
+        leading: const Icon(
+          Icons.calendar_month,
+          color: CityGoColors.blue,
+        ),
+        title: const Text('Booking date'),
+        subtitle: Text(
+          '${bookingDate.day}/${bookingDate.month}/${bookingDate.year}',
+        ),
+        trailing: const Icon(Icons.edit_calendar),
+        onTap: chooseBookingDate,
+      ),
+    );
+  }
+
+  Widget roleSelector() {
+    return Row(
+      children: [
+        Expanded(
+          child: ChoiceChip(
+            label: const Text('Passenger'),
+            selected: !isDriver,
+            onSelected: (_) {
+              setState(() {
+                isDriver = false;
+              });
+            },
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: ChoiceChip(
+            label: const Text('Driver'),
+            selected: isDriver,
+            onSelected: (_) {
+              setState(() {
+                isDriver = true;
+              });
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget driverOnlineCard() {
+    return Card(
+      child: SwitchListTile(
+        value: isOnline,
+        activeThumbColor: CityGoColors.green,
+        title: const Text('Driver availability'),
+        subtitle: Text(
+          isOnline ? 'You are online' : 'You are offline',
+        ),
+        secondary: Icon(
+          Icons.directions_car,
+          color: isOnline
+              ? CityGoColors.green
+              : CityGoColors.greyText,
+        ),
+        onChanged: (value) {
+          setState(() {
+            isOnline = value;
+          });
+        },
+      ),
+    );
+  }
+
+  Widget rideStatusCard() {
+    return Card(
+      elevation: 0,
+      color: CityGoColors.background,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Current ride status',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: CityGoColors.navy,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              rideStatus.toUpperCase(),
+              style: const TextStyle(
+                color: CityGoColors.blue,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            if (activeRideId != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                'Ride ID: $activeRideId',
+                style: const TextStyle(fontSize: 11),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget rideActionButtons() {
+    if (activeRideId == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      children: [
+        if (rideStatus == 'accepted')
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => updateRide('arrived'),
+              child: const Text('I have arrived'),
+            ),
+          ),
+        if (rideStatus == 'arrived')
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => updateRide('started'),
+              child: const Text('Start trip'),
+            ),
+          ),
+        if (rideStatus == 'started')
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => updateRide('completed'),
+              child: const Text('Complete trip'),
+            ),
+          ),
+        if (rideStatus != 'completed' && rideStatus != 'cancelled')
+          TextButton(
+            onPressed: cancelActiveRide,
+            child: const Text(
+              'Cancel ride',
+              style: TextStyle(color: CityGoColors.coral),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget passengerBookingForm() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        inputField(
+          label: 'Pickup location',
+          controller: pickupController,
+          icon: Icons.my_location,
+        ),
+        const SizedBox(height: 12),
+        inputField(
+          label: 'Destination',
+          controller: destinationController,
+          icon: Icons.location_on,
+        ),
+        const SizedBox(height: 12),
+        inputField(
+          label: 'Fare (ETB)',
+          controller: fareController,
+          icon: Icons.payments,
+          keyboardType: const TextInputType.numberWithOptions(
+            decimal: true,
+          ),
+        ),
+        const SizedBox(height: 12),
+        bookingDateCard(),
+        const SizedBox(height: 12),
+        fareInformation(),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: isSubmitting ? null : requestRide,
+            icon: const Icon(Icons.local_taxi),
+            label: Text(
+              isSubmitting ? 'Submitting...' : 'Request a ride',
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: CityGoColors.gold,
+              foregroundColor: CityGoColors.navy,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget driverPanel() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        driverOnlineCard(),
+        const SizedBox(height: 12),
+        const Text(
+          'Ride requests will appear here when driver search '
+          'and request matching are connected.',
+          style: TextStyle(color: CityGoColors.greyText),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('CITY GO ADDIS • Rides'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            roleSelector(),
+            const SizedBox(height: 18),
+            if (isDriver)
+              driverPanel()
+            else
+              passengerBookingForm(),
+            const SizedBox(height: 18),
+            rideStatusCard(),
+            const SizedBox(height: 10),
+            rideActionButtons(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// END PART 5 / 12
+// NEXT: PART 6 — CALENDAR • RIDE HISTORY
