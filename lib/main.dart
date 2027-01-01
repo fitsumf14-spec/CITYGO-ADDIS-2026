@@ -4249,10 +4249,15 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
           profileHeader(),
           const SizedBox(height: 16),
 
-          if (isOwner) ...[
-            ownerControlCard(),
-            const SizedBox(height: 16),
-          ],
+          // Owner / Super Admin Login entry.
+settingsTile(
+  icon: Icons.admin_panel_settings,
+  title: 'Owner / Super Admin Login',
+  subtitle: 'Authorized owner access only',
+  onTap: () => openPage(
+    const CityGoOwnerLoginPage(),
+  ),
+),
 
           // NEW: Owner / Super Admin Login entry.
           settingsTile(
