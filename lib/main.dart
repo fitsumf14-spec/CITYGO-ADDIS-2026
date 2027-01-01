@@ -3798,6 +3798,7 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
 // ==========================================================
 
 
+
 class CityGoProfilePage extends StatefulWidget {
   const CityGoProfilePage({super.key});
 
@@ -3821,7 +3822,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   bool isSigningOut = false;
 
   bool get isOwner {
-    final user = CityGoFirebase.auth?.currentUser;
+    final user = CityGoFirebase.auth.currentUser;
     return user != null &&
         !user.isAnonymous &&
         user.email?.trim().toLowerCase() == ownerEmail;
@@ -3916,7 +3917,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   }
 
   Widget profileHeader() {
-    final user = CityGoFirebase.auth?.currentUser;
+    final user = CityGoFirebase.auth.currentUser;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -4196,12 +4197,6 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
 
     try {
       final auth = CityGoFirebase.auth;
-
-      if (auth == null) {
-        showMessage('Authentication is not available.');
-        return;
-      }
-
       final prefs = await SharedPreferences.getInstance();
 
       await auth.signOut();
@@ -4249,17 +4244,11 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
           profileHeader(),
           const SizedBox(height: 16),
 
-          // Owner / Super Admin Login entry.
-settingsTile(
-  icon: Icons.admin_panel_settings,
-  title: 'Owner / Super Admin Login',
-  subtitle: 'Authorized owner access only',
-  onTap: () => openPage(
-    const CityGoOwnerLoginPage(),
-  ),
-),
+          if (isOwner) ...[
+            ownerControlCard(),
+            const SizedBox(height: 16),
+          ],
 
-          // NEW: Owner / Super Admin Login entry.
           settingsTile(
             icon: Icons.admin_panel_settings,
             title: 'Owner / Super Admin Login',
@@ -4269,6 +4258,7 @@ settingsTile(
             ),
           ),
 
+          const SizedBox(height: 12),
           profileForm(),
           const SizedBox(height: 18),
 
@@ -4363,6 +4353,7 @@ settingsTile(
     );
   }
 }
+
 
 
 
