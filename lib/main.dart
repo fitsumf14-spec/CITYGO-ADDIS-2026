@@ -187,7 +187,22 @@ class CityGoFirebase {
   static final FirebaseFirestore db = FirebaseFirestore.instance;
 
   static User? get currentUser => auth.currentUser;
+  // Owner email and password sign-in.
+  static Future<UserCredential> signInWithEmailAndPassword({
+    required String email,
+    required String password,
+  }) async {
+    final normalizedEmail = email.trim().toLowerCase();
 
+    if (normalizedEmail.isEmpty || password.isEmpty) {
+      throw Exception('Email and password are required.');
+    }
+
+    return await auth.signInWithEmailAndPassword(
+      email: normalizedEmail,
+      password: password,
+    );
+  }
   // Anonymous sign-in for initial testing.
   static Future<UserCredential> signInAnonymously() async {
     return await auth.signInAnonymously();
