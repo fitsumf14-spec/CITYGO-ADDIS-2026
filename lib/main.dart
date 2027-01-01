@@ -467,7 +467,6 @@ Future<void> main() async {
 // APP ROOT
 // ============================================================
 
-
 class CityGoAddisApp extends StatelessWidget {
   const CityGoAddisApp({super.key});
 
@@ -476,6 +475,7 @@ class CityGoAddisApp extends StatelessWidget {
     return MaterialApp(
       title: 'CITY GO ADDIS',
       debugShowCheckedModeBanner: false,
+
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: bg,
@@ -492,7 +492,9 @@ class CityGoAddisApp extends StatelessWidget {
           centerTitle: false,
         ),
       ),
-      home: const CityGoAuthPage(),
+
+      // HOME PAGE FIRST — NO REGISTRATION SCREEN AT STARTUP
+      home: const CityGoHomeEntry(),
     );
   }
 }
