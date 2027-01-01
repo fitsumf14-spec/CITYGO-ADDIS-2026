@@ -5870,6 +5870,7 @@ class _CityGoTripPinPageState
 // OWNER CONTROL CENTER
 // ----------------------------------------------------------
 
+
 class CityGoOwnerLoginPage extends StatefulWidget {
   const CityGoOwnerLoginPage({super.key});
 
@@ -5907,6 +5908,8 @@ class _CityGoOwnerLoginPageState
   }
 
   Future<void> loginOwner() async {
+    if (isLoading) return;
+
     final email = emailController.text.trim().toLowerCase();
     final password = passwordController.text;
 
@@ -5920,7 +5923,9 @@ class _CityGoOwnerLoginPageState
       return;
     }
 
-    setState(() => isLoading = true);
+    setState(() {
+      isLoading = true;
+    });
 
     try {
       final credential =
@@ -5935,7 +5940,10 @@ class _CityGoOwnerLoginPageState
           user.isAnonymous ||
           user.email?.trim().toLowerCase() != ownerEmail) {
         await CityGoFirebase.auth.signOut();
-        showMessage('Owner account verification failed.');
+
+        if (mounted) {
+          showMessage('Owner account verification failed.');
+        }
         return;
       }
 
@@ -5944,10 +5952,13 @@ class _CityGoOwnerLoginPageState
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => const CityGoOwnerControlCenterPage(),
+          builder: (_) =>
+              const CityGoOwnerControlCenterPage(),
         ),
       );
     } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
       showMessage(
         e.code == 'user-not-found' ||
                 e.code == 'wrong-password' ||
@@ -5956,10 +5967,13 @@ class _CityGoOwnerLoginPageState
             : e.message ?? 'Login failed.',
       );
     } catch (e) {
+      if (!mounted) return;
       showMessage('Login failed. Please try again.');
     } finally {
       if (mounted) {
-        setState(() => isLoading = false);
+        setState(() {
+          isLoading = false;
+        });
       }
     }
   }
@@ -6053,7 +6067,9 @@ class _CityGoOwnerLoginPageState
                       style: ElevatedButton.styleFrom(
                         backgroundColor: CityGoColors.navy,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 16,
+                        ),
                       ),
                       child: isLoading
                           ? const CircularProgressIndicator(
@@ -6077,14 +6093,13 @@ class _CityGoOwnerLoginPageState
   }
 }
 
-
 class CityGoOwnerControlCenterPage extends StatelessWidget {
   const CityGoOwnerControlCenterPage({super.key});
 
   static const String ownerEmail = 'fitsumf14@gmail.com';
 
   bool get isOwner {
-    final user = CityGoFirebase.auth?.currentUser;
+    final user = CityGoFirebase.auth.currentUser;
 
     return user != null &&
         !user.isAnonymous &&
@@ -6306,6 +6321,7 @@ class CityGoOwnerControlCenterPage extends StatelessWidget {
     );
   }
 }
+
 
 // ----------------------------------------------------------
 // COMMON MESSAGE HELPER
