@@ -492,7 +492,7 @@ class CityGoAddisApp extends StatelessWidget {
           centerTitle: false,
         ),
       ),
-      home: const CityGoHomeEntry(),
+      home: const CityGoAuthPage(),
     );
   }
 }
