@@ -506,6 +506,7 @@ class CityGoAddisApp extends StatelessWidget {
 // ============================================================
 
 
+
 class CityGoHomeEntry extends StatefulWidget {
   const CityGoHomeEntry({super.key});
 
@@ -518,6 +519,10 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
 
   String pickupLocation = '';
   String destinationLocation = '';
+
+  // ==========================================================
+  // NAVIGATION
+  // ==========================================================
 
   void openPage(Widget page) {
     Navigator.push(
@@ -540,8 +545,14 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
       builder: (context) => AlertDialog(
         title: Text(
           pickup
-              ? CityGoStrings.text('የመነሻ ቦታ', 'Pickup Location')
-              : CityGoStrings.text('የመድረሻ ቦታ', 'Destination'),
+              ? CityGoStrings.text(
+                  'የመነሻ ቦታ',
+                  'Pickup Location',
+                )
+              : CityGoStrings.text(
+                  'የመድረሻ ቦታ',
+                  'Destination',
+                ),
         ),
         content: TextField(
           controller: controller,
@@ -629,26 +640,26 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     }
   }
 
+  // ==========================================================
+  // HOME BUILD
+  // ==========================================================
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: appBackground,
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(child: homeHero()),
-                SliverToBoxAdapter(child: rideBookingCard()),
-                SliverToBoxAdapter(child: servicesSection()),
-                SliverToBoxAdapter(child: moreServicesSection()),
-                SliverToBoxAdapter(child: reviewsHomeCard()),
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: 18),
-                ),
-              ],
-            );
-          },
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(child: homeHero()),
+            SliverToBoxAdapter(child: rideBookingCard()),
+            SliverToBoxAdapter(child: servicesSection()),
+            SliverToBoxAdapter(child: moreServicesSection()),
+            SliverToBoxAdapter(child: reviewsHomeCard()),
+            const SliverToBoxAdapter(
+              child: SizedBox(height: 18),
+            ),
+          ],
         ),
       ),
       bottomNavigationBar: bottomNavigation(),
@@ -726,7 +737,9 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                     const Spacer(),
                     IconButton(
                       onPressed: () {
-                        openPage(const CityGoNotificationsPage());
+                        openPage(
+                          const CityGoNotificationsPage(),
+                        );
                       },
                       icon: const Icon(
                         Icons.notifications_active,
@@ -736,7 +749,9 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                     ),
                     IconButton(
                       onPressed: () {
-                        openPage(const CityGoProfilePage());
+                        openPage(
+                          const CityGoProfilePage(),
+                        );
                       },
                       icon: const Icon(
                         Icons.account_circle,
@@ -812,6 +827,10 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
       ),
     );
   }
+
+  // ==========================================================
+  // LANGUAGE BUTTON
+  // ==========================================================
 
   Widget languageButton(
     String label,
@@ -1414,6 +1433,8 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
       ),
     );
   }
+}
+
 
 
   // ==========================================================
