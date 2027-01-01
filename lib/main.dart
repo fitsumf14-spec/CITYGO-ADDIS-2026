@@ -506,7 +506,6 @@ class CityGoAddisApp extends StatelessWidget {
 // ============================================================
 
 
-
 class CityGoHomeEntry extends StatefulWidget {
   const CityGoHomeEntry({super.key});
 
@@ -545,14 +544,8 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
       builder: (context) => AlertDialog(
         title: Text(
           pickup
-              ? CityGoStrings.text(
-                  'የመነሻ ቦታ',
-                  'Pickup Location',
-                )
-              : CityGoStrings.text(
-                  'የመድረሻ ቦታ',
-                  'Destination',
-                ),
+              ? CityGoStrings.text('የመነሻ ቦታ', 'Pickup Location')
+              : CityGoStrings.text('የመድረሻ ቦታ', 'Destination'),
         ),
         content: TextField(
           controller: controller,
@@ -725,21 +718,13 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
               children: [
                 Row(
                   children: [
-                    languageButton(
-                      'አማርኛ',
-                      CityGoLanguage.amharic,
-                    ),
+                    languageButton('አማርኛ', CityGoLanguage.amharic),
                     const SizedBox(width: 8),
-                    languageButton(
-                      'EN',
-                      CityGoLanguage.english,
-                    ),
+                    languageButton('EN', CityGoLanguage.english),
                     const Spacer(),
                     IconButton(
                       onPressed: () {
-                        openPage(
-                          const CityGoNotificationsPage(),
-                        );
+                        openPage(const CityGoNotificationsPage());
                       },
                       icon: const Icon(
                         Icons.notifications_active,
@@ -749,9 +734,7 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                     ),
                     IconButton(
                       onPressed: () {
-                        openPage(
-                          const CityGoProfilePage(),
-                        );
+                        openPage(const CityGoProfilePage());
                       },
                       icon: const Icon(
                         Icons.account_circle,
@@ -1039,20 +1022,22 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     );
   }
 
+
   // ==========================================================
-  // MAIN SERVICES
+  // SERVICES SECTION
   // ==========================================================
 
   Widget servicesSection() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+      padding: const EdgeInsets.fromLTRB(12, 18, 12, 8),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           sectionHeader(
-            CityGoStrings.services,
+            CityGoStrings.text('አገልግሎቶቻችን', 'Our Services'),
             CityGoStrings.text(
-              'ሁሉንም ይመልከቱ',
-              'View all',
+              'የሚፈልጉትን አገልግሎት ይምረጡ',
+              'Choose the service you need',
             ),
           ),
           const SizedBox(height: 12),
@@ -1062,13 +1047,12 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 1.25,
+            childAspectRatio: 1.12,
             children: [
               serviceCard(
-                title: CityGoStrings.machinery,
-                subtitle: 'Machinery Rental',
-                image: 'assets/images/excavator.jpg',
-                icon: Icons.construction,
+                title: CityGoStrings.text('ማሽነሪ', 'Machinery'),
+                image: 'assets/images/excavator.png',
+                icon: Icons.precision_manufacturing,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
                     service: 'Machinery',
@@ -1076,10 +1060,9 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                 ),
               ),
               serviceCard(
-                title: CityGoStrings.heavyTrucks,
-                subtitle: 'Heavy Truck Rental',
-                image: 'assets/images/tipper_truck.jpg',
-                icon: Icons.fire_truck,
+                title: CityGoStrings.text('ከባድ መኪናዎች', 'Heavy Trucks'),
+                image: 'assets/images/tipper.png',
+                icon: Icons.local_shipping,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
                     service: 'Heavy Trucks',
@@ -1087,10 +1070,9 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                 ),
               ),
               serviceCard(
-                title: CityGoStrings.cargo,
-                subtitle: 'Cargo Transport',
-                image: 'assets/images/small_cargo.jpg',
-                icon: Icons.local_shipping,
+                title: CityGoStrings.text('ጭነት', 'Cargo'),
+                image: 'assets/images/large_cargo.png',
+                icon: Icons.inventory_2,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
                     service: 'Cargo',
@@ -1098,12 +1080,8 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                 ),
               ),
               serviceCard(
-                title: CityGoStrings.text(
-                  'ቀላል ተሽከርካሪዎች',
-                  'Light Vehicles',
-                ),
-                subtitle: 'Sedan • SUV • 4x4',
-                image: 'assets/images/suv.jpg',
+                title: CityGoStrings.text('ቀላል ተሽከርካሪዎች', 'Light Vehicles'),
+                image: 'assets/images/sedan.png',
                 icon: Icons.directions_car,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
@@ -1124,17 +1102,15 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
 
   Widget moreServicesSection() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           sectionHeader(
+            CityGoStrings.text('ተጨማሪ አገልግሎቶች', 'More Services'),
             CityGoStrings.text(
-              'ተጨማሪ አገልግሎቶች',
-              'More Services',
-            ),
-            CityGoStrings.text(
-              'ሁሉንም ይመልከቱ',
-              'View all',
+              'ሌሎች የጉዞ አማራጮች',
+              'More travel options',
             ),
           ),
           const SizedBox(height: 12),
@@ -1142,14 +1118,13 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
             crossAxisCount: 2,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.25,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 2.5,
             children: [
               serviceCard(
-                title: CityGoStrings.minibus,
-                subtitle: 'Minibus Transport',
-                image: 'assets/images/minibus.jpg',
+                title: CityGoStrings.text('ሚኒባስ', 'Minibus'),
+                image: 'assets/images/minibus.png',
                 icon: Icons.airport_shuttle,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
@@ -1158,10 +1133,9 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                 ),
               ),
               serviceCard(
-                title: CityGoStrings.sharedRide,
-                subtitle: 'Shared Ride',
-                image: 'assets/images/minibus.jpg',
-                icon: Icons.people_alt,
+                title: CityGoStrings.text('የጋራ ጉዞ', 'Shared Ride'),
+                image: 'assets/images/shared_ride.png',
+                icon: Icons.people,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
                     service: 'Shared Ride',
@@ -1169,9 +1143,8 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                 ),
               ),
               serviceCard(
-                title: CityGoStrings.peopleTransport,
-                subtitle: 'People Transport',
-                image: 'assets/images/minibus.jpg',
+                title: CityGoStrings.text('የሰዎች ማጓጓዣ', 'People Transport'),
+                image: 'assets/images/people_transport.png',
                 icon: Icons.groups,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
@@ -1180,9 +1153,8 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
                 ),
               ),
               serviceCard(
-                title: CityGoStrings.intercity,
-                subtitle: 'Intercity Travel',
-                image: 'assets/images/minibus.jpg',
+                title: CityGoStrings.text('ከከተማ ወደ ከተማ', 'Intercity'),
+                image: 'assets/images/intercity.png',
                 icon: Icons.directions_bus,
                 onTap: () => openPage(
                   const CityGoServiceCategoryPage(
@@ -1203,68 +1175,86 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
 
   Widget serviceCard({
     required String title,
-    required String subtitle,
     required String image,
     required IconData icon,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: lightBorder),
-            boxShadow: [
-              BoxShadow(
-                color: navy.withValues(alpha: 0.05),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Expanded(
-                child: Image.asset(
-                  image,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) {
-                    return Icon(
-                      icon,
-                      color: brightBlue,
-                      size: 55,
-                    );
-                  },
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        decoration: BoxDecoration(
+          color: white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: lightBorder),
+          boxShadow: [
+            BoxShadow(
+              color: navy.withValues(alpha: 0.06),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              image,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  color: const Color(0xFFEAF0FA),
+                  child: Icon(
+                    icon,
+                    size: 48,
+                    color: navy,
+                  ),
+                );
+              },
+            ),
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    navy.withValues(alpha: 0.02),
+                    navy.withValues(alpha: 0.78),
+                  ],
                 ),
               ),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: navy,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 15,
+            ),
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Row(
+                  children: [
+                    Icon(icon, color: gold, size: 21),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward_ios,
+                      color: white,
+                      size: 14,
+                    ),
+                  ],
                 ),
               ),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: greyText,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -1274,106 +1264,92 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
   // SECTION HEADER
   // ==========================================================
 
-  Widget sectionHeader(String title, String action) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 12,
-      ),
-      decoration: BoxDecoration(
-        color: navy,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: white,
-                fontWeight: FontWeight.w900,
-                fontSize: 16,
-              ),
-            ),
+  Widget sectionHeader(String title, String subtitle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            color: navy,
+            fontSize: 19,
+            fontWeight: FontWeight.w900,
           ),
-          Text(
-            action,
-            style: const TextStyle(
-              color: gold,
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          subtitle,
+          style: const TextStyle(
+            color: greyText,
+            fontSize: 12,
           ),
-          const Icon(
-            Icons.chevron_right,
-            color: gold,
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   // ==========================================================
-  // RATINGS AND REVIEWS
+  // RATINGS AND REVIEWS HOME CARD
   // ==========================================================
 
   Widget reviewsHomeCard() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-      child: Material(
-        color: white,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
+      child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () => openPage(
-            const CityGoMyReviewsPage(),
+        onTap: () {
+          openPage(const CityGoMyReviewsPage());
+        },
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: navy,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: gold, width: 1.5),
           ),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              border: Border.all(color: lightBorder),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.star_rate_rounded,
-                  color: gold,
-                  size: 42,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        CityGoStrings.reviews,
-                        style: const TextStyle(
-                          color: navy,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 16,
-                        ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.star_rate_rounded,
+                color: gold,
+                size: 38,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      CityGoStrings.text(
+                        'ደረጃዎች እና አስተያየቶች',
+                        'Ratings & Reviews',
                       ),
-                      Text(
-                        CityGoStrings.text(
-                          'ሹፌርና ተሽከርካሪ ይገምግሙ',
-                          'Rate drivers and vehicles',
-                        ),
-                        style: const TextStyle(
-                          color: greyText,
-                          fontSize: 12,
-                        ),
+                      style: const TextStyle(
+                        color: white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      CityGoStrings.text(
+                        'የጉዞ አስተያየትዎን ይመልከቱ',
+                        'View your trip ratings and reviews',
+                      ),
+                      style: const TextStyle(
+                        color: white,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
-                const Icon(
-                  Icons.arrow_forward_ios,
-                  color: navy,
-                  size: 18,
-                ),
-              ],
-            ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios,
+                color: gold,
+                size: 18,
+              ),
+            ],
           ),
         ),
       ),
@@ -1402,31 +1378,27 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
           unselectedItemColor: white,
           selectedLabelStyle: const TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 11,
-          ),
-          unselectedLabelStyle: const TextStyle(
-            fontSize: 11,
           ),
           items: [
             BottomNavigationBarItem(
               icon: const Icon(Icons.home),
-              label: CityGoStrings.home,
+              label: CityGoStrings.text('መነሻ', 'Home'),
             ),
             BottomNavigationBarItem(
               icon: const Icon(Icons.calendar_month),
-              label: CityGoStrings.calendar,
+              label: CityGoStrings.text('ቀጠሮ', 'Calendar'),
             ),
             BottomNavigationBarItem(
               icon: const Icon(Icons.history),
-              label: CityGoStrings.history,
+              label: CityGoStrings.text('ታሪክ', 'History'),
             ),
             BottomNavigationBarItem(
-              icon: const Icon(Icons.verified_user),
-              label: CityGoStrings.safety,
+              icon: const Icon(Icons.shield),
+              label: CityGoStrings.text('ደህንነት', 'Safety'),
             ),
             BottomNavigationBarItem(
               icon: const Icon(Icons.person),
-              label: CityGoStrings.profile,
+              label: CityGoStrings.text('ፕሮፋይል', 'Profile'),
             ),
           ],
         ),
@@ -1435,403 +1407,6 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
   }
 }
 
-
-
-  // ==========================================================
-  // MAIN SERVICES
-  // ==========================================================
-
-  Widget servicesSection() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-      child: Column(
-        children: [
-          sectionHeader(
-            CityGoStrings.services,
-            CityGoStrings.text(
-              'ሁሉንም ይመልከቱ',
-              'View all',
-            ),
-          ),
-          const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.25,
-            children: [
-              serviceCard(
-                title: CityGoStrings.machinery,
-                subtitle: 'Machinery Rental',
-                image: 'assets/images/excavator.jpg',
-                icon: Icons.construction,
-                onTap: () => openPage(
-                  const CityGoServiceCategoryPage(
-                    service: 'Machinery',
-                  ),
-                ),
-              ),
-              serviceCard(
-                title: CityGoStrings.heavyTrucks,
-                subtitle: 'Heavy Truck Rental',
-                image: 'assets/images/tipper_truck.jpg',
-                icon: Icons.fire_truck,
-                onTap: () => openPage(
-                  const CityGoServiceCategoryPage(
-                    service: 'Heavy Trucks',
-                  ),
-                ),
-              ),
-              serviceCard(
-                title: CityGoStrings.cargo,
-                subtitle: 'Cargo Transport',
-                image: 'assets/images/small_cargo.jpg',
-                icon: Icons.local_shipping,
-                onTap: () => openPage(
-                  const CityGoServiceCategoryPage(
-                    service: 'Cargo',
-                  ),
-                ),
-              ),
-              serviceCard(
-                title: CityGoStrings.text(
-                  'ቀላል ተሽከርካሪዎች',
-                  'Light Vehicles',
-                ),
-                subtitle: 'Sedan • SUV • 4x4',
-                image: 'assets/images/suv.jpg',
-                icon: Icons.directions_car,
-                onTap: () => openPage(
-                  const CityGoServiceCategoryPage(
-                    service: 'Light Vehicles',
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ==========================================================
-  // MORE SERVICES
-  // ==========================================================
-
-  Widget moreServicesSection() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-      child: Column(
-        children: [
-          sectionHeader(
-            CityGoStrings.text(
-              'ተጨማሪ አገልግሎቶች',
-              'More Services',
-            ),
-            CityGoStrings.text(
-              'ሁሉንም ይመልከቱ',
-              'View all',
-            ),
-          ),
-          const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.25,
-            children: [
-              serviceCard(
-                title: CityGoStrings.minibus,
-                subtitle: 'Minibus Transport',
-                image: 'assets/images/minibus.jpg',
-                icon: Icons.airport_shuttle,
-                onTap: () => openPage(
-                  const CityGoServiceCategoryPage(
-                    service: 'Minibus',
-                  ),
-                ),
-              ),
-              serviceCard(
-                title: CityGoStrings.sharedRide,
-                subtitle: 'Shared Ride',
-                image: 'assets/images/minibus.jpg',
-                icon: Icons.people_alt,
-                onTap: () => openPage(
-                  const CityGoServiceCategoryPage(
-                    service: 'Shared Ride',
-                  ),
-                ),
-              ),
-              serviceCard(
-                title: CityGoStrings.peopleTransport,
-                subtitle: 'People Transport',
-                image: 'assets/images/minibus.jpg',
-                icon: Icons.groups,
-                onTap: () => openPage(
-                  const CityGoServiceCategoryPage(
-                    service: 'People Transport',
-                  ),
-                ),
-              ),
-              serviceCard(
-                title: CityGoStrings.intercity,
-                subtitle: 'Intercity Travel',
-                image: 'assets/images/minibus.jpg',
-                icon: Icons.directions_bus,
-                onTap: () => openPage(
-                  const CityGoServiceCategoryPage(
-                    service: 'Intercity',
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ==========================================================
-  // SERVICE CARD
-  // ==========================================================
-
-  Widget serviceCard({
-    required String title,
-    required String subtitle,
-    required String image,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: lightBorder),
-            boxShadow: [
-              BoxShadow(
-                color: navy.withValues(alpha: 0.05),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Expanded(
-                child: Image.asset(
-                  image,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) {
-                    return Icon(
-                      icon,
-                      color: brightBlue,
-                      size: 55,
-                    );
-                  },
-                ),
-              ),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: navy,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 15,
-                ),
-              ),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: greyText,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ==========================================================
-  // SECTION HEADER
-  // ==========================================================
-
-  Widget sectionHeader(String title, String action) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 12,
-      ),
-      decoration: BoxDecoration(
-        color: navy,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: white,
-                fontWeight: FontWeight.w900,
-                fontSize: 16,
-              ),
-            ),
-          ),
-          Text(
-            action,
-            style: const TextStyle(
-              color: gold,
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
-          ),
-          const Icon(
-            Icons.chevron_right,
-            color: gold,
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ==========================================================
-  // RATINGS AND REVIEWS
-  // ==========================================================
-
-  Widget reviewsHomeCard() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-      child: Material(
-        color: white,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () => openPage(
-            const CityGoMyReviewsPage(),
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              border: Border.all(color: lightBorder),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.star_rate_rounded,
-                  color: gold,
-                  size: 42,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        CityGoStrings.reviews,
-                        style: const TextStyle(
-                          color: navy,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 16,
-                        ),
-                      ),
-                      Text(
-                        CityGoStrings.text(
-                          'ሹፌርና ተሽከርካሪ ይገምግሙ',
-                          'Rate drivers and vehicles',
-                        ),
-                        style: const TextStyle(
-                          color: greyText,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(
-                  Icons.arrow_forward_ios,
-                  color: navy,
-                  size: 18,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ==========================================================
-  // BOTTOM NAVIGATION
-  // ==========================================================
-
-  Widget bottomNavigation() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: navy,
-        border: Border(
-          top: BorderSide(color: gold, width: 2),
-        ),
-      ),
-      child: SafeArea(
-        child: BottomNavigationBar(
-          currentIndex: selectedTab,
-          onTap: onBottomNavigation,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: navy,
-          selectedItemColor: gold,
-          unselectedItemColor: white,
-          selectedLabelStyle: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 11,
-          ),
-          unselectedLabelStyle: const TextStyle(
-            fontSize: 11,
-          ),
-          items: [
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.home),
-              label: CityGoStrings.home,
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.calendar_month),
-              label: CityGoStrings.calendar,
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.history),
-              label: CityGoStrings.history,
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.verified_user),
-              label: CityGoStrings.safety,
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.person),
-              label: CityGoStrings.profile,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 // ============================================================
 // END PART 2
