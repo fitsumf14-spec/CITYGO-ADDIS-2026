@@ -5881,6 +5881,441 @@ class _CityGoTripPinPageState
 // ----------------------------------------------------------
 
 
+// ==========================================================
+// CITY GO ADDIS — USER AUTHENTICATION GATE
+// ==========================================================
+
+class CityGoAuthGate extends StatelessWidget {
+  const CityGoAuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        final user = snapshot.data;
+
+        if (user == null || user.isAnonymous) {
+          return const CityGoAuthPage();
+        }
+
+        return const CityGoHomeEntry();
+      },
+    );
+  }
+}
+
+// ==========================================================
+// CITY GO ADDIS — USER REGISTRATION / LOGIN
+// ==========================================================
+
+class CityGoAuthPage extends StatefulWidget {
+  const CityGoAuthPage({super.key});
+
+  @override
+  State<CityGoAuthPage> createState() => _CityGoAuthPageState();
+}
+
+class _CityGoAuthPageState extends State<CityGoAuthPage> {
+  static const String ownerEmail = 'fitsumf14@gmail.com';
+
+  final _formKey = GlobalKey<FormState>();
+
+  final nameController = TextEditingController();
+  final emailController = TextEditingController();
+  final phoneController = TextEditingController();
+  final countryController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  String selectedIdType = 'Fayda';
+  bool isLogin = true;
+  bool isLoading = false;
+  bool obscurePassword = true;
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    phoneController.dispose();
+    countryController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  String? validateRequired(String? value, String label) {
+    if (value == null || value.trim().isEmpty) {
+      return '$label is required.';
+    }
+    return null;
+  }
+
+  Future<void> submitAuth() async {
+    if (isLoading) return;
+
+    if (!_formKey.currentState!.validate()) return;
+
+    final email = emailController.text.trim().toLowerCase();
+    final password = passwordController.text;
+
+    // Owner uses the separate Owner Login page.
+    if (email == ownerEmail) {
+      showMessage(
+        'Please use the separate Owner Login.',
+      );
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      if (isLogin) {
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+      } else {
+        final fullName = nameController.text.trim();
+        final phone = phoneController.text.trim();
+        final country = countryController.text.trim();
+
+        final credential =
+            await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+
+        final user = credential.user;
+
+        if (user == null) {
+          throw Exception('Account creation failed.');
+        }
+
+        await user.updateDisplayName(fullName);
+
+        try {
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(user.uid)
+              .set({
+            'uid': user.uid,
+            'fullName': fullName,
+            'email': email,
+            'phoneNumber': phone,
+            'idType': selectedIdType,
+            'idIssuingCountry': country,
+            'role': 'user',
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+        } catch (e) {
+          // Do not leave an account signed in without its profile.
+          await user.delete();
+          rethrow;
+        }
+      }
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      switch (e.code) {
+        case 'email-already-in-use':
+          showMessage('This email is already registered.');
+          break;
+        case 'weak-password':
+          showMessage('Please choose a stronger password.');
+          break;
+        case 'invalid-email':
+          showMessage('Please enter a valid email address.');
+          break;
+        case 'user-not-found':
+        case 'wrong-password':
+        case 'invalid-credential':
+          showMessage('Incorrect email or password.');
+          break;
+        case 'network-request-failed':
+          showMessage('Network error. Please try again.');
+          break;
+        default:
+          showMessage(e.message ?? 'Authentication failed.');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      showMessage(
+        'Could not save your account profile. Please try again.',
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
+  }
+
+  Widget inputField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    TextInputType keyboardType = TextInputType.text,
+    String? Function(String?)? validator,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        validator: validator ??
+            (value) => validateRequired(value, label),
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon),
+          border: const OutlineInputBorder(),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: CityGoColors.background,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Card(
+                elevation: 3,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Icon(
+                          Icons.directions_car_filled,
+                          size: 58,
+                          color: CityGoColors.navy,
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'CITY GO ADDIS',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: CityGoColors.navy,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        const Text(
+                          'Your city. Your journey.',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 24),
+                        Text(
+                          isLogin ? 'USER LOGIN' : 'CREATE ACCOUNT',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: CityGoColors.blue,
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+
+                        if (!isLogin) ...[
+                          inputField(
+                            controller: nameController,
+                            label: 'Full Name (First and Family Name)',
+                            icon: Icons.person_outline,
+                          ),
+                          inputField(
+                            controller: phoneController,
+                            label: 'Phone Number',
+                            icon: Icons.phone_outlined,
+                            keyboardType: TextInputType.phone,
+                          ),
+                          const SizedBox(height: 2),
+                          DropdownButtonFormField<String>(
+                            value: selectedIdType,
+                            decoration: const InputDecoration(
+                              labelText: 'ID Type',
+                              prefixIcon: Icon(Icons.badge_outlined),
+                              border: OutlineInputBorder(),
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'Fayda',
+                                child: Text('Fayda'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'National ID',
+                                child: Text('National ID'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'Passport',
+                                child: Text('Passport'),
+                              ),
+                            ],
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() => selectedIdType = value);
+                              }
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          inputField(
+                            controller: countryController,
+                            label: 'Country of Issue',
+                            icon: Icons.public,
+                          ),
+                        ],
+
+                        inputField(
+                          controller: emailController,
+                          label: 'Email Address',
+                          icon: Icons.email_outlined,
+                          keyboardType: TextInputType.emailAddress,
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Email is required.';
+                            }
+                            if (!RegExp(
+                              r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                            ).hasMatch(value.trim())) {
+                              return 'Enter a valid email address.';
+                            }
+                            return null;
+                          },
+                        ),
+
+                        TextFormField(
+                          controller: passwordController,
+                          obscureText: obscurePassword,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Password is required.';
+                            }
+                            if (!isLogin && value.length < 6) {
+                              return 'Password must be at least 6 characters.';
+                            }
+                            return null;
+                          },
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            border: const OutlineInputBorder(),
+                            suffixIcon: IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  obscurePassword = !obscurePassword;
+                                });
+                              },
+                              icon: Icon(
+                                obscurePassword
+                                    ? Icons.visibility
+                                    : Icons.visibility_off,
+                              ),
+                            ),
+                          ),
+                          onFieldSubmitted: (_) {
+                            if (!isLoading) submitAuth();
+                          },
+                        ),
+
+                        const SizedBox(height: 22),
+
+                        ElevatedButton(
+                          onPressed: isLoading ? null : submitAuth,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: CityGoColors.navy,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 16,
+                            ),
+                          ),
+                          child: isLoading
+                              ? const SizedBox(
+                                  height: 22,
+                                  width: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Text(
+                                  isLogin ? 'LOGIN' : 'CREATE ACCOUNT',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        TextButton(
+                          onPressed: isLoading
+                              ? null
+                              : () {
+                                  setState(() {
+                                    isLogin = !isLogin;
+                                    _formKey.currentState?.reset();
+                                  });
+                                },
+                          child: Text(
+                            isLogin
+                                ? 'New user? Create an account'
+                                : 'Already registered? Login',
+                          ),
+                        ),
+
+                        const Divider(height: 28),
+
+                        OutlinedButton.icon(
+                          onPressed: isLoading
+                              ? null
+                              : () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const CityGoOwnerLoginPage(),
+                                    ),
+                                  );
+                                },
+                          icon: const Icon(Icons.admin_panel_settings),
+                          label: const Text('OWNER / SUPER ADMIN LOGIN'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
 class CityGoOwnerLoginPage extends StatefulWidget {
   const CityGoOwnerLoginPage({super.key});
 
