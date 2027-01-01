@@ -1407,7 +1407,6 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
   }
 }
 
-
 // ============================================================
 // END PART 2
 // NEXT: PART 3 — SERVICE CATEGORY / VEHICLE SELECTION
