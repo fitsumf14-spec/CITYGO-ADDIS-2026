@@ -3797,6 +3797,7 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
 // PROFILE • SETTINGS
 // ==========================================================
 
+
 class CityGoProfilePage extends StatefulWidget {
   const CityGoProfilePage({super.key});
 
@@ -4253,6 +4254,16 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
             const SizedBox(height: 16),
           ],
 
+          // NEW: Owner / Super Admin Login entry.
+          settingsTile(
+            icon: Icons.admin_panel_settings,
+            title: 'Owner / Super Admin Login',
+            subtitle: 'Authorized owner access only',
+            onTap: () => openPage(
+              const CityGoOwnerLoginPage(),
+            ),
+          ),
+
           profileForm(),
           const SizedBox(height: 18),
 
@@ -4347,6 +4358,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     );
   }
 }
+
 
 
 
@@ -5861,6 +5873,214 @@ class _CityGoTripPinPageState
 // ----------------------------------------------------------
 // OWNER CONTROL CENTER
 // ----------------------------------------------------------
+
+class CityGoOwnerLoginPage extends StatefulWidget {
+  const CityGoOwnerLoginPage({super.key});
+
+  @override
+  State<CityGoOwnerLoginPage> createState() =>
+      _CityGoOwnerLoginPageState();
+}
+
+class _CityGoOwnerLoginPageState
+    extends State<CityGoOwnerLoginPage> {
+  static const String ownerEmail = 'fitsumf14@gmail.com';
+
+  final TextEditingController emailController =
+      TextEditingController(text: ownerEmail);
+
+  final TextEditingController passwordController =
+      TextEditingController();
+
+  bool isLoading = false;
+  bool obscurePassword = true;
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> loginOwner() async {
+    final email = emailController.text.trim().toLowerCase();
+    final password = passwordController.text;
+
+    if (email != ownerEmail) {
+      showMessage('This email is not the authorized owner email.');
+      return;
+    }
+
+    if (password.isEmpty) {
+      showMessage('Please enter your password.');
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      final credential =
+          await CityGoFirebase.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      final user = credential.user;
+
+      if (user == null ||
+          user.isAnonymous ||
+          user.email?.trim().toLowerCase() != ownerEmail) {
+        await CityGoFirebase.auth.signOut();
+        showMessage('Owner account verification failed.');
+        return;
+      }
+
+      if (!mounted) return;
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const CityGoOwnerControlCenterPage(),
+        ),
+      );
+    } on FirebaseAuthException catch (e) {
+      showMessage(
+        e.code == 'user-not-found' ||
+                e.code == 'wrong-password' ||
+                e.code == 'invalid-credential'
+            ? 'Incorrect email or password.'
+            : e.message ?? 'Login failed.',
+      );
+    } catch (e) {
+      showMessage('Login failed. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: CityGoColors.background,
+      appBar: AppBar(
+        title: const Text('Owner Login'),
+        backgroundColor: CityGoColors.navy,
+        foregroundColor: Colors.white,
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 450),
+            child: Card(
+              elevation: 3,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Icon(
+                      Icons.admin_panel_settings,
+                      size: 60,
+                      color: CityGoColors.navy,
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'CITY GO ADDIS',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: CityGoColors.navy,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'OWNER / SUPER ADMIN',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: CityGoColors.blue,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    TextField(
+                      controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Owner Email',
+                        prefixIcon: Icon(Icons.email_outlined),
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: passwordController,
+                      obscureText: obscurePassword,
+                      onSubmitted: (_) {
+                        if (!isLoading) loginOwner();
+                      },
+                      decoration: InputDecoration(
+                        labelText: 'Password',
+                        prefixIcon: const Icon(Icons.lock_outline),
+                        border: const OutlineInputBorder(),
+                        suffixIcon: IconButton(
+                          onPressed: () {
+                            setState(() {
+                              obscurePassword = !obscurePassword;
+                            });
+                          },
+                          icon: Icon(
+                            obscurePassword
+                                ? Icons.visibility
+                                : Icons.visibility_off,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    ElevatedButton(
+                      onPressed: isLoading ? null : loginOwner,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: CityGoColors.navy,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                      ),
+                      child: isLoading
+                          ? const CircularProgressIndicator(
+                              color: Colors.white,
+                            )
+                          : const Text(
+                              'OWNER SIGN IN',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 
 class CityGoOwnerControlCenterPage extends StatelessWidget {
   const CityGoOwnerControlCenterPage({super.key});
