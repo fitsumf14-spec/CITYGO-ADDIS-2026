@@ -3869,6 +3869,7 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
 
 
 
+
 class CityGoProfilePage extends StatefulWidget {
   const CityGoProfilePage({super.key});
 
@@ -3920,13 +3921,16 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
 
       nameController.text =
           prefs.getString('citygo_profile_name') ?? '';
+
       phoneController.text =
           prefs.getString('citygo_profile_phone') ?? '';
+
       emailController.text =
           prefs.getString('citygo_profile_email') ?? '';
 
-      if (!mounted) return;
-      setState(() {});
+      if (mounted) {
+        setState(() {});
+      }
     } catch (e) {
       debugPrint('Profile load error: $e');
     }
@@ -3946,10 +3950,12 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
         'citygo_profile_name',
         nameController.text.trim(),
       );
+
       await prefs.setString(
         'citygo_profile_phone',
         phoneController.text.trim(),
       );
+
       await prefs.setString(
         'citygo_profile_email',
         emailController.text.trim(),
@@ -3961,8 +3967,9 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
         isEditing = false;
       });
 
-      showMessage('Profile saved.');
+      showMessage('Profile saved successfully.');
     } catch (e) {
+      debugPrint('Profile save error: $e');
       showMessage('Could not save profile.');
     } finally {
       if (mounted) {
@@ -3984,23 +3991,36 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   void openPage(Widget page) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => page),
+      MaterialPageRoute(
+        builder: (_) => page,
+      ),
     );
   }
 
   Widget profileHeader() {
     final user = CityGoFirebase.auth.currentUser;
 
+    final displayName = nameController.text.trim();
+
+    final displayEmail = user?.isAnonymous == true
+        ? 'Guest account'
+        : user?.email ?? 'CITY GO ADDIS member';
+
     return Container(
-      padding: const EdgeInsets.all(20),
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: CityGoColors.navy,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: CityGoColors.gold,
+          width: 2,
+        ),
       ),
       child: Column(
         children: [
           const CircleAvatar(
-            radius: 42,
+            radius: 43,
             backgroundColor: Colors.white,
             child: Icon(
               Icons.person,
@@ -4010,30 +4030,30 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
           ),
           const SizedBox(height: 12),
           Text(
-            nameController.text.trim().isEmpty
+            displayName.isEmpty
                 ? 'CITY GO ADDIS User'
-                : nameController.text.trim(),
+                : displayName,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 20,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w900,
             ),
           ),
           const SizedBox(height: 5),
           Text(
-            user?.isAnonymous == true
-                ? 'Guest account'
-                : (user?.email ?? 'CITY GO ADDIS member'),
+            displayEmail,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               color: Colors.white70,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           const Text(
             'Your city. Your journey.',
             style: TextStyle(
               color: CityGoColors.gold,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ],
@@ -4043,6 +4063,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
 
   Widget ownerControlCard() {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: CityGoColors.navy,
@@ -4055,15 +4076,15 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.admin_panel_settings,
                 color: CityGoColors.gold,
                 size: 34,
               ),
-              const SizedBox(width: 10),
-              const Expanded(
+              SizedBox(width: 10),
+              Expanded(
                 child: Text(
                   'OWNER / SUPER ADMIN',
                   style: TextStyle(
@@ -4073,13 +4094,13 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
                   ),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.verified_user,
                 color: CityGoColors.gold,
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           const Text(
             'CITY GO ADDIS OWNER CONTROL CENTER',
             style: TextStyle(
@@ -4088,7 +4109,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
               fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           const Text(
             'Manage listings, payments, users, rides and app operations.',
             style: TextStyle(
@@ -4126,20 +4147,21 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
 
   Widget profileForm() {
     return Card(
+      elevation: 1,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Personal information',
+              'Personal Information',
               style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
                 color: CityGoColors.navy,
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             TextField(
               controller: nameController,
               enabled: isEditing,
@@ -4172,7 +4194,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
                 border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -4211,7 +4233,12 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   }) {
     return Card(
       elevation: 0,
+      margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 4,
+        ),
         leading: CircleAvatar(
           backgroundColor: CityGoColors.background,
           child: Icon(
@@ -4222,11 +4249,13 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
         title: Text(
           title,
           style: const TextStyle(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
           ),
         ),
         subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: const Icon(
+          Icons.chevron_right,
+        ),
         onTap: onTap,
       ),
     );
@@ -4268,10 +4297,9 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     });
 
     try {
-      final auth = CityGoFirebase.auth;
-      final prefs = await SharedPreferences.getInstance();
+      await CityGoFirebase.auth.signOut();
 
-      await auth.signOut();
+      final prefs = await SharedPreferences.getInstance();
 
       await prefs.remove('citygo_profile_name');
       await prefs.remove('citygo_profile_phone');
@@ -4291,9 +4319,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
         (route) => route.isFirst,
       );
 
-      showMessage(
-        'Signed out successfully. Profile information cleared.',
-      );
+      showMessage('Signed out successfully.');
     } catch (e) {
       debugPrint('Sign out error: $e');
       showMessage('Could not sign out. Please try again.');
@@ -4323,74 +4349,85 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
           if (isOwner) ...[
             ownerControlCard(),
             const SizedBox(height: 16),
-
             settingsTile(
               icon: Icons.admin_panel_settings,
               title: 'Owner / Super Admin Login',
               subtitle: 'Authorized owner access only',
-              onTap: () => openPage(
-                const CityGoOwnerLoginPage(),
-              ),
+              onTap: () {
+                openPage(
+                  const CityGoOwnerLoginPage(),
+                );
+              },
             ),
           ],
 
           const SizedBox(height: 12),
           profileForm(),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
 
           const Text(
-            'My account',
+            'My Account',
             style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
               color: CityGoColors.navy,
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
 
           settingsTile(
             icon: Icons.star_outline,
             title: 'Ratings & Reviews',
             subtitle: 'View your submitted ratings and reviews',
-            onTap: () => openPage(
-              const CityGoMyReviewsPage(),
-            ),
+            onTap: () {
+              openPage(
+                const CityGoMyReviewsPage(),
+              );
+            },
           ),
 
           settingsTile(
             icon: Icons.notifications_outlined,
             title: 'Notifications',
             subtitle: 'View app notifications',
-            onTap: () => openPage(
-              const CityGoNotificationsPage(),
-            ),
+            onTap: () {
+              openPage(
+                const CityGoNotificationsPage(),
+              );
+            },
           ),
 
           settingsTile(
             icon: Icons.language,
             title: 'Language',
             subtitle: 'Amharic and English',
-            onTap: () => openPage(
-              const CityGoLanguagePage(),
-            ),
+            onTap: () {
+              openPage(
+                const CityGoLanguagePage(),
+              );
+            },
           ),
 
           settingsTile(
             icon: Icons.directions_car_outlined,
-            title: 'Intercity transport',
+            title: 'Intercity Transport',
             subtitle: 'Explore regional transport services',
-            onTap: () => openPage(
-              const CityGoIntercityPage(),
-            ),
+            onTap: () {
+              openPage(
+                const CityGoIntercityPage(),
+              );
+            },
           ),
 
           settingsTile(
             icon: Icons.history,
-            title: 'Ride history',
+            title: 'Ride History',
             subtitle: 'See your previous trips',
-            onTap: () => openPage(
-              const CityGoHistoryPage(),
-            ),
+            onTap: () {
+              openPage(
+                const CityGoHistoryPage(),
+              );
+            },
           ),
 
           const SizedBox(height: 18),
@@ -4409,12 +4446,13 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
                     : 'Sign out',
                 style: const TextStyle(
                   color: CityGoColors.coral,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
           ),
 
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
 
           const Center(
             child: Text(
@@ -4431,11 +4469,6 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     );
   }
 }
-
-
-
-
-
 
 // ==========================================================
 // END PART 8 / 12
