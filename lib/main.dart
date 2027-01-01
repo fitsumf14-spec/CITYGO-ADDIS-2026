@@ -1549,7 +1549,6 @@ class CityGoServiceCategoryPage extends StatelessWidget {
         return service;
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1685,7 +1684,7 @@ class CityGoServiceCategoryPage extends StatelessWidget {
     );
   }
 }
-
+  
 // ============================================================
 // END PART 3
 // NEXT: PART 4 — LISTING / RENTAL AD / PHOTO & VIDEO UPLOAD
