@@ -3799,6 +3799,7 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
 
 
 
+
 class CityGoProfilePage extends StatefulWidget {
   const CityGoProfilePage({super.key});
 
@@ -3823,9 +3824,11 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
 
   bool get isOwner {
     final user = CityGoFirebase.auth.currentUser;
+
     return user != null &&
         !user.isAnonymous &&
-        user.email?.trim().toLowerCase() == ownerEmail;
+        user.email?.trim().toLowerCase() ==
+            ownerEmail.toLowerCase();
   }
 
   @override
@@ -4215,9 +4218,13 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
         isEditing = false;
       });
 
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      Navigator.of(context).popUntil(
+        (route) => route.isFirst,
+      );
 
-      showMessage('Signed out successfully. Profile information cleared.');
+      showMessage(
+        'Signed out successfully. Profile information cleared.',
+      );
     } catch (e) {
       debugPrint('Sign out error: $e');
       showMessage('Could not sign out. Please try again.');
@@ -4247,16 +4254,16 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
           if (isOwner) ...[
             ownerControlCard(),
             const SizedBox(height: 16),
-          ],
 
-          settingsTile(
-            icon: Icons.admin_panel_settings,
-            title: 'Owner / Super Admin Login',
-            subtitle: 'Authorized owner access only',
-            onTap: () => openPage(
-              const CityGoOwnerLoginPage(),
+            settingsTile(
+              icon: Icons.admin_panel_settings,
+              title: 'Owner / Super Admin Login',
+              subtitle: 'Authorized owner access only',
+              onTap: () => openPage(
+                const CityGoOwnerLoginPage(),
+              ),
             ),
-          ),
+          ],
 
           const SizedBox(height: 12),
           profileForm(),
@@ -4328,7 +4335,9 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
                 color: CityGoColors.coral,
               ),
               label: Text(
-                isSigningOut ? 'Signing out...' : 'Sign out',
+                isSigningOut
+                    ? 'Signing out...'
+                    : 'Sign out',
                 style: const TextStyle(
                   color: CityGoColors.coral,
                 ),
@@ -4353,6 +4362,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     );
   }
 }
+
 
 
 
