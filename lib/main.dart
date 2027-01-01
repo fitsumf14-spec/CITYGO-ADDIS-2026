@@ -467,6 +467,7 @@ Future<void> main() async {
 // APP ROOT
 // ============================================================
 
+
 class CityGoAddisApp extends StatelessWidget {
   const CityGoAddisApp({super.key});
 
@@ -495,6 +496,7 @@ class CityGoAddisApp extends StatelessWidget {
     );
   }
 }
+
 // ============================================================
 // CITY GO ADDIS
 // PART 2 / 12
@@ -643,7 +645,6 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
   // CITY GO ADDIS HERO
   // ==========================================================
 
-  
   Widget homeHero() {
     return Container(
       height: 300,
@@ -838,7 +839,6 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     );
   }
 
-
   // ==========================================================
   // PICKUP AND DESTINATION
   // ==========================================================
@@ -941,11 +941,11 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     );
   }
 
-    // ==========================================================
+  // ==========================================================
   // MAIN SERVICES
   // ==========================================================
 
-    Widget servicesSection() {
+  Widget servicesSection() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
       child: Column(
@@ -1020,11 +1020,11 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
     );
   }
 
-    // ==========================================================
+  // ==========================================================
   // MORE SERVICES
   // ==========================================================
 
-    Widget moreServicesSection() {
+  Widget moreServicesSection() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
       child: Column(
