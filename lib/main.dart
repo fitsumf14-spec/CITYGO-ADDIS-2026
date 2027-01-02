@@ -6190,6 +6190,7 @@ class _CityGoTripMessagesState
 // ============================================================
 import 'package:firebase_auth/firebase_auth.dart';
 // ============================================================
+// ============================================================
 // CITY GO ADDIS
 // PART 13 / 13
 // OWNER / SUPER ADMIN CONTROL CENTER
@@ -6205,11 +6206,12 @@ class CityGoOwnerControlCenterPage extends StatefulWidget {
 
 class _CityGoOwnerControlCenterPageState
     extends State<CityGoOwnerControlCenterPage> {
-  static const String ownerEmail =
-      'fitsumf14@gmail.com';
+  static const String ownerEmail = 'fitsumf14@gmail.com';
 
   bool isCheckingAccess = true;
   bool isOwner = false;
+  bool isVerifying = false;
+
   String accessMessage = 'Checking owner authorization...';
 
   @override
@@ -6218,7 +6220,22 @@ class _CityGoOwnerControlCenterPageState
     verifyOwnerAccess();
   }
 
+  // ==========================================================
+  // OWNER AUTHORIZATION
+  // ==========================================================
+
   Future<void> verifyOwnerAccess() async {
+    if (isVerifying) return;
+
+    isVerifying = true;
+
+    if (mounted) {
+      setState(() {
+        isCheckingAccess = true;
+        accessMessage = 'Checking owner authorization...';
+      });
+    }
+
     bool authorized = false;
     String message = 'Access denied.';
 
@@ -6230,21 +6247,34 @@ class _CityGoOwnerControlCenterPageState
       } else {
         final token = await user.getIdTokenResult(true);
 
-        final claims = token.claims ?? {};
+        final claims = token.claims ?? <String, dynamic>{};
 
-        authorized =
-            user.email?.toLowerCase() ==
-                ownerEmail.toLowerCase() &&
-            claims['owner'] == true &&
-            claims['superAdmin'] == true;
+        final emailMatches =
+            user.email?.trim().toLowerCase() ==
+                ownerEmail.toLowerCase();
 
-        message = authorized
-            ? 'Owner authorization verified.'
-            : 'Owner authorization not verified.';
+        final ownerClaim = claims['owner'] == true;
+        final superAdminClaim = claims['superAdmin'] == true;
+
+        authorized = emailMatches &&
+            ownerClaim &&
+            superAdminClaim;
+
+        if (authorized) {
+          message = 'Owner authorization verified.';
+        } else if (!emailMatches) {
+          message = 'This account is not the registered owner account.';
+        } else {
+          message =
+              'Owner permissions are missing. Contact Firebase administrator.';
+        }
       }
     } catch (e) {
-      message = 'Could not verify owner authorization.';
+      debugPrint('Owner authorization error: $e');
+      message = 'Could not verify owner authorization. Please try again.';
     }
+
+    isVerifying = false;
 
     if (!mounted) return;
 
@@ -6255,15 +6285,26 @@ class _CityGoOwnerControlCenterPageState
     });
   }
 
+  // ==========================================================
+  // BACKEND PENDING MESSAGE
+  // ==========================================================
+
   void showBackendPending(String section) {
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        behavior: SnackBarBehavior.floating,
         content: Text(
           '$section: Backend integration pending.',
         ),
       ),
     );
   }
+
+  // ==========================================================
+  // OWNER HEADER
+  // ==========================================================
 
   Widget ownerHeader() {
     return Container(
@@ -6296,7 +6337,9 @@ class _CityGoOwnerControlCenterPageState
               ),
             ],
           ),
+
           const SizedBox(height: 17),
+
           const Text(
             'OWNER CONTROL CENTER',
             style: TextStyle(
@@ -6305,7 +6348,9 @@ class _CityGoOwnerControlCenterPageState
               fontWeight: FontWeight.bold,
             ),
           ),
+
           const SizedBox(height: 6),
+
           const Text(
             'Super Admin Dashboard',
             style: TextStyle(
@@ -6313,7 +6358,9 @@ class _CityGoOwnerControlCenterPageState
               fontSize: 13,
             ),
           ),
+
           const SizedBox(height: 15),
+
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 12,
@@ -6349,6 +6396,10 @@ class _CityGoOwnerControlCenterPageState
     );
   }
 
+  // ==========================================================
+  // SECTION TITLE
+  // ==========================================================
+
   Widget sectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(
@@ -6365,6 +6416,10 @@ class _CityGoOwnerControlCenterPageState
       ),
     );
   }
+
+  // ==========================================================
+  // ADMIN TILE
+  // ==========================================================
 
   Widget adminTile({
     required IconData icon,
@@ -6388,6 +6443,7 @@ class _CityGoOwnerControlCenterPageState
           horizontal: 15,
           vertical: 7,
         ),
+
         leading: Container(
           width: 45,
           height: 45,
@@ -6401,6 +6457,7 @@ class _CityGoOwnerControlCenterPageState
             size: 24,
           ),
         ),
+
         title: Text(
           title,
           style: const TextStyle(
@@ -6409,6 +6466,7 @@ class _CityGoOwnerControlCenterPageState
             fontSize: 14,
           ),
         ),
+
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(
@@ -6419,15 +6477,21 @@ class _CityGoOwnerControlCenterPageState
             ),
           ),
         ),
+
         trailing: const Icon(
           Icons.arrow_forward_ios,
           size: 15,
           color: Colors.grey,
         ),
+
         onTap: onTap,
       ),
     );
   }
+
+  // ==========================================================
+  // ACCESS DENIED
+  // ==========================================================
 
   Widget accessDenied() {
     return Center(
@@ -6441,7 +6505,9 @@ class _CityGoOwnerControlCenterPageState
               color: Colors.red,
               size: 65,
             ),
+
             const SizedBox(height: 15),
+
             const Text(
               'OWNER ACCESS DENIED',
               textAlign: TextAlign.center,
@@ -6451,7 +6517,9 @@ class _CityGoOwnerControlCenterPageState
                 fontWeight: FontWeight.bold,
               ),
             ),
+
             const SizedBox(height: 9),
+
             Text(
               accessMessage,
               textAlign: TextAlign.center,
@@ -6460,9 +6528,11 @@ class _CityGoOwnerControlCenterPageState
                 fontSize: 13,
               ),
             ),
+
             const SizedBox(height: 20),
+
             ElevatedButton.icon(
-              onPressed: verifyOwnerAccess,
+              onPressed: isVerifying ? null : verifyOwnerAccess,
               icon: const Icon(Icons.refresh),
               label: const Text('TRY AGAIN'),
               style: ElevatedButton.styleFrom(
@@ -6476,6 +6546,10 @@ class _CityGoOwnerControlCenterPageState
     );
   }
 
+  // ==========================================================
+  // OWNER DASHBOARD
+  // ==========================================================
+
   Widget ownerDashboard() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -6483,6 +6557,10 @@ class _CityGoOwnerControlCenterPageState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ownerHeader(),
+
+          // ----------------------------------------------------
+          // PLATFORM MANAGEMENT
+          // ----------------------------------------------------
 
           sectionTitle('PLATFORM MANAGEMENT'),
 
@@ -6514,6 +6592,10 @@ class _CityGoOwnerControlCenterPageState
             onTap: () => showBackendPending('Listings Management'),
           ),
 
+          // ----------------------------------------------------
+          // FINANCE & PAYMENTS
+          // ----------------------------------------------------
+
           sectionTitle('FINANCE & PAYMENTS'),
 
           adminTile(
@@ -6540,6 +6622,10 @@ class _CityGoOwnerControlCenterPageState
             onTap: () => showBackendPending('Telebirr Verification'),
           ),
 
+          // ----------------------------------------------------
+          // REPORTS & CONTROL
+          // ----------------------------------------------------
+
           sectionTitle('REPORTS & CONTROL'),
 
           adminTile(
@@ -6564,6 +6650,10 @@ class _CityGoOwnerControlCenterPageState
           ),
 
           const SizedBox(height: 15),
+
+          // ----------------------------------------------------
+          // SECURITY NOTICE
+          // ----------------------------------------------------
 
           Container(
             width: double.infinity,
@@ -6595,10 +6685,15 @@ class _CityGoOwnerControlCenterPageState
     );
   }
 
+  // ==========================================================
+  // BUILD
+  // ==========================================================
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF2F4F8),
+
       appBar: AppBar(
         backgroundColor: const Color(0xFF082B70),
         foregroundColor: Colors.white,
@@ -6612,11 +6707,12 @@ class _CityGoOwnerControlCenterPageState
         actions: [
           IconButton(
             tooltip: 'Refresh authorization',
-            onPressed: verifyOwnerAccess,
+            onPressed: isVerifying ? null : verifyOwnerAccess,
             icon: const Icon(Icons.refresh),
           ),
         ],
       ),
+
       body: isCheckingAccess
           ? const Center(
               child: CircularProgressIndicator(),
@@ -6631,53 +6727,4 @@ class _CityGoOwnerControlCenterPageState
 // ============================================================
 // END PART 13 / 13
 // OWNER / SUPER ADMIN CONTROL CENTER
-// ============================================================
-ይሄንን ፊናል ለይ ላድርገው?
-// ============================================================
-// CITY GO ADDIS
-// PART 12 / 12
-// APP FINAL INTEGRATION
-// ============================================================
-
-// APP ENTRY POINT
-// Keep only ONE main() function in main.dart.
-
-Future<void> main() async {
-WidgetsFlutterBinding.ensureInitialized();
-
-runApp(const CityGoApp());
-}
-
-// ROOT APPLICATION
-class CityGoApp extends StatelessWidget {
-const CityGoApp({super.key});
-
-@override
-Widget build(BuildContext context) {
-return MaterialApp(
-title: 'CITY GO ADDIS',
-debugShowCheckedModeBanner: false,
-theme: ThemeData(
-useMaterial3: true,
-scaffoldBackgroundColor: appBackground,
-colorScheme: ColorScheme.fromSeed(
-seedColor: navy,
-primary: navy,
-secondary: gold,
-),
-appBarTheme: const AppBarTheme(
-backgroundColor: navy,
-foregroundColor: white,
-elevation: 0,
-centerTitle: false,
-),
-),
-home: const CityGoHomeEntry(),
-);
-}
-}
-
-// ============================================================
-// END PART 12 / 12
-// CITY GO ADDIS
 // ============================================================
