@@ -4354,6 +4354,13 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
 // PROFILE • ACCOUNT • PERSONAL INFORMATION
 // ============================================================
 
+
+// ============================================================
+// CITY GO ADDIS
+// PART 7 / 13
+// PROFILE • ACCOUNT • PERSONAL INFORMATION
+// ============================================================
+
 class CityGoProfilePage extends StatefulWidget {
   const CityGoProfilePage({super.key});
 
@@ -4377,6 +4384,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
 
   bool isLoading = true;
   bool isSaving = false;
+  bool isSigningIn = false;
   bool isOwnerSigningIn = false;
   bool hidePassword = true;
 
@@ -4438,7 +4446,10 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   }
 
   Future<void> saveProfile() async {
-    if (isSaving || isLoading) return;
+    if (isSaving || isLoading || isSigningIn ||
+        isOwnerSigningIn) {
+      return;
+    }
 
     if (nameController.text.trim().isEmpty) {
       showMessage('Please enter your full name.');
@@ -4495,8 +4506,80 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     }
   }
 
+  // NORMAL SIGN IN — AVAILABLE TO ALL REGISTERED USERS
+  Future<void> signIn() async {
+    if (isSigningIn || isSaving || isLoading ||
+        isOwnerSigningIn) {
+      return;
+    }
+
+    final String email =
+        emailController.text.trim().toLowerCase();
+
+    final String password = passwordController.text;
+
+    if (email.isEmpty) {
+      showMessage('Please enter your email address.');
+      return;
+    }
+
+    if (password.isEmpty) {
+      showMessage('Please enter your password.');
+      return;
+    }
+
+    setState(() {
+      isSigningIn = true;
+    });
+
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      passwordController.clear();
+
+      if (!mounted) return;
+
+      showMessage('Sign in successful.');
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      if (e.code == 'user-not-found' ||
+          e.code == 'wrong-password' ||
+          e.code == 'invalid-credential') {
+        showMessage('Incorrect email or password.');
+      } else if (e.code == 'invalid-email') {
+        showMessage('Invalid email address.');
+      } else if (e.code == 'user-disabled') {
+        showMessage('This account has been disabled.');
+      } else if (e.code == 'too-many-requests') {
+        showMessage('Too many attempts. Please try again later.');
+      } else if (e.code == 'network-request-failed') {
+        showMessage('Network error. Please check your connection.');
+      } else {
+        showMessage('Sign in failed: ${e.message ?? e.code}');
+      }
+    } catch (e) {
+      if (mounted) {
+        showMessage('Could not sign in. Please try again.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSigningIn = false;
+        });
+      }
+    }
+  }
+
+  // OWNER SIGN IN — RESTRICTED TO OWNER EMAIL
   Future<void> openOwnerPage() async {
-    if (isOwnerSigningIn || isSaving || isLoading) return;
+    if (isOwnerSigningIn || isSaving || isLoading ||
+        isSigningIn) {
+      return;
+    }
 
     final String email =
         emailController.text.trim().toLowerCase();
@@ -4592,7 +4675,9 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
         controller: controller,
         keyboardType: keyboardType,
         obscureText: obscureText,
-        enabled: !isSaving && !isOwnerSigningIn,
+        enabled: !isSaving &&
+            !isSigningIn &&
+            !isOwnerSigningIn,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon, color: navy),
@@ -4705,11 +4790,15 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
             icon: Icons.lock_outline,
             obscureText: hidePassword,
             suffixIcon: IconButton(
-              onPressed: () {
-                setState(() {
-                  hidePassword = !hidePassword;
-                });
-              },
+              onPressed: isSaving ||
+                      isSigningIn ||
+                      isOwnerSigningIn
+                  ? null
+                  : () {
+                      setState(() {
+                        hidePassword = !hidePassword;
+                      });
+                    },
               icon: Icon(
                 hidePassword
                     ? Icons.visibility_off
@@ -4728,7 +4817,10 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
       width: double.infinity,
       height: 52,
       child: ElevatedButton(
-        onPressed: isSaving || isLoading || isOwnerSigningIn
+        onPressed: isSaving ||
+                isLoading ||
+                isSigningIn ||
+                isOwnerSigningIn
             ? null
             : saveProfile,
         style: ElevatedButton.styleFrom(
@@ -4758,12 +4850,55 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     );
   }
 
+  // NEW NORMAL SIGN IN BUTTON
+  Widget signInButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 54,
+      child: ElevatedButton.icon(
+        onPressed: isSigningIn ||
+                isSaving ||
+                isLoading ||
+                isOwnerSigningIn
+            ? null
+            : signIn,
+        icon: isSigningIn
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: white,
+                ),
+              )
+            : const Icon(Icons.login),
+        label: Text(
+          isSigningIn ? 'SIGNING IN...' : 'SIGN IN',
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 15,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: brightBlue,
+          foregroundColor: white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(13),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget ownerPageButton() {
     return SizedBox(
       width: double.infinity,
       height: 54,
       child: ElevatedButton.icon(
-        onPressed: isOwnerSigningIn || isSaving || isLoading
+        onPressed: isOwnerSigningIn ||
+                isSaving ||
+                isLoading ||
+                isSigningIn
             ? null
             : openOwnerPage,
         icon: isOwnerSigningIn
@@ -4854,6 +4989,9 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
                     const SizedBox(height: 17),
                     saveButton(),
 
+                    const SizedBox(height: 10),
+                    signInButton(),
+
                     sectionTitle('Owner Access'),
                     ownerPageButton(),
 
@@ -4869,6 +5007,11 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   }
 }
 
+
+// ============================================================
+// END PART 7 / 13
+// NEXT: PART 8 / 13 — INTERCITY TRAVEL
+// ============================================================
 
 // ============================================================
 // END PART 7 / 13
