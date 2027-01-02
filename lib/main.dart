@@ -750,7 +750,7 @@ Future<void> main() async {
   try {
     await Firebase.initializeApp(
       options: const FirebaseOptions(
-        apiKey: 'YOUR_FIREBASE_API_KEY',
+        apiKey: 'AIzaSyA6mqTtfJdkywh6dDtaCwEFYaV6wvQdeY4',
         appId: '1:712963456401:web:3c92da973cd5fac4ddae30',
         messagingSenderId: '712963456401',
         projectId: 'city-go-addis-new',
