@@ -2973,19 +2973,29 @@ class _CityGoServiceItemPageState
 // RIDE SYSTEM • DRIVER • PASSENGER • BOOKING
 // ============================================================
 
+// ============================================================
+// CITY GO ADDIS
+// PART 5 / 13
+// RIDE SYSTEM • DRIVER • PASSENGER • BOOKING
+// ============================================================
+
 class CityGoRidePage extends StatefulWidget {
-  const CityGoRidePage({super.key});
+  final String? pickup;
+  final String? destination;
+
+  const CityGoRidePage({
+    super.key,
+    this.pickup,
+    this.destination,
+  });
 
   @override
   State<CityGoRidePage> createState() => _CityGoRidePageState();
 }
 
 class _CityGoRidePageState extends State<CityGoRidePage> {
-  final TextEditingController pickupController =
-      TextEditingController();
-
-  final TextEditingController destinationController =
-      TextEditingController();
+  late final TextEditingController pickupController;
+  late final TextEditingController destinationController;
 
   final TextEditingController fareController =
       TextEditingController(text: '200');
@@ -3023,6 +3033,19 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
     'Started',
     'Completed',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+
+    pickupController = TextEditingController(
+      text: widget.pickup ?? '',
+    );
+
+    destinationController = TextEditingController(
+      text: widget.destination ?? '',
+    );
+  }
 
   @override
   void dispose() {
