@@ -787,7 +787,7 @@ class CityGoAddisApp extends StatelessWidget {
       title: 'CITY GO ADDIS',
       debugShowCheckedModeBanner: false,
       theme: CityGoDesign.theme,
-      home: const CityGoHomeEntry(),
+      home: const CityGoRegistrationGate(),
     );
   }
 }
