@@ -22,7 +22,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 // BRAND COLORS
 // ============================================================
 
-
 const Color navy = Color(0xFF082B70);
 const Color blue = Color(0xFF063B91);
 const Color brightBlue = Color(0xFF0864E8);
@@ -47,7 +46,6 @@ const String appName = 'CITY GO ADDIS';
 const String appMotto = 'Ride smart. Travel safe.';
 const String appTagline = 'Your city. Your journey.';
 const String appLocation = 'ADDIS ABABA • ETHIOPIA';
-
 
 // ============================================================
 // CITY GO COLORS — SHARED COLOR REFERENCES
@@ -172,12 +170,6 @@ const double machineryListingFee = 1000.0;
 
 const double defaultRideFare = 200.0;
 
-
-// ============================================================
-// CITY GO ADDIS FIREBASE SERVICES
-// ============================================================
-
-
 // ============================================================
 // CITY GO ADDIS FIREBASE SERVICES
 // ============================================================
@@ -187,6 +179,7 @@ class CityGoFirebase {
   static final FirebaseFirestore db = FirebaseFirestore.instance;
 
   static User? get currentUser => auth.currentUser;
+
   // Owner email and password sign-in.
   static Future<UserCredential> signInWithEmailAndPassword({
     required String email,
@@ -203,6 +196,7 @@ class CityGoFirebase {
       password: password,
     );
   }
+
   // Anonymous sign-in for initial testing.
   static Future<UserCredential> signInAnonymously() async {
     return await auth.signInAnonymously();
@@ -501,453 +495,6 @@ class CityGoAddisApp extends StatelessWidget {
 
 // ============================================================
 // CITY GO ADDIS
-// PART 2 / 12
-// HOME PAGE • HERO • SERVICE CARDS • BOTTOM NAVIGATION
-// ============================================================
-
-
-class CityGoHomeEntry extends StatefulWidget {
-  const CityGoHomeEntry({super.key});
-
-  @override
-  State<CityGoHomeEntry> createState() => _CityGoHomeEntryState();
-}
-
-class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
-  int selectedTab = 0;
-
-  String pickupLocation = '';
-  String destinationLocation = '';
-
-  // ==========================================================
-  // NAVIGATION
-  // ==========================================================
-
-  void openPage(Widget page) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => page),
-    ).then((_) {
-      if (mounted && selectedTab != 0) {
-        setState(() => selectedTab = 0);
-      }
-    });
-  }
-
-  Future<void> chooseLocation({required bool pickup}) async {
-    final controller = TextEditingController(
-      text: pickup ? pickupLocation : destinationLocation,
-    );
-
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          pickup
-              ? CityGoStrings.text('የመነሻ ቦታ', 'Pickup Location')
-              : CityGoStrings.text('የመድረሻ ቦታ', 'Destination'),
-        ),
-        content: TextField(
-          controller: controller,
-          decoration: InputDecoration(
-            hintText: CityGoStrings.text(
-              'አካባቢ ወይም አድራሻ ያስገቡ',
-              'Enter area or address',
-            ),
-            prefixIcon: const Icon(Icons.location_on),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(CityGoStrings.cancel),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context, controller.text.trim());
-            },
-            child: Text(CityGoStrings.confirm),
-          ),
-        ],
-      ),
-    );
-
-    controller.dispose();
-
-    if (result != null && result.isNotEmpty && mounted) {
-      setState(() {
-        if (pickup) {
-          pickupLocation = result;
-        } else {
-          destinationLocation = result;
-        }
-      });
-    }
-  }
-
-  void openRide() {
-    if (pickupLocation.trim().isEmpty ||
-        destinationLocation.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            CityGoStrings.text(
-              'እባክዎ የመነሻና የመድረሻ ቦታ ይምረጡ።',
-              'Please select pickup and destination.',
-            ),
-          ),
-        ),
-      );
-      return;
-    }
-
-    openPage(
-      CityGoRidePage(
-        pickup: pickupLocation,
-        destination: destinationLocation,
-      ),
-    );
-  }
-
-  void onBottomNavigation(int index) {
-    if (index == 0) {
-      setState(() => selectedTab = 0);
-      return;
-    }
-
-    setState(() => selectedTab = index);
-
-    switch (index) {
-      case 1:
-        openPage(const CityGoCalendarPage());
-        break;
-      case 2:
-        openPage(const CityGoHistoryPage());
-        break;
-      case 3:
-        openPage(const CityGoSafetyPage());
-        break;
-      case 4:
-        openPage(const CityGoProfilePage());
-        break;
-    }
-  }
-
-  // ==========================================================
-  // HOME BUILD
-  // ==========================================================
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: appBackground,
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(child: homeHero()),
-            SliverToBoxAdapter(child: rideBookingCard()),
-            SliverToBoxAdapter(child: servicesSection()),
-            SliverToBoxAdapter(child: moreServicesSection()),
-            SliverToBoxAdapter(child: reviewsHomeCard()),
-            const SliverToBoxAdapter(
-              child: SizedBox(height: 18),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: bottomNavigation(),
-    );
-  }
-
-  // ==========================================================
-  // HOME HERO
-  // ==========================================================
-
-  Widget homeHero() {
-    return Container(
-      height: 300,
-      margin: const EdgeInsets.all(8),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: gold, width: 3),
-        color: navy,
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            'assets/images/addis_modern.png',
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              return Image.asset(
-                'assets/images/city_go_home_hero-1.png',
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) {
-                  return Container(
-                    color: navy,
-                    child: const Center(
-                      child: Icon(
-                        Icons.location_city,
-                        color: gold,
-                        size: 100,
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
-          ),
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  navy.withValues(alpha: 0.78),
-                  navy.withValues(alpha: 0.08),
-                  navy.withValues(alpha: 0.68),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    languageButton('አማርኛ', CityGoLanguage.amharic),
-                    const SizedBox(width: 8),
-                    languageButton('EN', CityGoLanguage.english),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        openPage(const CityGoNotificationsPage());
-                      },
-                      icon: const Icon(
-                        Icons.notifications_active,
-                        color: gold,
-                        size: 28,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () {
-                        openPage(const CityGoProfilePage());
-                      },
-                      icon: const Icon(
-                        Icons.account_circle,
-                        color: white,
-                        size: 32,
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                Center(
-                  child: Column(
-                    children: [
-                      const Icon(
-                        Icons.location_on,
-                        color: gold,
-                        size: 42,
-                      ),
-                      Text(
-                        appName,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: white,
-                          fontSize: 27,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                      Text(
-                        appMotto,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: gold,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    appTagline,
-                    style: const TextStyle(
-                      color: navy,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 18,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  appLocation,
-                  style: const TextStyle(
-                    color: white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ==========================================================
-  // LANGUAGE BUTTON
-  // ==========================================================
-
-  Widget languageButton(
-    String label,
-    CityGoLanguage language,
-  ) {
-    final isSelected =
-        CityGoStrings.currentLanguage == language;
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: () async {
-        setState(() {
-          CityGoStrings.currentLanguage = language;
-        });
-
-        final prefs = await SharedPreferences.getInstance();
-
-        await prefs.setString(
-          savedLanguageKey,
-          language.name,
-        );
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 8,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? gold : navy,
-          border: Border.all(color: white),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? navy : white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ==========================================================
-  // PICKUP AND DESTINATION
-  // ==========================================================
-
-  Widget rideBookingCard() {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 10),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: lightBorder),
-        boxShadow: [
-          BoxShadow(
-            color: navy.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final compact = constraints.maxWidth < 480;
-
-          if (compact) {
-            return Column(
-              children: [
-                locationTile(
-                  icon: Icons.location_on,
-                  title: CityGoStrings.pickup,
-                  value: pickupLocation,
-                  onTap: () => chooseLocation(pickup: true),
-                ),
-                const Divider(height: 14),
-                locationTile(
-                  icon: Icons.location_on,
-                  title: CityGoStrings.destination,
-                  value: destinationLocation,
-                  onTap: () => chooseLocation(pickup: false),
-                ),
-                const SizedBox(height: 10),
-                bookRideButton(),
-              ],
-            );
-          }
-
-          return Row(
-            children: [
-              Expanded(
-                child: locationTile(
-                  icon: Icons.location_on,
-                  title: CityGoStrings.pickup,
-                  value: pickupLocation,
-                  onTap: () => chooseLocation(pickup: true),
-                ),
-              ),
-              const SizedBox(
-                height: 55,
-                child: VerticalDivider(
-                  color: lightBorder,
-                  thickness: 2,
-                ),
-              ),
-              Expanded(
-                child: locationTile(
-                  icon: Icons.location_on,
-                  title: CityGoStrings.destination,
-                  value: destinationLocation,
-                  onTap: () => chooseLocation(pickup: false),
-                ),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 180,
-                child: bookRideButton(),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget bookRideButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 58,
-      child: ElevatedButton.icon(
-        onPressed: openRide,
-        icon: const Icon(
-          Icons.local_taxi,
           size: 27,
           color: navy,
         ),
@@ -1413,6 +960,9 @@ class _CityGoHomeEntryState extends State<CityGoHomeEntry> {
 // ============================================================
 // ============================================================
 // CITY GO ADDIS
+``<badge color="success">PART 2 ተጠናቋል</badge>
+
+ይህ ከPART 1 በኋላ ያለው ሙሉ ክፍል ነው። የDart አወቃቀሩን በእይታ መርምሬዋለሁ፤ `flutter analyze` ግን አልሮጥኩበትም።
 // PART 3 / 12
 // SERVICE CATEGORY • VEHICLE SELECTION
 // ============================================================
@@ -1549,6 +1099,7 @@ class CityGoServiceCategoryPage extends StatelessWidget {
         return service;
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1684,17 +1235,21 @@ class CityGoServiceCategoryPage extends StatelessWidget {
     );
   }
 }
-  
+
+// ============================================================
+// END PART 3
+// NEXT: PART 4 — LISTING / RENTAL AD / PHOTO & VIDEO UPLOAD
+// ============================================================
 // ============================================================
 // END PART 3
 // NEXT: PART 4 — LISTING / RENTAL AD / PHOTO & VIDEO UPLOAD
 // ============================================================
 
- // ============================================================
- // CITY GO ADDIS
- // PART 4 / 12
- // RENTAL LISTING • PHOTOS • VIDEO • LISTING FEE
- // ============================================================
+// ============================================================
+// CITY GO ADDIS
+// PART 4 / 12
+// RENTAL LISTING • PHOTOS • VIDEO • LISTING FEE
+// ============================================================
 
 class CityGoServiceItemPage extends StatefulWidget {
   final String service;
@@ -2047,6 +1602,7 @@ class _CityGoServiceItemPageState
             ),
           ),
 
+          const SizedBox(height: 12),
           const SizedBox(height: 12),
 
           field(
@@ -2474,7 +2030,6 @@ class _CityGoServiceItemPageState
 // END PART 4
 // NEXT: PART 5 — RIDE BOOKING / DRIVER & PASSENGER
 // ============================================================
-
 // ============================================================
 // PART 5 / 12
 // RIDE BOOKING • DRIVER & PASSENGER
@@ -3125,7 +2680,6 @@ class _CityGoRidePageState extends State<CityGoRidePage> {
 // END PART 5
 // NEXT: PART 6 — CALENDAR • RIDE HISTORY
 // ============================================================
-
 // ==========================================================
 // PART 6 / 12
 // CALENDAR • RIDE HISTORY
@@ -3488,7 +3042,6 @@ class _CityGoHistoryPageState
 // END PART 6 / 12
 // NEXT: PART 7 — SAFETY • EMERGENCY CONTACT
 // ==========================================================
-
 // ==========================================================
 // PART 7 / 12
 // SAFETY • EMERGENCY CONTACT
@@ -3853,22 +3406,10 @@ class _CityGoSafetyPageState extends State<CityGoSafetyPage> {
 // END PART 7 / 12
 // NEXT: PART 8 — PROFILE • SETTINGS
 // ==========================================================
-
 // ==========================================================
 // PART 8 / 12
 // PROFILE • SETTINGS
 // ==========================================================
-
-
-
-// ==========================================================
-// PART 8 / 12
-// PROFILE • SETTINGS
-// ==========================================================
-
-
-
-
 
 class CityGoProfilePage extends StatefulWidget {
   const CityGoProfilePage({super.key});
@@ -4474,7 +4015,6 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
 // END PART 8 / 12
 // NEXT: PART 9 — INTERCITY • NOTIFICATIONS
 // ==========================================================
-
 // ==========================================================
 // PART 9 / 12
 // INTERCITY TRANSPORT
@@ -5020,7 +4560,6 @@ class _CityGoNotificationsPageState
 // END PART 9 / 12
 // NEXT: PART 10 — LANGUAGE • REVIEWS
 // ==========================================================
-
 // ==========================================================
 // PART 10 / 12
 // LANGUAGE SETTINGS
@@ -5571,7 +5110,6 @@ class _CityGoReviewFormState
 // END PART 10 / 12
 // NEXT: PART 11 — TRIP MESSAGES • TRIP PIN
 // ==========================================================
-
 // ==========================================================
 // PART 11 / 12
 // TRIP MESSAGES • TRIP PIN
@@ -5972,7 +5510,6 @@ class _CityGoTripPinPageState
 // END PART 11 / 12
 // NEXT: PART 12 — FINAL APP INTEGRATION
 // ==========================================================
-
 // ==========================================================
 // PART 12 / 12
 // OWNER DASHBOARD • FINAL APP INTEGRATION • APP HELPERS
@@ -5981,7 +5518,6 @@ class _CityGoTripPinPageState
 // ----------------------------------------------------------
 // OWNER CONTROL CENTER
 // ----------------------------------------------------------
-
 
 // ==========================================================
 // CITY GO ADDIS — USER AUTHENTICATION GATE
@@ -6416,8 +5952,6 @@ class _CityGoAuthPageState extends State<CityGoAuthPage> {
     );
   }
 }
-
-
 class CityGoOwnerLoginPage extends StatefulWidget {
   const CityGoOwnerLoginPage({super.key});
 
@@ -6868,7 +6402,6 @@ class CityGoOwnerControlCenterPage extends StatelessWidget {
     );
   }
 }
-
 
 // ----------------------------------------------------------
 // COMMON MESSAGE HELPER
