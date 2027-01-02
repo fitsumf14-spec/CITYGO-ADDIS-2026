@@ -6021,6 +6021,12 @@ class _CityGoNotificationsPageState
 // LANGUAGE SETTINGS • AMHARIC • ENGLISH
 // ============================================================
 
+// ============================================================
+// CITY GO ADDIS
+// PART 10 / 13
+// LANGUAGE SETTINGS • AMHARIC • ENGLISH
+// ============================================================
+
 class CityGoLanguagePage extends StatefulWidget {
   const CityGoLanguagePage({super.key});
 
@@ -6266,8 +6272,8 @@ class _CityGoLanguagePageState
 }
 
 // ============================================================
-// END PART 10 / 12
-// NEXT: PART 11 / 12 — TRIP MESSAGES
+// END PART 10 / 13
+// NEXT: PART 11 / 13 — TRIP MESSAGES
 // ============================================================
 
 // ============================================================
