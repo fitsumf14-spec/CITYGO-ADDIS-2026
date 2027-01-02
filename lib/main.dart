@@ -4372,16 +4372,19 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
   final TextEditingController emailController =
       TextEditingController();
 
-  final TextEditingController addressController =
+  final TextEditingController passwordController =
       TextEditingController();
 
   bool isLoading = true;
   bool isSaving = false;
+  bool isOwnerSigningIn = false;
+  bool hidePassword = true;
+
+  static const String ownerEmail = 'fitsumf14@gmail.com';
 
   static const String profileNameKey = 'citygo_profile_name';
   static const String profilePhoneKey = 'citygo_profile_phone';
   static const String profileEmailKey = 'citygo_profile_email';
-  static const String profileAddressKey = 'citygo_profile_address';
 
   @override
   void initState() {
@@ -4394,7 +4397,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     nameController.dispose();
     phoneController.dispose();
     emailController.dispose();
-    addressController.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 
@@ -4413,9 +4416,6 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
 
       emailController.text =
           prefs.getString(profileEmailKey) ?? '';
-
-      addressController.text =
-          prefs.getString(profileAddressKey) ?? '';
     } catch (e) {
       if (mounted) {
         showMessage('Could not load profile information.');
@@ -4473,18 +4473,13 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
         emailController.text.trim(),
       );
 
-      final bool addressSaved = await prefs.setString(
-        profileAddressKey,
-        addressController.text.trim(),
-      );
-
       if (!mounted) return;
 
       setState(() {
         isSaving = false;
       });
 
-      if (nameSaved && phoneSaved && emailSaved && addressSaved) {
+      if (nameSaved && phoneSaved && emailSaved) {
         showMessage('Profile saved successfully.');
       } else {
         showMessage('Profile could not be saved completely.');
@@ -4497,6 +4492,72 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
       });
 
       showMessage('Profile could not be saved.');
+    }
+  }
+
+  Future<void> openOwnerPage() async {
+    if (isOwnerSigningIn || isSaving || isLoading) return;
+
+    final String email =
+        emailController.text.trim().toLowerCase();
+
+    final String password = passwordController.text;
+
+    if (email != ownerEmail) {
+      showMessage('This email is not authorized for Owner access.');
+      return;
+    }
+
+    if (password.isEmpty) {
+      showMessage('Please enter your password.');
+      return;
+    }
+
+    setState(() {
+      isOwnerSigningIn = true;
+    });
+
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: ownerEmail,
+        password: password,
+      );
+
+      passwordController.clear();
+
+      if (!mounted) return;
+
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              const CityGoOwnerControlCenterPage(),
+        ),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      if (e.code == 'user-not-found' ||
+          e.code == 'wrong-password' ||
+          e.code == 'invalid-credential') {
+        showMessage('Incorrect email or password.');
+      } else if (e.code == 'invalid-email') {
+        showMessage('Invalid email address.');
+      } else if (e.code == 'too-many-requests') {
+        showMessage('Too many attempts. Please try again later.');
+      } else {
+        showMessage('Owner sign-in failed: ${e.message ?? e.code}');
+      }
+    } catch (e) {
+      if (mounted) {
+        showMessage('Could not open Owner Page.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isOwnerSigningIn = false;
+        });
+      }
     }
   }
 
@@ -4522,16 +4583,20 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     required String label,
     required IconData icon,
     TextInputType? keyboardType,
+    bool obscureText = false,
+    Widget? suffixIcon,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 13),
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
-        enabled: !isSaving,
+        obscureText: obscureText,
+        enabled: !isSaving && !isOwnerSigningIn,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon, color: navy),
+          suffixIcon: suffixIcon,
           filled: true,
           fillColor: white,
           border: OutlineInputBorder(
@@ -4635,9 +4700,23 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
             keyboardType: TextInputType.emailAddress,
           ),
           profileField(
-            controller: addressController,
-            label: 'Address',
-            icon: Icons.location_on_outlined,
+            controller: passwordController,
+            label: 'Password',
+            icon: Icons.lock_outline,
+            obscureText: hidePassword,
+            suffixIcon: IconButton(
+              onPressed: () {
+                setState(() {
+                  hidePassword = !hidePassword;
+                });
+              },
+              icon: Icon(
+                hidePassword
+                    ? Icons.visibility_off
+                    : Icons.visibility,
+                color: navy,
+              ),
+            ),
           ),
         ],
       ),
@@ -4649,7 +4728,9 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
       width: double.infinity,
       height: 52,
       child: ElevatedButton(
-        onPressed: isSaving || isLoading ? null : saveProfile,
+        onPressed: isSaving || isLoading || isOwnerSigningIn
+            ? null
+            : saveProfile,
         style: ElevatedButton.styleFrom(
           backgroundColor: gold,
           foregroundColor: navy,
@@ -4677,6 +4758,44 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     );
   }
 
+  Widget ownerPageButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 54,
+      child: ElevatedButton.icon(
+        onPressed: isOwnerSigningIn || isSaving || isLoading
+            ? null
+            : openOwnerPage,
+        icon: isOwnerSigningIn
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: white,
+                ),
+              )
+            : const Icon(Icons.admin_panel_settings),
+        label: Text(
+          isOwnerSigningIn
+              ? 'VERIFYING OWNER...'
+              : 'OWNER PAGE',
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 15,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: navy,
+          foregroundColor: white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(13),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget accountNotice() {
     return Container(
       padding: const EdgeInsets.all(13),
@@ -4693,8 +4812,9 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
           Expanded(
             child: Text(
               'Profile information is currently saved on this '
-              'device. Secure account synchronization and identity '
-              'verification require backend integration.',
+              'device. Passwords are verified securely through '
+              'Firebase Authentication and are not saved in '
+              'profile storage.',
               style: TextStyle(
                 color: navy,
                 fontSize: 11,
@@ -4734,6 +4854,9 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
                     const SizedBox(height: 17),
                     saveButton(),
 
+                    sectionTitle('Owner Access'),
+                    ownerPageButton(),
+
                     sectionTitle('Account Information'),
                     accountNotice(),
 
@@ -4745,6 +4868,7 @@ class _CityGoProfilePageState extends State<CityGoProfilePage> {
     );
   }
 }
+
 
 // ============================================================
 // END PART 7 / 13
