@@ -6693,6 +6693,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 // ============================================================
 // ============================================================
 // ============================================================
+
 // CITY GO ADDIS
 // PART 13 / 13
 // OWNER / SUPER ADMIN CONTROL CENTER
@@ -6740,8 +6741,7 @@ class _CityGoOwnerControlCenterPageState
     String message = 'Access denied.';
 
     try {
-      final User? user =
-          FirebaseAuth.instance.currentUser;
+      final User? user = FirebaseAuth.instance.currentUser;
 
       if (user == null) {
         message = 'Please sign in first.';
@@ -6786,13 +6786,14 @@ class _CityGoOwnerControlCenterPageState
       }
     } catch (e) {
       debugPrint('Owner authorization error: $e');
+
       message =
           'Could not verify owner authorization. Please try again.';
     }
 
-    isVerifying = false;
-
     if (!mounted) return;
+
+    isVerifying = false;
 
     setState(() {
       isOwner = authorized;
