@@ -2007,11 +2007,12 @@ class CityGoServiceCategoryPage extends StatelessWidget {
 // NEXT: PART 4 — LISTING / RENTAL AD / PHOTO & VIDEO UPLOAD
 // ============================================================
 
- // ============================================================
- // CITY GO ADDIS
- // PART 4 / 12
- // RENTAL LISTING • PHOTOS • VIDEO • LISTING FEE
- // ============================================================
+ 
+// ============================================================
+// CITY GO ADDIS
+// PART 4 / 13
+// RENTAL LISTING • PHOTOS • VIDEO • LISTING FEE
+// ============================================================
 
 class CityGoServiceItemPage extends StatefulWidget {
   final String service;
@@ -2066,6 +2067,10 @@ class _CityGoServiceItemPageState
         TextEditingController(text: widget.item);
   }
 
+  // ----------------------------------------------------------
+  // PHOTO SELECTION
+  // ----------------------------------------------------------
+
   Future<void> selectPhotos() async {
     try {
       final images = await picker.pickMultiImage(
@@ -2075,12 +2080,36 @@ class _CityGoServiceItemPageState
       if (!mounted || images.isEmpty) return;
 
       setState(() {
-        selectedPhotos.addAll(images);
+        for (final image in images) {
+          if (selectedPhotos.length >= 10) break;
+
+          final alreadySelected = selectedPhotos.any(
+            (photo) => photo.path == image.path,
+          );
+
+          if (!alreadySelected) {
+            selectedPhotos.add(image);
+          }
+        }
       });
+
+      if (selectedPhotos.length >= 10) {
+        showMessage('Maximum 10 photos allowed.');
+      }
     } catch (e) {
       showMessage('Photo selection failed: $e');
     }
   }
+
+  void removePhoto(int index) {
+    setState(() {
+      selectedPhotos.removeAt(index);
+    });
+  }
+
+  // ----------------------------------------------------------
+  // VIDEO SELECTION — MAXIMUM 60 SECONDS
+  // ----------------------------------------------------------
 
   Future<void> selectVideo() async {
     try {
@@ -2099,14 +2128,24 @@ class _CityGoServiceItemPageState
     }
   }
 
+  void removeVideo() {
+    setState(() {
+      selectedVideo = null;
+    });
+  }
+
+  // ----------------------------------------------------------
+  // RENTAL DATE
+  // ----------------------------------------------------------
+
   Future<void> chooseRentalDate() async {
+    final now = DateTime.now();
+
     final date = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(
-        const Duration(days: 365),
-      ),
+      initialDate: rentalDate ?? now,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: now.add(const Duration(days: 365)),
     );
 
     if (date != null && mounted) {
@@ -2116,6 +2155,10 @@ class _CityGoServiceItemPageState
     }
   }
 
+  // ----------------------------------------------------------
+  // MESSAGE
+  // ----------------------------------------------------------
+
   void showMessage(String message) {
     if (!mounted) return;
 
@@ -2124,7 +2167,13 @@ class _CityGoServiceItemPageState
     );
   }
 
+  // ----------------------------------------------------------
+  // SUBMIT LISTING
+  // ----------------------------------------------------------
+
   Future<void> submitListing() async {
+    if (isSubmitting) return;
+
     if (locationController.text.trim().isEmpty ||
         priceController.text.trim().isEmpty ||
         rentalPeriodController.text.trim().isEmpty) {
@@ -2132,6 +2181,16 @@ class _CityGoServiceItemPageState
         CityGoStrings.text(
           'አካባቢ፣ ዋጋና የኪራይ ጊዜ ያስገቡ',
           'Enter location, price and rental period',
+        ),
+      );
+      return;
+    }
+
+    if (rentalDate == null) {
+      showMessage(
+        CityGoStrings.text(
+          'የኪራይ መጀመሪያ ቀን ይምረጡ',
+          'Choose the rental start date',
         ),
       );
       return;
@@ -2176,7 +2235,8 @@ class _CityGoServiceItemPageState
     });
 
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs =
+          await SharedPreferences.getInstance();
 
       final listings =
           prefs.getStringList(savedListingsKey) ?? [];
@@ -2185,8 +2245,9 @@ class _CityGoServiceItemPageState
         'id': DateTime.now()
             .millisecondsSinceEpoch
             .toString(),
+
         'service': widget.service,
-        'vehicleName': widget.item,
+        'vehicleName': vehicleNameController.text.trim(),
         'price': price,
         'rentalPeriod':
             rentalPeriodController.text.trim(),
@@ -2194,24 +2255,29 @@ class _CityGoServiceItemPageState
         'description':
             descriptionController.text.trim(),
 
-        // Private owner information:
-        // Do not display these fields in public listing cards.
+        // PRIVATE OWNER INFORMATION
         'ownerPhone':
             ownerPhoneController.text.trim(),
         'ownerAddress':
             ownerAddressController.text.trim(),
 
-        // Local device paths only.
-        // Backend upload is still required for public access.
+        // LOCAL DEVICE FILE PATHS
+        // Cloud upload is still required.
         'photoPaths':
             selectedPhotos.map((e) => e.path).toList(),
         'videoPath': selectedVideo?.path,
 
-        'hasOperator': hasOperator,
-        'rentalDate': rentalDate?.toIso8601String(),
+        'hasOperator':
+            widget.service == 'Machinery'
+                ? hasOperator
+                : false,
+
+        'rentalDate': rentalDate!.toIso8601String(),
+
         'listingFee': requiresListingFee
             ? machineryListingFee
             : 0,
+
         'paymentStatus': 'pending',
         'publicationStatus': 'draft',
         'createdAt': DateTime.now().toIso8601String(),
@@ -2245,6 +2311,314 @@ class _CityGoServiceItemPageState
     }
   }
 
+  // ----------------------------------------------------------
+  // TEXT FIELD
+  // ----------------------------------------------------------
+
+  Widget field({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    TextInputType? keyboardType,
+    int maxLines = 1,
+    bool readOnly = false,
+  }) {
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      maxLines: maxLines,
+      readOnly: readOnly,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon, color: navy),
+        filled: true,
+        fillColor: white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+        ),
+      ),
+    );
+  }
+
+  // ----------------------------------------------------------
+  // SECTION TITLE
+  // ----------------------------------------------------------
+
+  Widget sectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 20, 2, 10),
+      child: Text(
+        title,
+        style: const TextStyle(
+          color: navy,
+          fontSize: 17,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
+  }
+
+  // ----------------------------------------------------------
+  // PHOTO UPLOAD CARD
+  // ----------------------------------------------------------
+
+  Widget photoUploadCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: lightBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.add_photo_alternate,
+                color: brightBlue,
+                size: 28,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  CityGoStrings.text(
+                    'የመኪናውን ፎቶዎች ይጨምሩ',
+                    'Add vehicle photos',
+                  ),
+                  style: const TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: selectPhotos,
+                child: const Text('ADD PHOTOS'),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 8),
+
+          Text(
+            '${selectedPhotos.length} / 10 photos selected',
+            style: const TextStyle(
+              color: greyText,
+              fontSize: 12,
+            ),
+          ),
+
+          if (selectedPhotos.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            ...List.generate(
+              selectedPhotos.length,
+              (index) {
+                final photo = selectedPhotos[index];
+
+                return ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.image,
+                    color: brightBlue,
+                  ),
+                  title: Text(
+                    photo.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: IconButton(
+                    onPressed: () => removePhoto(index),
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: coral,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ----------------------------------------------------------
+  // VIDEO UPLOAD CARD
+  // ----------------------------------------------------------
+
+  Widget videoUploadCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: requiresVideo ? gold : lightBorder,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.video_library,
+                color: brightBlue,
+                size: 28,
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Listing Video',
+                  style: TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: selectVideo,
+                child: const Text('SELECT VIDEO'),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 5),
+
+          Text(
+            requiresVideo
+                ? 'Required • Maximum 60 seconds'
+                : 'Optional • Maximum 60 seconds',
+            style: const TextStyle(
+              color: greyText,
+              fontSize: 12,
+            ),
+          ),
+
+          if (selectedVideo != null) ...[
+            const SizedBox(height: 10),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(
+                Icons.video_file,
+                color: brightBlue,
+              ),
+              title: Text(
+                selectedVideo!.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: IconButton(
+                onPressed: removeVideo,
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: coral,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ----------------------------------------------------------
+  // LISTING FEE INFORMATION
+  // ----------------------------------------------------------
+
+  Widget feeInformationCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF6DD),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: gold),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.payments,
+                color: navy,
+              ),
+              SizedBox(width: 9),
+              Text(
+                'LISTING PAYMENT',
+                style: TextStyle(
+                  color: navy,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+
+          if (requiresListingFee) ...[
+            const Text(
+              'Required listing fee',
+              style: TextStyle(
+                color: navy,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              '${machineryListingFee.toStringAsFixed(0)} ETB',
+              style: const TextStyle(
+                color: navy,
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Payment verification is required before '
+              'the listing becomes publicly visible.',
+              style: TextStyle(
+                color: navy,
+                fontSize: 12,
+                height: 1.5,
+              ),
+            ),
+          ] else ...[
+            const Text(
+              'No listing fee is currently required '
+              'for this service.',
+              style: TextStyle(
+                color: navy,
+                fontSize: 13,
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 10),
+
+          const Text(
+            'Payment status: PENDING VERIFICATION',
+            style: TextStyle(
+              color: Colors.deepOrange,
+              fontWeight: FontWeight.bold,
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ----------------------------------------------------------
+  // DISPOSE
+  // ----------------------------------------------------------
+
   @override
   void dispose() {
     vehicleNameController.dispose();
@@ -2256,6 +2630,10 @@ class _CityGoServiceItemPageState
     ownerAddressController.dispose();
     super.dispose();
   }
+
+  // ----------------------------------------------------------
+  // BUILD
+  // ----------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -2310,13 +2688,8 @@ class _CityGoServiceItemPageState
             ),
           ),
 
-          const SizedBox(height: 18),
-
           sectionTitle(
-            CityGoStrings.text(
-              'የመኪና ስም',
-              'Vehicle Name',
-            ),
+            CityGoStrings.text('የመኪና ስም', 'Vehicle Name'),
           ),
 
           field(
@@ -2327,22 +2700,23 @@ class _CityGoServiceItemPageState
           ),
 
           sectionTitle(
-            CityGoStrings.text(
-              'የመኪና ፎቶዎች',
-              'Vehicle Photos',
-            ),
+            CityGoStrings.text('የመኪና ፎቶዎች', 'Vehicle Photos'),
           ),
 
           photoUploadCard(),
 
-          sectionTitle(
-            CityGoStrings.text(
-              'እስከ 60 ሰከንድ ቪዲዮ',
-              'Video up to 60 seconds',
+          if (requiresVideo) ...[
+            sectionTitle(
+              CityGoStrings.text(
+                'እስከ 60 ሰከንድ ቪዲዮ',
+                'Required Video (up to 60 seconds)',
+              ),
             ),
-          ),
-
-          videoUploadCard(),
+            videoUploadCard(),
+          ] else ...[
+            sectionTitle('Optional Video'),
+            videoUploadCard(),
+          ],
 
           sectionTitle(
             CityGoStrings.text(
@@ -2386,10 +2760,7 @@ class _CityGoServiceItemPageState
                       'የሚጀምርበትን ቀን ይምረጡ',
                       'Choose rental start date',
                     )
-                  : rentalDate!
-                      .toString()
-                      .split(' ')
-                      .first,
+                  : rentalDate!.toString().split(' ').first,
             ),
           ),
 
@@ -2402,10 +2773,7 @@ class _CityGoServiceItemPageState
 
           field(
             controller: locationController,
-            label: CityGoStrings.text(
-              'አካባቢ',
-              'Area',
-            ),
+            label: CityGoStrings.text('አካባቢ', 'Area'),
             icon: Icons.location_on,
           ),
 
@@ -2477,7 +2845,15 @@ class _CityGoServiceItemPageState
             child: ElevatedButton.icon(
               onPressed:
                   isSubmitting ? null : submitListing,
-              icon: const Icon(Icons.publish),
+              icon: isSubmitting
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Icon(Icons.publish),
               label: Text(
                 CityGoStrings.text(
                   'ማስታወቂያ አስገባ',
@@ -2496,92 +2872,13 @@ class _CityGoServiceItemPageState
       ),
     );
   }
-
-  Widget sectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 20, 2, 10),
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: navy,
-          fontSize: 17,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-    );
-  }
-
-  Widget field({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    TextInputType? keyboardType,
-    int maxLines = 1,
-    bool readOnly = false,
-  }) {
-    return TextField(
-      controller: 
-                    'An operator will be provided with the machinery.',
-                  ),
-                  value: operatorIncluded,
-                  activeColor: brightBlue,
-                  onChanged: (value) {
-                    setState(() {
-                      operatorIncluded = value;
-                    });
-                  },
-                ),
-              ],
-
-              sectionTitle('Listing Photos'),
-              photoUploadCard(),
-
-              if (requiresVideo) ...[
-                sectionTitle('Required Listing Video'),
-                videoUploadCard(),
-              ],
-
-              sectionTitle('Payment Information'),
-              feeInformationCard(),
-
-              const SizedBox(height: 22),
-
-              SizedBox(
-                width: double.infinity,
-                height: 54,
-                child: ElevatedButton(
-                  onPressed: isSaving ? null : submitListing,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: gold,
-                    foregroundColor: navy,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                  ),
-                  child: isSaving
-                      ? const CircularProgressIndicator()
-                      : const Text(
-                          'SAVE LISTING',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
-                ),
-              ),
-
-              const SizedBox(height: 25),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 // ============================================================
-// END PART 4 / 12
+// END PART 4 / 13
+// NEXT: PART 5 — RIDE SYSTEM
 // ============================================================
+
 // ============================================================
 // CITY GO ADDIS
 // PART 5 / 12
