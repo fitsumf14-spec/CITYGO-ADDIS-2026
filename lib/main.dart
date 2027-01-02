@@ -6720,9 +6720,809 @@ class _CityGoTripMessagesState
 // ============================================================
 import 'package:firebase_auth/firebase_auth.dart';
 // ============================================================
+
 // ============================================================
+// CITY GO ADDIS
+// PART 12 / 13
+// CALENDAR • RIDE HISTORY • RATINGS & REVIEWS
 // ============================================================
 
+// ============================================================
+// CALENDAR PAGE
+// ============================================================
+
+class CityGoCalendarPage extends StatefulWidget {
+  const CityGoCalendarPage({super.key});
+
+  @override
+  State<CityGoCalendarPage> createState() =>
+      _CityGoCalendarPageState();
+}
+
+class _CityGoCalendarPageState
+    extends State<CityGoCalendarPage> {
+  DateTime selectedDate = DateTime.now();
+  bool isLoading = true;
+
+  List<Map<String, dynamic>> bookings = [];
+
+  @override
+  void initState() {
+    super.initState();
+    loadBookings();
+  }
+
+  String formatDate(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/'
+        '${date.month.toString().padLeft(2, '0')}/'
+        '${date.year}';
+  }
+
+  Future<void> loadBookings() async {
+    try {
+      final SharedPreferences prefs =
+          await SharedPreferences.getInstance();
+
+      final String? stored =
+          prefs.getString(savedRideHistoryKey);
+
+      if (stored != null && stored.isNotEmpty) {
+        final decoded = jsonDecode(stored);
+
+        if (decoded is List) {
+          bookings = decoded
+              .whereType<Map>()
+              .map(
+                (item) => Map<String, dynamic>.from(item),
+              )
+              .toList();
+        }
+      }
+    } catch (e) {
+      bookings = [];
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+  }
+
+  List<Map<String, dynamic>> get selectedBookings {
+    return bookings.where((booking) {
+      final value = booking['date'] ??
+          booking['bookingDate'] ??
+          booking['createdAt'];
+
+      if (value == null) return false;
+
+      try {
+        final date = DateTime.parse(value.toString());
+
+        return date.year == selectedDate.year &&
+            date.month == selectedDate.month &&
+            date.day == selectedDate.day;
+      } catch (e) {
+        return false;
+      }
+    }).toList();
+  }
+
+  Future<void> chooseDate() async {
+    final now = DateTime.now();
+
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime.now().add(
+        const Duration(days: maximumAdvanceBookingDays),
+      ),
+      helpText: 'Select booking date',
+    );
+
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      selectedDate = picked;
+    });
+  }
+
+  Widget bookingCard(Map<String, dynamic> booking) {
+    final String pickup =
+        booking['pickup']?.toString() ?? 'Pickup not available';
+
+    final String destination =
+        booking['destination']?.toString() ??
+            'Destination not available';
+
+    final String status =
+        booking['status']?.toString() ?? 'Booked';
+
+    return Card(
+      color: white,
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: ListTile(
+        leading: const CircleAvatar(
+          backgroundColor: Color(0xFFFFF6DD),
+          child: Icon(
+            Icons.directions_car,
+            color: navy,
+          ),
+        ),
+        title: Text(
+          '$pickup → $destination',
+          style: const TextStyle(
+            color: navy,
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+          ),
+        ),
+        subtitle: Text('Status: $status'),
+        trailing: const Icon(
+          Icons.arrow_forward_ios,
+          size: 14,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: appBackground,
+      appBar: AppBar(
+        title: const Text('Calendar / ቀን መቁጠሪያ'),
+        backgroundColor: navy,
+        foregroundColor: white,
+        actions: [
+          IconButton(
+            onPressed: loadBookings,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: isLoading
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
+          : RefreshIndicator(
+              onRefresh: loadBookings,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: navy,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'YOUR TRAVEL CALENDAR',
+                          style: TextStyle(
+                            color: gold,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          formatDate(selectedDate),
+                          style: const TextStyle(
+                            color: white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: chooseDate,
+                            icon: const Icon(
+                              Icons.calendar_month,
+                            ),
+                            label: const Text('SELECT DATE'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: gold,
+                              foregroundColor: navy,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  Text(
+                    'Bookings for ${formatDate(selectedDate)}',
+                    style: const TextStyle(
+                      color: navy,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (selectedBookings.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(25),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.event_available,
+                            size: 55,
+                            color: Colors.grey,
+                          ),
+                          SizedBox(height: 12),
+                          Text(
+                            'No bookings for this date.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    ...selectedBookings.map(bookingCard),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+// ============================================================
+// RIDE HISTORY PAGE
+// ============================================================
+
+class CityGoHistoryPage extends StatefulWidget {
+  const CityGoHistoryPage({super.key});
+
+  @override
+  State<CityGoHistoryPage> createState() =>
+      _CityGoHistoryPageState();
+}
+
+class _CityGoHistoryPageState
+    extends State<CityGoHistoryPage> {
+  bool isLoading = true;
+
+  List<Map<String, dynamic>> rideHistory = [];
+
+  @override
+  void initState() {
+    super.initState();
+    loadHistory();
+  }
+
+  Future<void> loadHistory() async {
+    try {
+      final SharedPreferences prefs =
+          await SharedPreferences.getInstance();
+
+      final String? stored =
+          prefs.getString(savedRideHistoryKey);
+
+      if (stored != null && stored.isNotEmpty) {
+        final decoded = jsonDecode(stored);
+
+        if (decoded is List) {
+          rideHistory = decoded
+              .whereType<Map>()
+              .map(
+                (item) => Map<String, dynamic>.from(item),
+              )
+              .toList();
+        }
+      }
+    } catch (e) {
+      rideHistory = [];
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+  }
+
+  String displayValue(
+    Map<String, dynamic> item,
+    String key,
+    String fallback,
+  ) {
+    final value = item[key];
+
+    if (value == null || value.toString().trim().isEmpty) {
+      return fallback;
+    }
+
+    return value.toString();
+  }
+
+  Widget historyCard(Map<String, dynamic> ride) {
+    final String pickup =
+        displayValue(ride, 'pickup', 'Pickup unavailable');
+
+    final String destination =
+        displayValue(
+          ride,
+          'destination',
+          'Destination unavailable',
+        );
+
+    final String status =
+        displayValue(ride, 'status', 'Completed');
+
+    final String fare =
+        displayValue(ride, 'fare', 'Not available');
+
+    final String date =
+        displayValue(
+          ride,
+          'date',
+          displayValue(
+            ride,
+            'createdAt',
+            'Date unavailable',
+          ),
+        );
+
+    return Card(
+      color: white,
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.directions_car,
+                  color: brightBlue,
+                  size: 25,
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    status.toUpperCase(),
+                    style: const TextStyle(
+                      color: navy,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Text(
+                  '$fare ETB',
+                  style: const TextStyle(
+                    color: green,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 22),
+            Text(
+              'From: $pickup',
+              style: const TextStyle(
+                color: navy,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 7),
+            Text(
+              'To: $destination',
+              style: const TextStyle(
+                color: navy,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 9),
+            Text(
+              date,
+              style: const TextStyle(
+                color: Colors.grey,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: appBackground,
+      appBar: AppBar(
+        title: const Text('Ride History / የጉዞ ታሪክ'),
+        backgroundColor: navy,
+        foregroundColor: white,
+        actions: [
+          IconButton(
+            onPressed: loadHistory,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: isLoading
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
+          : RefreshIndicator(
+              onRefresh: loadHistory,
+              child: rideHistory.isEmpty
+                  ? ListView(
+                      children: const [
+                        SizedBox(height: 100),
+                        Icon(
+                          Icons.history,
+                          size: 65,
+                          color: Colors.grey,
+                        ),
+                        SizedBox(height: 15),
+                        Center(
+                          child: Text(
+                            'No ride history yet.',
+                            style: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: rideHistory.length,
+                      itemBuilder: (context, index) {
+                        return historyCard(
+                          rideHistory[index],
+                        );
+                      },
+                    ),
+            ),
+    );
+  }
+}
+
+// ============================================================
+// MY RATINGS & REVIEWS PAGE
+// ============================================================
+
+class CityGoMyReviewsPage extends StatefulWidget {
+  const CityGoMyReviewsPage({super.key});
+
+  @override
+  State<CityGoMyReviewsPage> createState() =>
+      _CityGoMyReviewsPageState();
+}
+
+class _CityGoMyReviewsPageState
+    extends State<CityGoMyReviewsPage> {
+  bool isLoading = true;
+
+  List<Map<String, dynamic>> savedReviews = [];
+  List<Map<String, dynamic>> pendingReviews = [];
+
+  @override
+  void initState() {
+    super.initState();
+    loadReviews();
+  }
+
+  Future<void> loadReviews() async {
+    try {
+      final SharedPreferences prefs =
+          await SharedPreferences.getInstance();
+
+      final String? saved =
+          prefs.getString(savedReviewsKey);
+
+      final String? pending =
+          prefs.getString(pendingReviewsKey);
+
+      if (saved != null && saved.isNotEmpty) {
+        final decoded = jsonDecode(saved);
+
+        if (decoded is List) {
+          savedReviews = decoded
+              .whereType<Map>()
+              .map(
+                (item) => Map<String, dynamic>.from(item),
+              )
+              .toList();
+        }
+      }
+
+      if (pending != null && pending.isNotEmpty) {
+        final decoded = jsonDecode(pending);
+
+        if (decoded is List) {
+          pendingReviews = decoded
+              .whereType<Map>()
+              .map(
+                (item) => Map<String, dynamic>.from(item),
+              )
+              .toList();
+        }
+      }
+    } catch (e) {
+      savedReviews = [];
+      pendingReviews = [];
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+  }
+
+  String reviewText(
+    Map<String, dynamic> review,
+    String key,
+    String fallback,
+  ) {
+    final value = review[key];
+
+    if (value == null || value.toString().trim().isEmpty) {
+      return fallback;
+    }
+
+    return value.toString();
+  }
+
+  Widget reviewCard(Map<String, dynamic> review) {
+    final String title = reviewText(
+      review,
+      'driverName',
+      reviewText(
+        review,
+        'vehicleName',
+        reviewText(review, 'title', 'Trip Review'),
+      ),
+    );
+
+    final String comment =
+        reviewText(review, 'comment', 'No comment');
+
+    final dynamic ratingValue =
+        review['rating'] ?? review['stars'] ?? 0;
+
+    final int rating =
+        (ratingValue is num
+                ? ratingValue.toInt()
+                : int.tryParse(ratingValue.toString()) ?? 0)
+            .clamp(0, 5);
+
+    final String date =
+        reviewText(review, 'date', '');
+
+    return Card(
+      color: white,
+      margin: const EdgeInsets.only(bottom: 11),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                color: navy,
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+              ),
+            ),
+            const SizedBox(height: 7),
+            Row(
+              children: List.generate(
+                5,
+                (index) => Icon(
+                  index < rating
+                      ? Icons.star
+                      : Icons.star_border,
+                  color: gold,
+                  size: 21,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              comment,
+              style: const TextStyle(
+                color: navy,
+                fontSize: 13,
+              ),
+            ),
+            if (date.isNotEmpty) ...[
+              const SizedBox(height: 7),
+              Text(
+                date,
+                style: const TextStyle(
+                  color: Colors.grey,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget pendingCard(Map<String, dynamic> review) {
+    final String title = reviewText(
+      review,
+      'driverName',
+      reviewText(
+        review,
+        'vehicleName',
+        reviewText(review, 'title', 'Trip Review'),
+      ),
+    );
+
+    return Card(
+      color: const Color(0xFFFFF6DD),
+      margin: const EdgeInsets.only(bottom: 9),
+      child: ListTile(
+        leading: const Icon(
+          Icons.rate_review,
+          color: navy,
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: navy,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        subtitle: const Text(
+          'Review pending',
+          style: TextStyle(color: Colors.grey),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: appBackground,
+      appBar: AppBar(
+        title: const Text('My Reviews / አስተያየቶቼ'),
+        backgroundColor: navy,
+        foregroundColor: white,
+        actions: [
+          IconButton(
+            onPressed: loadReviews,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: isLoading
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
+          : RefreshIndicator(
+              onRefresh: loadReviews,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(17),
+                    decoration: BoxDecoration(
+                      color: navy,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'RATINGS & REVIEWS',
+                          style: TextStyle(
+                            color: gold,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 17,
+                          ),
+                        ),
+                        const SizedBox(height: 9),
+                        Text(
+                          'Saved reviews: ${savedReviews.length}',
+                          style: const TextStyle(
+                            color: white,
+                            fontSize: 14,
+                          ),
+                        ),
+                        Text(
+                          'Pending reviews: ${pendingReviews.length}',
+                          style: const TextStyle(
+                            color: white,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  const Text(
+                    'PENDING REVIEWS',
+                    style: TextStyle(
+                      color: navy,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  if (pendingReviews.isEmpty)
+                    const Text(
+                      'No pending reviews.',
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 13,
+                      ),
+                    )
+                  else
+                    ...pendingReviews.map(pendingCard),
+
+                  const SizedBox(height: 22),
+
+                  const Text(
+                    'SAVED REVIEWS',
+                    style: TextStyle(
+                      color: navy,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  if (savedReviews.isEmpty)
+                    const Text(
+                      'You have not submitted any reviews yet.',
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 13,
+                      ),
+                    )
+                  else
+                    ...savedReviews.map(reviewCard),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+// ============================================================
+// END PART 12 / 13
+// NEXT: PART 13 / 13 — OWNER / SUPER ADMIN
+// ============================================================
 // CITY GO ADDIS
 // PART 13 / 13
 // OWNER / SUPER ADMIN CONTROL CENTER
