@@ -8222,3 +8222,453 @@ class _CityGoOwnerControlCenterPageState
 // END PART 13 / 13
 // OWNER / SUPER ADMIN CONTROL CENTER
 // ============================================================
+// ============================================================
+// CITY GO ADDIS
+// PART 14 / 14
+// REGISTRATION • SIGN IN
+// ============================================================
+
+class CityGoRegistrationGate extends StatelessWidget {
+  const CityGoRegistrationGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState ==
+            ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
+
+        final user = snapshot.data;
+
+        if (user == null || user.isAnonymous) {
+          return const CityGoRegistrationPage();
+        }
+
+        return const CityGoHomeEntry();
+      },
+    );
+  }
+}
+
+// ============================================================
+// REGISTRATION PAGE
+// ============================================================
+
+class CityGoRegistrationPage extends StatefulWidget {
+  const CityGoRegistrationPage({super.key});
+
+  @override
+  State<CityGoRegistrationPage> createState() =>
+      _CityGoRegistrationPageState();
+}
+
+class _CityGoRegistrationPageState
+    extends State<CityGoRegistrationPage> {
+  final formKey = GlobalKey<FormState>();
+
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final phoneController = TextEditingController();
+  final identityController = TextEditingController();
+  final licenseController = TextEditingController();
+
+  bool isDriver = false;
+  bool isRegistering = true;
+  bool isLoading = false;
+  bool obscurePassword = true;
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    phoneController.dispose();
+    identityController.dispose();
+    licenseController.dispose();
+    super.dispose();
+  }
+
+  // ==========================================================
+  // REGISTER OR SIGN IN
+  // ==========================================================
+
+  Future<void> submitForm() async {
+    if (isLoading) return;
+
+    if (!formKey.currentState!.validate()) return;
+
+    setState(() => isLoading = true);
+
+    try {
+      final email =
+          emailController.text.trim().toLowerCase();
+
+      final password = passwordController.text;
+
+      if (!isRegistering) {
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+      } else {
+        final credential =
+            EmailAuthProvider.credential(
+          email: email,
+          password: password,
+        );
+
+        UserCredential account;
+
+        final currentUser =
+            FirebaseAuth.instance.currentUser;
+
+        if (currentUser != null &&
+            currentUser.isAnonymous) {
+          try {
+            account = await currentUser.linkWithCredential(
+              credential,
+            );
+          } on FirebaseAuthException catch (e) {
+            if (e.code == 'credential-already-in-use' ||
+                e.code == 'email-already-in-use') {
+              account = await FirebaseAuth.instance
+                  .signInWithEmailAndPassword(
+                email: email,
+                password: password,
+              );
+            } else {
+              rethrow;
+            }
+          }
+        } else {
+          account = await FirebaseAuth.instance
+              .createUserWithEmailAndPassword(
+            email: email,
+            password: password,
+          );
+        }
+
+        final user = account.user;
+
+        if (user == null) {
+          throw Exception('Account creation failed.');
+        }
+
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .set({
+          'email': email,
+          'phoneNumber': phoneController.text.trim(),
+          'identityNumber': identityController.text.trim(),
+          'role': isDriver ? 'driver' : 'passenger',
+          if (isDriver)
+            'drivingLicenseNumber':
+                licenseController.text.trim(),
+          'updatedAt': FieldValue.serverTimestamp(),
+          'createdAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      }
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isRegistering
+                ? 'Registration successful.'
+                : 'Sign in successful.',
+          ),
+        ),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      String message = 'Authentication failed.';
+
+      if (e.code == 'email-already-in-use') {
+        message = 'This email is already registered.';
+      } else if (e.code == 'weak-password') {
+        message = 'Password is too weak.';
+      } else if (e.code == 'invalid-email') {
+        message = 'Invalid email address.';
+      } else if (e.code == 'user-not-found' ||
+          e.code == 'wrong-password' ||
+          e.code == 'invalid-credential') {
+        message = 'Email or password is incorrect.';
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error: $e'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
+  }
+
+  // ==========================================================
+  // INPUT FIELD
+  // ==========================================================
+
+  Widget inputField({
+    required String label,
+    required TextEditingController controller,
+    required IconData icon,
+    bool isPassword = false,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: TextFormField(
+        controller: controller,
+        obscureText: isPassword && obscurePassword,
+        keyboardType: keyboardType,
+        enabled: !isLoading,
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon, color: navy),
+          suffixIcon: isPassword
+              ? IconButton(
+                  icon: Icon(
+                    obscurePassword
+                        ? Icons.visibility
+                        : Icons.visibility_off,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      obscurePassword = !obscurePassword;
+                    });
+                  },
+                )
+              : null,
+        ),
+        validator: (value) {
+          if (value == null || value.trim().isEmpty) {
+            return '$label is required.';
+          }
+
+          if (isPassword && value.length < 6) {
+            return 'Password must be at least 6 characters.';
+          }
+
+          return null;
+        },
+      ),
+    );
+  }
+
+  // ==========================================================
+  // PAGE UI
+  // ==========================================================
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: appBackground,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Form(
+              key: formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Icon(
+                    Icons.directions_car,
+                    size: 65,
+                    color: navy,
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  const Text(
+                    'CITY GO ADDIS',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: navy,
+                      fontSize: 27,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 6),
+
+                  const Text(
+                    'Your city. Your journey.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: greyText,
+                      fontSize: 15,
+                    ),
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  Text(
+                    isRegistering
+                        ? 'Create Account'
+                        : 'Sign In',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: navy,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  if (isRegistering) ...[
+                    const Text(
+                      'Select Account Type',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: navy,
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ChoiceChip(
+                            label: const Text('Passenger'),
+                            selected: !isDriver,
+                            onSelected: isLoading
+                                ? null
+                                : (_) {
+                                    setState(() {
+                                      isDriver = false;
+                                    });
+                                  },
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ChoiceChip(
+                            label: const Text('Driver'),
+                            selected: isDriver,
+                            onSelected: isLoading
+                                ? null
+                                : (_) {
+                                    setState(() {
+                                      isDriver = true;
+                                    });
+                                  },
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 18),
+                  ],
+
+                  inputField(
+                    label: 'Email',
+                    controller: emailController,
+                    icon: Icons.email_outlined,
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+
+                  inputField(
+                    label: 'Password',
+                    controller: passwordController,
+                    icon: Icons.lock_outline,
+                    isPassword: true,
+                  ),
+
+                  if (isRegistering) ...[
+                    inputField(
+                      label: 'Phone Number',
+                      controller: phoneController,
+                      icon: Icons.phone_outlined,
+                      keyboardType: TextInputType.phone,
+                    ),
+
+                    inputField(
+                      label: 'Identity Number / Passport Number',
+                      controller: identityController,
+                      icon: Icons.badge_outlined,
+                    ),
+
+                    if (isDriver)
+                      inputField(
+                        label: 'Driving License Number',
+                        controller: licenseController,
+                        icon: Icons.drive_eta_outlined,
+                      ),
+                  ],
+
+                  const SizedBox(height: 12),
+
+                  ElevatedButton(
+                    onPressed: isLoading ? null : submitForm,
+                    child: isLoading
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: navy,
+                            ),
+                          )
+                        : Text(
+                            isRegistering
+                                ? 'REGISTER'
+                                : 'SIGN IN',
+                          ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  TextButton(
+                    onPressed: isLoading
+                        ? null
+                        : () {
+                            setState(() {
+                              isRegistering = !isRegistering;
+                              isDriver = false;
+                              formKey.currentState?.reset();
+                            });
+                          },
+                    child: Text(
+                      isRegistering
+                          ? 'Already have an account? Sign In'
+                          : 'Create a new account',
+                      style: const TextStyle(
+                        color: navy,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================
+// END PART 14 / 14
+// ============================================================
